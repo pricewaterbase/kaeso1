@@ -1,0 +1,73 @@
+{
+  "name": "kaeso-console",
+  "version": "0.10.3",
+  "private": true,
+  "type": "module",
+  "description": "The web console for the Kaeso gateway.",
+  "license": "MIT",
+  "author": "Devin Oldenburg",
+  "homepage": "https://kaeso.app",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/logicplanes/kaeso.git",
+    "directory": "apps/console"
+  },
+  "bugs": {
+    "url": "https://github.com/logicplanes/kaeso/issues"
+  },
+  "scripts": {
+    "generate": "node scripts/gen-api.mjs && node scripts/gen-routes.mjs",
+    "dev": "pnpm generate && vite",
+    "build": "pnpm generate && tsc -b && vite build && node scripts/budget.mjs",
+    "preview": "vite preview",
+    "lint": "eslint .",
+    "typecheck": "pnpm generate && tsc -b",
+    "test": "pnpm generate && vitest run --coverage",
+    "i18n": "node scripts/i18n.mjs",
+    "licenses:check": "node scripts/licenses.mjs",
+    "e2e": "pnpm generate && playwright test",
+    "stack:up": "node scripts/stack.mjs up",
+    "stack:down": "node scripts/stack.mjs down",
+    "seed": "node scripts/seed.mjs",
+    "demo": "node scripts/demo.mjs",
+    "shots": "node scripts/shots.mjs"
+  },
+  "dependencies": {
+    "@logicplanes/kaeso-ui": "workspace:*",
+    "@tanstack/react-query": "5.108.7",
+    "@tanstack/react-router": "1.170.46",
+    "marked": "18.4.1",
+    "openapi-fetch": "0.17.0",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  },
+  "devDependencies": {
+    "@anthropic-ai/sdk": "1.20.0",
+    "@axe-core/playwright": "4.14.1",
+    "@eslint/js": "10.0.1",
+    "@playwright/test": "1.66.0",
+    "@tailwindcss/vite": "4.3.5",
+    "@tanstack/router-generator": "1.169.1",
+    "@tanstack/router-plugin": "1.170.1",
+    "@testing-library/jest-dom": "8.0.0",
+    "@testing-library/react": "16.3.3",
+    "@testing-library/user-event": "14.6.15",
+    "@types/node": "24.19.5",
+    "@types/react": "19.3.3",
+    "@types/react-dom": "19.3.0",
+    "@vitejs/plugin-react": "6.3.1",
+    "@vitest/coverage-v8": "5.1.2",
+    "eslint": "10.17.0",
+    "eslint-plugin-jsx-a11y": "6.10.2",
+    "eslint-plugin-react-hooks": "7.1.1",
+    "globals": "17.15.0",
+    "happy-dom": "21.0.4",
+    "openai": "7.74.0",
+    "openapi-typescript": "7.13.0",
+    "tailwindcss": "4.3.5",
+    "typescript": "5.9.3",
+    "typescript-eslint": "8.75.0",
+    "vite": "8.4.2",
+    "vitest": "5.1.2"
+  }
+}

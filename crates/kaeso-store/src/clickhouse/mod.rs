@@ -1,0 +1,412 @@
+pub mod feedback;
+pub mod logs;
+pub mod parts;
+pub mod prompts;
+pub mod tool_calls;
+
+use secrecy::{ExposeSecret, SecretString};
+use serde::Deserialize;
+use sqlx::PgPool;
+use url::Url;
+
+use crate::StoreError;
+use crate::pg::{locks, with_advisory_lock};
+
+struct Migration {
+    version: u32,
+    name: &'static str,
+    sql: &'static str,
+}
+
+const MIGRATIONS: &[Migration] = &[
+    Migration {
+        version: 1,
+        name: "request_log",
+        sql: include_str!("../../migrations/clickhouse/0001_request_log.sql"),
+    },
+    Migration {
+        version: 2,
+        name: "usage_rollups",
+        sql: include_str!("../../migrations/clickhouse/0002_usage_rollups.sql"),
+    },
+    Migration {
+        version: 3,
+        name: "gateway_overhead",
+        sql: include_str!("../../migrations/clickhouse/0003_gateway_overhead.sql"),
+    },
+    Migration {
+        version: 4,
+        name: "cache_by_route",
+        sql: include_str!("../../migrations/clickhouse/0004_cache_by_route.sql"),
+    },
+    Migration {
+        version: 5,
+        name: "request_upload",
+        sql: include_str!("../../migrations/clickhouse/0005_request_upload.sql"),
+    },
+    Migration {
+        version: 6,
+        name: "response_cache",
+        sql: include_str!("../../migrations/clickhouse/0006_response_cache.sql"),
+    },
+    Migration {
+        version: 7,
+        name: "usage_in_postgres",
+        sql: include_str!("../../migrations/clickhouse/0007_usage_in_postgres.sql"),
+    },
+    Migration {
+        version: 8,
+        name: "alias_routes",
+        sql: include_str!("../../migrations/clickhouse/0008_alias_routes.sql"),
+    },
+    Migration {
+        version: 9,
+        name: "tool_calls",
+        sql: include_str!("../../migrations/clickhouse/0009_tool_calls.sql"),
+    },
+    Migration {
+        version: 10,
+        name: "media_units",
+        sql: include_str!("../../migrations/clickhouse/0010_media_units.sql"),
+    },
+    Migration {
+        version: 11,
+        name: "cost_known",
+        sql: include_str!("../../migrations/clickhouse/0011_cost_known.sql"),
+    },
+    Migration {
+        version: 12,
+        name: "cost_basis",
+        sql: include_str!("../../migrations/clickhouse/0012_cost_basis.sql"),
+    },
+    Migration {
+        version: 13,
+        name: "microsecond_timings",
+        sql: include_str!("../../migrations/clickhouse/0013_microsecond_timings.sql"),
+    },
+    // An agent sends its whole conversation again with every turn, so a project's consecutive request
+    // bodies are nearly the same. ClickHouse compresses each block on its own, and at its default of
+    // at most 1 MiB a block held about one body. Blocks of 16 to 32 MiB hold a run of turns, which
+    // stores agent sessions several times smaller, read as fast. Parts written before compress this
+    // way when ClickHouse next merges them.
+    Migration {
+        version: 14,
+        name: "content_blocks",
+        sql: include_str!("../../migrations/clickhouse/0014_content_blocks.sql"),
+    },
+    // What an app tags its requests with in `kaeso-tags`, with the metadata and not the content.
+    Migration {
+        version: 15,
+        name: "request_tags",
+        sql: include_str!("../../migrations/clickhouse/0015_request_tags.sql"),
+    },
+    // The guardrails a request passed through, with their verdicts, and the actions alone so
+    // the log can filter by them.
+    Migration {
+        version: 16,
+        name: "guardrails",
+        sql: include_str!("../../migrations/clickhouse/0016_guardrails.sql"),
+    },
+    // An agent resends its conversation every turn; its long messages and tools are stored once
+    // per project in `request_content_part`, and `request_parts` counts the placeholders a
+    // request body holds for them. Bodies written before stay whole (0).
+    Migration {
+        version: 17,
+        name: "content_parts",
+        sql: include_str!("../../migrations/clickhouse/0017_content_parts.sql"),
+    },
+    // Which provider key paid for each request, so a log entry names it; the nil id for requests
+    // no provider was sent and for those logged before.
+    Migration {
+        version: 18,
+        name: "billed_to",
+        sql: include_str!("../../migrations/clickhouse/0018_billed_to.sql"),
+    },
+    // The model line a request named, such as `claude-opus-latest`, beside the model it reached.
+    Migration {
+        version: 19,
+        name: "model_lines",
+        sql: include_str!("../../migrations/clickhouse/0019_model_lines.sql"),
+    },
+    // Requests and tool calls a source reported instead of the gateway making them name it; the
+    // nil id for everything the gateway made itself.
+    Migration {
+        version: 20,
+        name: "sources",
+        sql: include_str!("../../migrations/clickhouse/0020_sources.sql"),
+    },
+    Migration {
+        version: 21,
+        name: "source_skip",
+        sql: include_str!("../../migrations/clickhouse/0021_source_skip.sql"),
+    },
+    // The reasoning effort a request asked its model for, such as `high`; empty when it named
+    // none or for requests logged before.
+    Migration {
+        version: 22,
+        name: "reasoning_effort",
+        sql: include_str!("../../migrations/clickhouse/0022_reasoning_effort.sql"),
+    },
+    Migration {
+        version: 23,
+        name: "request_feedback",
+        sql: include_str!("../../migrations/clickhouse/0023_request_feedback.sql"),
+    },
+    // What each `best` step of an alias's route chose and the numbers it chose by, as JSON;
+    // empty for a route without such a step and for requests logged before.
+    Migration {
+        version: 24,
+        name: "route_choices",
+        sql: include_str!("../../migrations/clickhouse/0024_route_choices.sql"),
+    },
+    // The prompt from the project's library a request was filled in from, with its version; the
+    // nil id, an empty name and version 0 for requests without one and those logged before.
+    Migration {
+        version: 25,
+        name: "prompts",
+        sql: include_str!("../../migrations/clickhouse/0025_prompts.sql"),
+    },
+    // The values a request gave its prompt's variables, as JSON; kept with the content, so a
+    // dataset item copied from the request can fill the prompt in again. Empty for requests
+    // without a prompt, those logged before and those whose content isn't kept.
+    Migration {
+        version: 26,
+        name: "prompt_variables",
+        sql: include_str!("../../migrations/clickhouse/0026_prompt_variables.sql"),
+    },
+    // The eval run a request was part of; nil for every other request.
+    Migration {
+        version: 27,
+        name: "eval_runs",
+        sql: include_str!("../../migrations/clickhouse/0027_eval_runs.sql"),
+    },
+    // The session, prompt and agent a client such as Claude Code says a request belongs to;
+    // empty for other requests and those logged before.
+    Migration {
+        version: 28,
+        name: "client_sessions",
+        sql: include_str!("../../migrations/clickhouse/0028_client_sessions.sql"),
+    },
+    // The labels an alias route's `classify` steps gave a request, what each decided as JSON,
+    // and for a decision request such a step sent, the request it labelled; empty, or the nil
+    // id, for other requests and those logged before.
+    Migration {
+        version: 29,
+        name: "route_labels",
+        sql: include_str!("../../migrations/clickhouse/0029_route_labels.sql"),
+    },
+];
+
+// ClickHouse's client sets no timeouts of its own. A server that stops answering without closing
+// the connection (a hung process, a network that drops packets) would hold a read, and the
+// request waiting on it, until the kernel gives the connection up, or for good.
+pub const READ_WAIT: std::time::Duration = std::time::Duration::from_secs(120);
+
+#[derive(Clone)]
+pub struct ClickHouse {
+    client: clickhouse::Client,
+    database: String,
+    read_wait: std::time::Duration,
+}
+
+pub(crate) trait Bounded<T> {
+    fn bounded<'a>(self, ch: &ClickHouse) -> futures::future::BoxFuture<'a, Result<T, StoreError>>
+    where
+        Self: 'a,
+        T: 'a;
+}
+
+impl<T: Send, F> Bounded<T> for F
+where
+    F: std::future::Future<Output = Result<T, clickhouse::error::Error>> + Send,
+{
+    fn bounded<'a>(self, ch: &ClickHouse) -> futures::future::BoxFuture<'a, Result<T, StoreError>>
+    where
+        Self: 'a,
+        T: 'a,
+    {
+        let wait = ch.read_wait;
+        Box::pin(async move {
+            match tokio::time::timeout(wait, self).await {
+                Ok(read) => Ok(read?),
+                Err(_) => Err(StoreError::ClickHouse(clickhouse::error::Error::TimedOut)),
+            }
+        })
+    }
+}
+
+impl std::fmt::Debug for ClickHouse {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("ClickHouse")
+            .field("database", &self.database)
+            .finish_non_exhaustive()
+    }
+}
+
+impl ClickHouse {
+    pub fn new(url: &SecretString, database: &str) -> Result<ClickHouse, StoreError> {
+        let mut parsed = Url::parse(url.expose_secret())
+            .map_err(|_| StoreError::Config("KAESO_CLICKHOUSE_URL is not a valid URL".into()))?;
+        let user = percent_decode(parsed.username());
+        let password = parsed.password().map(percent_decode);
+        let _ = parsed.set_username("");
+        let _ = parsed.set_password(None);
+        let mut client = clickhouse::Client::default()
+            .with_url(parsed.as_str().trim_end_matches('/'))
+            .with_database(database)
+            .with_setting("wait_end_of_query", "1");
+        if !user.is_empty() {
+            client = client.with_user(user);
+        }
+        if let Some(password) = password {
+            client = client.with_password(password);
+        }
+        Ok(ClickHouse {
+            client,
+            database: database.to_owned(),
+            read_wait: READ_WAIT,
+        })
+    }
+
+    /// How long a read waits for ClickHouse before it fails as unavailable.
+    #[must_use]
+    pub fn with_read_wait(mut self, wait: std::time::Duration) -> ClickHouse {
+        self.read_wait = wait;
+        self
+    }
+
+    pub fn client(&self) -> &clickhouse::Client {
+        &self.client
+    }
+
+    pub fn database(&self) -> &str {
+        &self.database
+    }
+
+    pub async fn ping(&self) -> Result<(), StoreError> {
+        self.client.query("SELECT 1").execute().await?;
+        Ok(())
+    }
+
+    pub async fn migrate(&self, pg: &PgPool) -> Result<(), StoreError> {
+        with_advisory_lock(pg, locks::CLICKHOUSE_MIGRATIONS, || self.migrate_locked()).await
+    }
+
+    async fn migrate_locked(&self) -> Result<(), StoreError> {
+        let server = self.client.clone().with_database("default");
+        server
+            .query("CREATE DATABASE IF NOT EXISTS ?")
+            .bind(clickhouse::sql::Identifier(&self.database))
+            .execute()
+            .await?;
+        self.client
+            .query(
+                "CREATE TABLE IF NOT EXISTS kaeso_migrations \
+                 (version UInt32, name String, applied_at DateTime('UTC') DEFAULT now()) \
+                 ENGINE = MergeTree ORDER BY version",
+            )
+            .execute()
+            .await?;
+        #[derive(clickhouse::Row, Deserialize)]
+        struct Applied {
+            version: u32,
+        }
+        let applied: Vec<u32> = self
+            .client
+            .query("SELECT version FROM kaeso_migrations ORDER BY version")
+            .fetch_all::<Applied>()
+            .await?
+            .into_iter()
+            .map(|a| a.version)
+            .collect();
+        if let Some(unknown) = applied
+            .iter()
+            .find(|v| !MIGRATIONS.iter().any(|m| m.version == **v))
+        {
+            return Err(StoreError::ClickHouseMigrate(format!(
+                "the database was migrated by a newer version of Kaeso (migration {unknown} is unknown to this version); run that version or newer"
+            )));
+        }
+        for migration in MIGRATIONS.iter().filter(|m| !applied.contains(&m.version)) {
+            for statement in statements(migration.sql) {
+                self.client.query(&statement).execute().await.map_err(|e| {
+                    StoreError::ClickHouseMigrate(format!(
+                        "migration {} ({}) failed: {e}",
+                        migration.version, migration.name
+                    ))
+                })?;
+            }
+            self.client
+                .query("INSERT INTO kaeso_migrations (version, name) VALUES (?, ?)")
+                .bind(migration.version)
+                .bind(migration.name)
+                .execute()
+                .await?;
+            tracing::info!(
+                version = migration.version,
+                name = migration.name,
+                "applied ClickHouse migration"
+            );
+        }
+        Ok(())
+    }
+}
+
+fn statements(sql: &str) -> Vec<String> {
+    let mut out = Vec::new();
+    let mut current = String::new();
+    for line in sql.lines() {
+        let trimmed = line.trim_end();
+        if let Some(body) = trimmed.strip_suffix(';') {
+            current.push_str(body);
+            if !current.trim().is_empty() {
+                out.push(std::mem::take(&mut current).trim().to_owned());
+            }
+            current.clear();
+        } else {
+            current.push_str(trimmed);
+            current.push('\n');
+        }
+    }
+    if !current.trim().is_empty() {
+        out.push(current.trim().to_owned());
+    }
+    out
+}
+
+fn percent_decode(s: &str) -> String {
+    percent_encoding::percent_decode_str(s)
+        .decode_utf8_lossy()
+        .into_owned()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn migration_files_split_into_statements() {
+        let all: Vec<String> = MIGRATIONS.iter().flat_map(|m| statements(m.sql)).collect();
+        assert_eq!(all.len(), 59);
+        assert!(all.iter().all(|s| s.starts_with("CREATE ")
+            || s.starts_with("ALTER TABLE ")
+            || s.starts_with("DROP ")));
+        assert!(all.iter().all(|s| !s.contains("--")));
+        assert!(
+            all.iter().all(|s| s.contains(" IF NOT EXISTS ")
+                || s.contains(" IF EXISTS ")
+                || s.contains(" MODIFY QUERY")
+                || s.contains(" MODIFY SETTING ")),
+            "every statement can run again after a migration stopped halfway"
+        );
+    }
+
+    #[test]
+    fn versions_are_ordered_and_unique() {
+        let versions: Vec<u32> = MIGRATIONS.iter().map(|m| m.version).collect();
+        let mut sorted = versions.clone();
+        sorted.sort_unstable();
+        sorted.dedup();
+        assert_eq!(versions, sorted);
+    }
+}

@@ -1,0 +1,868 @@
+#!/bin/sh
+# Installs Kaeso with Docker Compose into a new folder and starts it:
+#
+#   curl -fsSL https://kaeso.app/install.sh | sh
+#
+# Run it with --help for the options. Running it again in the same place keeps the settings and the master key.
+set -eu
+
+# Wrapped in a function so that a download cut off halfway runs nothing.
+main() {
+  domain="${KAESO_DOMAIN:-}"
+  public_url="${KAESO_PUBLIC_URL:-}"
+  dir="${KAESO_INSTALL_DIR:-}"
+  version="${KAESO_VERSION:-latest}"
+  install_docker="${KAESO_INSTALL_DOCKER:-}"
+  open_browser=yes
+  [ "${KAESO_NO_OPEN:-}" != yes ] || open_browser=no
+  setup_link=yes
+  [ "${KAESO_NO_SETUP_LINK:-}" != yes ] || setup_link=no
+  updater=yes
+  [ "${KAESO_NO_UPDATER:-}" != yes ] || updater=no
+  update="${KAESO_UPDATE:-}"
+  updated=
+  while [ $# -gt 0 ]; do
+    case "$1" in
+      --domain) domain="${2:?--domain needs a value}"; shift 2 ;;
+      --public-url) public_url="${2:?--public-url needs a value}"; shift 2 ;;
+      --dir) dir="${2:?--dir needs a value}"; shift 2 ;;
+      --version) version="${2:?--version needs a value}"; shift 2 ;;
+      --install-docker) install_docker=yes; shift ;;
+      --no-open) open_browser=no; shift ;;
+      --no-setup-link) setup_link=no; shift ;;
+      --no-updater) updater=no; shift ;;
+      --update) update=yes; shift ;;
+      -h | --help) usage; return 0 ;;
+      *) fail "Unknown option $1. Run with --help to see the options." ;;
+    esac
+  done
+
+  if [ -z "$dir" ]; then
+    dir=kaeso
+    ! is_install . || dir=.
+  fi
+
+  command -v curl >/dev/null 2>&1 || command -v wget >/dev/null 2>&1 || fail "The installer needs curl or wget."
+  docker_ready
+  if [ -n "$domain" ]; then
+    cleaned="$(clean_domain "$domain")" || fail "\"$domain\" is not a domain. Give one such as kaeso.example.com, or localhost."
+    domain="$cleaned"
+  fi
+  if [ -n "$public_url" ]; then
+    cleaned="$(clean_public_url "$public_url")" || fail "\"$public_url\" is not an address. Give one such as https://kaeso.example.com, with no path."
+    public_url="$cleaned"
+  fi
+
+  umask 077
+  project="${COMPOSE_PROJECT_NAME:-kaeso}"
+  created=
+  [ -d "$dir" ] || created=yes
+  mkdir -p "$dir"
+  cd "$dir"
+  here="$(pwd -P)"
+  only_install "$project" "$here" || {
+    status=$?
+    cd - >/dev/null
+    [ -z "$created" ] || rmdir "$here" 2>/dev/null || true
+    exit "$status"
+  }
+
+  fresh=
+  if [ -f .env ]; then
+    current="$(sed -n 's/^KAESO_DOMAIN=//p' .env | head -n 1)"
+    if [ -n "$domain" ] && [ "$domain" != "$current" ]; then
+      note "This install keeps its domain $current. To change it, set KAESO_DOMAIN in .env and run docker compose up -d."
+    fi
+    domain="$current"
+    if [ "$update" = yes ]; then
+      update_compose
+    else
+      unfinished_update || say "Kaeso is installed in $here; starting it"
+    fi
+  else
+    fresh=yes
+    [ -n "$domain" ] || domain="$(choose_domain)"
+    check_dns "$domain"
+    say "Installing Kaeso in $here"
+  fi
+
+  if [ ! -f compose.yaml ]; then
+    if [ "$version" = latest ]; then
+      url="https://github.com/logicplanes/kaeso/releases/latest/download/compose.yaml"
+    else
+      url="https://github.com/logicplanes/kaeso/releases/download/v${version#v}/compose.yaml"
+    fi
+    url="${KAESO_COMPOSE_URL:-$url}"
+    download "$url" compose.yaml.part || {
+      rm -f compose.yaml.part
+      fail "Couldn't download $url. Check the version and the connection, and run the installer again."
+    }
+    mv compose.yaml.part compose.yaml
+  fi
+
+  if [ ! -f .env ]; then
+    {
+      echo "KAESO_DOMAIN=$domain"
+      echo "POSTGRES_PASSWORD=$(secret)"
+      echo "POSTGRES_SUPERUSER_PASSWORD=$(secret)"
+      echo "CLICKHOUSE_PASSWORD=$(secret)"
+      echo "VALKEY_PASSWORD=$(secret)"
+      echo "KAESO_MAIL_TRANSPORT=log"
+      echo "KAESO_SEARCH_ENGINES=false"
+    } >.env.part
+    mv .env.part .env
+  fi
+  public_address
+
+  pin_subnet "$project"
+  turn_on_updater
+
+  if [ ! -f compose.override.yaml ] && [ -z "$(docker compose ps -q --status running caddy </dev/null 2>/dev/null)" ]; then
+    free_ports
+  fi
+
+  images="$(docker compose config --images </dev/null)"
+  gateway="$(printf '%s\n' "$images" | grep -m1 'kaeso-gateway')"
+  console="$(printf '%s\n' "$images" | grep -m1 'kaeso-console')"
+
+  missing=
+  for image in $images; do
+    docker image inspect "$image" >/dev/null 2>&1 </dev/null || missing=yes
+  done
+  if [ -n "$missing" ]; then
+    if [ -n "$fresh" ]; then
+      say "Downloading Kaeso's images, about 2 GB; this takes a minute or two"
+    else
+      say "Downloading the images this install is missing"
+    fi
+    quiet=--quiet
+    [ ! -t 2 ] || quiet=
+    docker compose pull $quiet </dev/null || fail "Couldn't download Kaeso's images. Check the connection and run the installer again."
+  fi
+
+  # Docker Desktop, Colima and OrbStack share only some folders, such as your home folder, with their Linux machine.
+  docker run --rm --user 0:0 -v "$here:/kaeso:ro" --entrypoint test "$console" -f /kaeso/compose.yaml </dev/null 2>/dev/null ||
+    fail "Docker can't see $here, so it can't start Kaeso from there. Install Kaeso in your home folder, or share this folder with Docker in its settings."
+
+  [ -s master-keys ] || create_master_key "$gateway" "$console"
+
+  check_settings
+
+  say "Starting Kaeso"
+  log="$(mktemp)"
+  if ! docker compose up -d --wait --wait-timeout 900 </dev/null >"$log" 2>&1; then
+    explain_failure "$log"
+  fi
+  rm -f "$log"
+
+  certificate_ready || explain_certificate
+
+  if [ "$setup_link" = yes ]; then
+    print_setup_link
+  else
+    say_setup_command
+  fi
+  echo
+
+  if [ "$domain" = localhost ]; then
+    echo "Your browser asks you once to accept the certificate Caddy signed for localhost."
+    over_ssh_hint
+  fi
+  if [ -n "$fresh" ]; then
+    echo "Emails are only written to the gateway's log. To send them, add your SMTP server to .env:"
+    echo "https://docs.kaeso.app/self-hosting/email"
+    echo
+    echo "Keep a copy of $here/master-keys apart from your backups: without it, stored provider keys can't be decrypted."
+    echo
+    echo "Next, add a provider key and create an API key in the console:"
+    echo "https://docs.kaeso.app/get-started/quick-start#add-a-provider-key"
+  fi
+}
+
+usage() {
+  cat <<'EOF'
+Installs Kaeso with Docker Compose into a new folder and starts it.
+
+Usage: curl -fsSL https://kaeso.app/install.sh | sh -s -- [options]
+
+  --domain DOMAIN    the domain Kaeso answers on (default: localhost), or a port such as :80 for plain HTTP behind
+                     another proxy
+  --public-url URL   the address people open Kaeso at, when it isn't https:// and the domain, such as the address of
+                     the proxy in front of a port (default for a port: http://localhost and the port)
+  --dir DIR          the folder to install into (default: this folder when it holds an install, otherwise ./kaeso)
+  --version VERSION  the release to install (default: the newest stable release)
+  --install-docker   on Linux, install Docker Engine first if it's missing, without asking
+  --no-open          don't open the setup link in the browser
+  --no-setup-link    don't print the setup link, so it stays out of logs that keep the installer's output, such as a
+                     cloud server's boot log; print it later with the command the installer names
+  --no-updater       leave the updater off, so Kaeso updates only by hand
+  --update           in an install, update it to the newest stable release, or to the one --version names
+
+The environment variables KAESO_DOMAIN, KAESO_PUBLIC_URL, KAESO_INSTALL_DIR, KAESO_VERSION, KAESO_INSTALL_DOCKER=yes,
+KAESO_NO_OPEN=yes, KAESO_NO_SETUP_LINK=yes, KAESO_NO_UPDATER=yes and KAESO_UPDATE=yes set the same options.
+Running it again in the same folder keeps the settings and the master key, turns on the updater if it's off, and starts
+Kaeso if it's stopped, once the gateway has checked the settings.
+When Docker Desktop, OrbStack or Colima is installed but stopped, the installer starts it.
+EOF
+}
+
+DEFAULT_SUBNET=172.30.83.0/24
+
+say() { printf '\n==> %s\n' "$1"; }
+
+note() { printf 'kaeso install: %s\n' "$1" >&2; }
+
+fail() {
+  note "$1"
+  exit 1
+}
+
+can_ask() { (: </dev/tty) 2>/dev/null; }
+
+ask() {
+  printf '%s' "$1" >/dev/tty
+  read -r answer </dev/tty || answer=
+}
+
+# A download that starts on https never leaves it, also not when a server redirects it. Other addresses, such as the
+# file:// folder of releases the tests use, never redirect to a file.
+download() {
+  case "$1" in
+    https://*) proto='=https' redirect='=https' ;;
+    *) proto='=https,http,file' redirect='=https,http' ;;
+  esac
+  if command -v curl >/dev/null 2>&1; then
+    curl -fsSL --proto "$proto" --proto-redir "$redirect" --retry 3 -o "$2" "$1"
+  else
+    # wget's --https-only doesn't cover redirects, so a file that came through a plain http hop is thrown away.
+    wget -q -S -O "$2" "$1" 2>"$2.headers" && { [ "$proto" != '=https' ] || ! grep -qi '^ *location: *http:' "$2.headers"; }
+    kept=$?
+    rm -f "$2.headers"
+    [ "$kept" -eq 0 ] || { rm -f "$2"; return 1; }
+  fi
+}
+
+secret() { od -An -N24 -tx1 /dev/urandom | tr -d ' \n'; }
+
+at_least() {
+  major="${1%%.*}"
+  rest="${1#*.}"
+  minor="${rest%%.*}"
+  [ "$major" -gt "$2" ] 2>/dev/null || { [ "$major" -eq "$2" ] 2>/dev/null && [ "$minor" -ge "$3" ] 2>/dev/null; }
+}
+
+docker_ready() {
+  if ! command -v docker >/dev/null 2>&1; then
+    [ "$(uname -s)" = Linux ] || fail "Docker isn't installed. Install Docker Desktop, OrbStack or Colima, start it and run the installer again: https://docs.docker.com/get-started/get-docker/"
+    if [ "$install_docker" != yes ]; then
+      can_ask || fail "Docker isn't installed. Install Docker Engine (https://docs.docker.com/engine/install/), or run the installer with --install-docker to install it first."
+      ask "Docker isn't installed. Install Docker Engine now with Docker's script from get.docker.com? [Y/n] "
+      case "$answer" in
+        "" | y | Y | yes | Yes) ;;
+        *) fail "Install Docker Engine (https://docs.docker.com/engine/install/), then run the installer again." ;;
+      esac
+    fi
+    get_docker
+  fi
+
+  if ! info="$(docker info 2>&1 </dev/null)"; then
+    case "$info" in
+      *"permission denied"*)
+        fail "$(id -un) can't use Docker. Add it to the docker group with sudo usermod -aG docker $(id -un), log in again and run the installer again." ;;
+      *)
+        if ! start_docker; then
+          if [ "$(uname -s)" = Linux ] && command -v systemctl >/dev/null 2>&1; then
+            fail "Docker isn't running. Start it with sudo systemctl start docker and run the installer again."
+          fi
+          fail "Docker isn't running. Start it and run the installer again."
+        fi ;;
+    esac
+  fi
+
+  compose_version="$(docker compose version --short 2>/dev/null </dev/null | sed 's/^v//')" || compose_version=
+  [ -n "$compose_version" ] ||
+    fail "Docker Compose isn't installed. Kaeso needs Compose 2.24 or newer: https://docs.docker.com/compose/install/"
+  at_least "$compose_version" 2 24 || fail "Kaeso needs Docker Compose 2.24 or newer; this is $compose_version."
+
+  arch="$(docker info --format '{{.Architecture}}' </dev/null)"
+  case "$arch" in
+    x86_64 | amd64 | aarch64 | arm64) ;;
+    *) fail "Kaeso's images run on x86_64 and arm64, and this Docker runs on $arch." ;;
+  esac
+
+  # The documented minimum is 4 GB; Docker reports a little less than the machine has.
+  memory="$(docker info --format '{{.MemTotal}}' </dev/null)"
+  if [ "$memory" -gt 0 ] 2>/dev/null && [ "$memory" -lt 3500000000 ]; then
+    more="give Docker more"
+    case "$(docker context show 2>/dev/null </dev/null)" in
+      colima*) more="give Colima more with colima stop and colima start --memory 4" ;;
+    esac
+    note "Docker has $((memory / 1000000)) MB of memory, and Kaeso needs 4 GB. ClickHouse may run out of memory: $more, or turn request logs off (https://docs.kaeso.app/self-hosting/installation#turn-request-logs-off)."
+  fi
+}
+
+# Docker Desktop, OrbStack and Colima don't always start with the computer. The Docker context names the one in use.
+start_docker() {
+  case "$(uname -s)" in
+    Darwin)
+      context="$(docker context show 2>/dev/null </dev/null)" || context=
+      profile=
+      case "$context" in
+        orbstack) engine=orbstack ;;
+        colima) engine=colima ;;
+        colima-*) engine=colima profile="${context#colima-}" ;;
+        desktop-linux) engine=desktop ;;
+        *)
+          if command -v orb >/dev/null 2>&1; then
+            engine=orbstack
+          elif command -v colima >/dev/null 2>&1; then
+            engine=colima
+          elif [ -d /Applications/Docker.app ] || [ -d "$HOME/Applications/Docker.app" ]; then
+            engine=desktop
+          else
+            return 1
+          fi ;;
+      esac
+      case "$engine" in
+        orbstack)
+          command -v orb >/dev/null 2>&1 || return 1
+          say "Starting OrbStack"
+          orb start </dev/null >/dev/null 2>&1 || return 1 ;;
+        colima)
+          command -v colima >/dev/null 2>&1 || return 1
+          say "Starting Colima; this takes a minute"
+          colima start ${profile:+--profile "$profile"} </dev/null >/dev/null 2>&1 || return 1 ;;
+        desktop)
+          say "Starting Docker Desktop; this takes a minute"
+          open -a Docker </dev/null >/dev/null 2>&1 || return 1 ;;
+      esac ;;
+    Linux)
+      [ "$(id -u)" -eq 0 ] && command -v systemctl >/dev/null 2>&1 || return 1
+      say "Starting Docker"
+      systemctl start docker </dev/null >/dev/null 2>&1 || return 1 ;;
+    *) return 1 ;;
+  esac
+  tries=0
+  until info="$(docker info 2>&1 </dev/null)"; do
+    tries=$((tries + 1))
+    [ "$tries" -lt 90 ] || return 1
+    sleep 2
+  done
+}
+
+get_docker() {
+  sudo=
+  if [ "$(id -u)" -ne 0 ]; then
+    command -v sudo >/dev/null 2>&1 || fail "Installing Docker needs root. Run the installer as root, or install Docker Engine first: https://docs.docker.com/engine/install/"
+    sudo=sudo
+  fi
+  say "Installing Docker Engine with Docker's script from get.docker.com; this takes a minute"
+  script="$(mktemp)"
+  log="$(mktemp)"
+  download https://get.docker.com "$script" || fail "Couldn't download Docker's script from https://get.docker.com."
+  if ! $sudo sh "$script" </dev/null >"$log" 2>&1; then
+    tail -n 20 "$log" >&2
+    rm -f "$script" "$log"
+    fail "Docker's script couldn't install Docker on this system. Install Docker Engine by hand: https://docs.docker.com/engine/install/"
+  fi
+  rm -f "$script" "$log"
+  if [ -n "$sudo" ]; then
+    $sudo usermod -aG docker "$(id -un)"
+    fail "Docker is installed, and $(id -un) is now in the docker group. Log out and in again, then run the installer again."
+  fi
+}
+
+# One Kaeso per Docker host: its Compose project has a fixed name, so a second install would take over the first one.
+only_install() {
+  elsewhere="$(docker ps -a --filter "label=com.docker.compose.project=$1" --format '{{.Label "com.docker.compose.project.working_dir"}}' </dev/null | head -n 1)"
+  if [ -n "$elsewhere" ] && [ "$(cd "$elsewhere" 2>/dev/null && pwd -P)" != "$2" ]; then
+    if [ -d "$elsewhere" ]; then
+      note "Kaeso is already installed on this machine, in $elsewhere. Run the installer there, or remove that install first: https://docs.kaeso.app/self-hosting/installation#remove-kaeso"
+    else
+      note "Kaeso is already installed on this machine, from $elsewhere, which $(id -un) can't open. Run the installer there as that folder's owner. Only if that folder is gone, remove the old install with docker compose -p $1 down -v, which deletes its data."
+    fi
+    return 1
+  fi
+  if [ ! -f .env ] && docker volume ls -q --filter "label=com.docker.compose.project=$1" </dev/null | grep -q .; then
+    note "The data of an earlier Kaeso install is still in Docker, without the .env whose passwords open it. Run the installer in that install's folder, or delete the data with docker compose -p $1 down -v and run it again."
+    return 1
+  fi
+}
+
+# The edge network needs a range no other Docker network overlaps, such as one of Docker's own /16 pools.
+free_subnet() {
+  used="$(docker network ls -q </dev/null | xargs docker network inspect --format '{{range .IPAM.Config}}{{.Subnet}} {{end}}' 2>/dev/null)" || used=
+  for candidate in "$DEFAULT_SUBNET" 172.31.83.0/24 10.83.30.0/24 10.183.30.0/24 192.168.183.0/24; do
+    if echo "$used" | tr ' ' '\n' | awk -v c="$candidate" '
+      function ip(s, a) { split(s, a, "."); return ((a[1] * 256 + a[2]) * 256 + a[3]) * 256 + a[4] }
+      function lo(n, p) { split(n, p, "/"); return ip(p[1]) - ip(p[1]) % 2 ^ (32 - p[2]) }
+      function hi(n, p) { split(n, p, "/"); return lo(n) + 2 ^ (32 - p[2]) - 1 }
+      /^[0-9.]+\/[0-9]+$/ { if (lo($0) <= hi(c) && lo(c) <= hi($0)) clash = 1 }
+      END { exit clash }'; then
+      echo "$candidate"
+      return 0
+    fi
+  done
+  return 1
+}
+
+# Until the edge network exists, nothing depends on its range, so an install that never started can still move it.
+pin_subnet() {
+  grep -q '^EDGE_SUBNET=' .env && return 0
+  docker network inspect "$1_edge" >/dev/null 2>&1 </dev/null && return 0
+  subnet="$(free_subnet)" || return 0
+  [ "$subnet" = "$DEFAULT_SUBNET" ] || echo "EDGE_SUBNET=$subnet" >>.env
+}
+
+clean_domain() {
+  d="$(printf '%s' "$1" | tr '[:upper:]' '[:lower:]' | sed -e 's/^[[:space:]]*//' -e 's/[[:space:]]*$//' -e 's#^[a-z][a-z0-9+.-]*://##' -e 's#/.*$##')"
+  case "$d" in
+    # A bare port is Caddy's site address for plain HTTP behind another proxy.
+    :[0-9]*) case "${d#:}" in *[!0-9]*) return 1 ;; esac ;;
+    "" | *[!a-z0-9.-]* | .* | *. | -* | *..*) return 1 ;;
+  esac
+  printf '%s\n' "$d"
+}
+
+# The gateway takes a bare origin: http or https, a host and a port, no path.
+clean_public_url() {
+  u="$(printf '%s' "$1" | sed -e 's/^[[:space:]]*//' -e 's/[[:space:]]*$//' -e 's#/$##')"
+  case "$u" in
+    http://* | https://*) ;;
+    *) return 1 ;;
+  esac
+  rest="${u#*://}"
+  host="${rest%%:*}"
+  case "$rest" in
+    *:*) port="${rest#*:}" ;;
+    *) port= ;;
+  esac
+  case "$host" in
+    "" | *[!A-Za-z0-9.-]* | .* | *. | -* | *..*) return 1 ;;
+  esac
+  case "$port" in
+    *[!0-9]*) return 1 ;;
+  esac
+  printf '%s://%s%s\n' "${u%%://*}" "$(printf '%s' "$host" | tr '[:upper:]' '[:lower:]')" "${port:+:$port}"
+}
+
+# A port as the domain has no host for the gateway's address or the emails' sender, which
+# compose.yaml builds from it; without them the gateway doesn't start.
+public_address() {
+  current="$(sed -n 's/^KAESO_DOMAIN=//p' .env | head -n 1)"
+  grep -q '^KAESO_PUBLIC_URL=' .env && return 0
+  if [ -z "$public_url" ]; then
+    case "$current" in
+      :80) public_url=http://localhost ;;
+      :[0-9]*) public_url="http://localhost$current" ;;
+      *) return 0 ;;
+    esac
+  fi
+  echo "KAESO_PUBLIC_URL=$public_url" >>.env
+  case "$current" in
+    :*)
+      grep -q '^KAESO_SMTP_FROM=' .env || {
+        host="${public_url#*://}"
+        echo "KAESO_SMTP_FROM=\"Kaeso <kaeso@${host%%:*}>\"" >>.env
+      }
+      ;;
+  esac
+}
+
+choose_domain() {
+  can_ask || {
+    echo localhost
+    return 0
+  }
+  while :; do
+    ask "Domain Kaeso answers on [localhost]: "
+    [ -n "$answer" ] || answer=localhost
+    clean_domain "$answer" && return 0
+    printf '"%s" is not a domain. Give one such as kaeso.example.com, or localhost.\n' "$answer" >/dev/tty
+  done
+}
+
+sha256() {
+  if command -v sha256sum >/dev/null 2>&1; then
+    sha256sum "$1" | cut -d' ' -f1
+  elif command -v shasum >/dev/null 2>&1; then
+    shasum -a 256 "$1" | cut -d' ' -f1
+  else
+    openssl dgst -sha256 -r "$1" | cut -d' ' -f1
+  fi
+}
+
+# Semantic versioning: a release is newer than its own pre-releases, so 1.0.0 is newer than 1.0.0-rc.2.
+newer() {
+  awk -v a="$1" -v b="$2" '
+    function cmp(x, y,   xc, yc, xp, yp, xa, ya, nx, ny, i) {
+      xc = x; sub(/-.*/, "", xc); yc = y; sub(/-.*/, "", yc)
+      split(xc, xa, "."); split(yc, ya, ".")
+      for (i = 1; i <= 3; i++) if (xa[i] + 0 != ya[i] + 0) return xa[i] + 0 > ya[i] + 0 ? 1 : -1
+      xp = index(x, "-") ? substr(x, index(x, "-") + 1) : ""
+      yp = index(y, "-") ? substr(y, index(y, "-") + 1) : ""
+      if (xp == yp) return 0
+      if (xp == "") return 1
+      if (yp == "") return -1
+      nx = split(xp, xa, "."); ny = split(yp, ya, ".")
+      for (i = 1; i <= nx || i <= ny; i++) {
+        if (xa[i] == ya[i]) continue
+        if (i > nx) return -1
+        if (i > ny) return 1
+        if (xa[i] ~ /^[0-9]+$/ && ya[i] ~ /^[0-9]+$/) return xa[i] + 0 > ya[i] + 0 ? 1 : -1
+        return xa[i] > ya[i] ? 1 : -1
+      }
+      return 0
+    }
+    BEGIN { exit cmp(a, b) == 1 ? 0 : 1 }'
+}
+
+gateway_version() {
+  sed -n 's#.*ghcr\.io/logicplanes/kaeso-gateway:\([0-9A-Za-z.+-]*\).*#\1#p' | head -n 1
+}
+
+running_version() {
+  gateway_version <compose.yaml
+}
+
+# The new compose.yaml only replaces the install's once its hash matches the release's manifest. It is written in place,
+# so the file keeps the owner and mode the updater relies on.
+update_compose() {
+  releases="${KAESO_RELEASES_URL:-https://github.com/logicplanes/kaeso/releases}"
+  if [ "$version" = latest ]; then
+    from="$releases/latest/download"
+  else
+    from="$releases/download/v${version#v}"
+  fi
+  for file in release.json compose.yaml; do
+    download "$from/$file" "$file.part" || {
+      rm -f release.json.part compose.yaml.part
+      fail "Couldn't download $from/$file. Check the version and the connection, and run the installer again."
+    }
+  done
+  manifest="$(tr -d ' \t\r\n' <release.json.part)"
+  want="$(printf '%s' "$manifest" | sed -n 's/.*"compose":{[^}]*"sha256":"\([0-9a-f]\{64\}\)".*/\1/p')"
+  target="$(printf '%s' "$manifest" | sed -n 's/^{.*"version":"\([^"]*\)".*/\1/p')"
+  if [ -z "$want" ] || [ "$(sha256 compose.yaml.part)" != "$want" ]; then
+    rm -f release.json.part compose.yaml.part
+    fail "The downloaded compose.yaml doesn't match its release's manifest, so the install stays as it is. Run the installer again."
+  fi
+  rm -f release.json.part
+  running="$(running_version)"
+  # After an update that stopped halfway, compose.yaml.previous is already the compose.yaml of the release that runs.
+  halfway="$(left_running)" || halfway=
+  [ -z "$halfway" ] || running="$halfway"
+  if [ "$running" = "$target" ]; then
+    if [ -n "$halfway" ]; then
+      cat compose.yaml.part >compose.yaml
+      rm -f compose.yaml.previous
+    fi
+    rm -f compose.yaml.part
+    say "Kaeso $target is installed in $here already; starting it"
+    return 0
+  fi
+  if [ -n "$running" ] && newer "$running" "$target"; then
+    rm -f compose.yaml.part
+    fail "Kaeso $running runs here, which is newer than $target. To install a particular release, give it with --version."
+  fi
+  # A refused update puts back the backup an earlier update left; the x keeps its trailing newlines.
+  earlier=
+  if [ -z "$halfway" ]; then
+    [ ! -f compose.yaml.previous ] || earlier="$(cat compose.yaml.previous; echo x)"
+    cp compose.yaml compose.yaml.previous
+  fi
+  cat compose.yaml.part >compose.yaml
+  rm -f compose.yaml.part
+  updated="${running:-the previous release}"
+  say "Updating Kaeso in $here from ${running:-its release} to $target"
+}
+
+# A run that stopped after it wrote the new compose.yaml, such as on a failed image pull, left the gateway
+# on the older release compose.yaml.previous names; this prints that release. The updater keeps a gateway
+# it replaced as …-previous, with the same Compose labels.
+left_running() {
+  [ -f compose.yaml.previous ] || return 1
+  container="$(docker compose ps -a --format '{{.Name}} {{.ID}}' gateway </dev/null 2>/dev/null | awk '$1 !~ /-previous$/ { print $2; exit }')"
+  [ -n "$container" ] || return 1
+  started="$(docker inspect --format '{{.Config.Image}}' "$container" </dev/null 2>/dev/null | gateway_version)"
+  written="$(running_version)"
+  [ -n "$started" ] && [ -n "$written" ] && [ "$started" = "$(gateway_version <compose.yaml.previous)" ] && newer "$written" "$started" || return 1
+  printf '%s\n' "$started"
+}
+
+# Starting now switches releases as the update that stopped halfway would have.
+unfinished_update() {
+  started="$(left_running)" || return 1
+  target="$(running_version)"
+  updated="$started"
+  earlier=
+  say "Updating Kaeso in $here from $started to $target"
+}
+
+# The gateway checks the install's settings before anything stops: once it has started on a release
+# that migrates the databases, the previous release can't run on them, and a gateway that refuses
+# them never starts. A gateway without the check answers with a usage error (2) and goes on as before.
+check_settings() {
+  [ -z "$fresh" ] || return 0
+  status=0
+  checked="$(docker compose run --rm --no-deps -T gateway config check </dev/null 2>&1)" || status=$?
+  case $status in 0 | 2) return 0 ;; esac
+  if [ -z "$updated" ]; then
+    # Compose answers its own errors with 1 too; up and explain_failure explain those better.
+    printf '%s\n' "$checked" | grep -q '^Error: configuration: ' || return 0
+    printf '%s\n' "$checked" | tail -n 5 >&2
+    fail "Kaeso refused this install's settings, so the installer doesn't start it. Correct them in .env, compose.override.yaml or the configuration file, then run the installer again."
+  fi
+  cat compose.yaml.previous >compose.yaml
+  if [ -n "${earlier:-}" ]; then
+    printf '%s' "${earlier%x}" >compose.yaml.previous
+  else
+    rm -f compose.yaml.previous
+  fi
+  printf '%s\n' "$checked" | tail -n 5 >&2
+  fail "Kaeso $target refused this install's settings, so this install keeps running $updated. Correct them in .env, compose.override.yaml or the configuration file, then run the installer again; the release notes and https://docs.kaeso.app/self-hosting/upgrades say what changed."
+}
+
+is_install() {
+  [ -f "$1/compose.yaml" ] && [ -f "$1/.env" ] && grep -q '^KAESO_DOMAIN=' "$1/.env" 2>/dev/null
+}
+
+# The updater is what installs new releases, in the update window or with Update now. Its proxy speaks Docker API 1.44, which Docker Engine 25 brought.
+turn_on_updater() {
+  [ "$updater" = yes ] || return 0
+  grep -q '^KAESO_UPDATER_TOKEN' .env && return 0
+  ! grep -qs 'KAESO_UPDATER_TOKEN_FILE' compose.override.yaml || return 0
+  engine="$(docker version --format '{{.Server.Version}}' </dev/null 2>/dev/null)" || engine=
+  if ! at_least "$engine" 25 0; then
+    note "The updater needs Docker Engine 25 or newer, and this is ${engine:-an older one}, so Kaeso updates by hand here: https://docs.kaeso.app/self-hosting/upgrades#update-by-hand"
+    return 0
+  fi
+  [ -n "$fresh" ] || say "Turning on the updater, so Kaeso can install new releases"
+  {
+    echo "KAESO_UPDATER_TOKEN=$(secret)$(secret)"
+    echo "KAESO_DIR=$here"
+    socket="$(rootless_socket)" && echo "DOCKER_SOCKET=$socket"
+  } >>.env
+  if grep -q '^COMPOSE_PROFILES=' .env; then
+    awk '/^COMPOSE_PROFILES=/ && $0 !~ /[=,]updater(,|$)/ { $0 = $0 (/=$/ ? "" : ",") "updater" } { print }' .env >.env.part
+    cat .env.part >.env
+    rm -f .env.part
+  else
+    echo "COMPOSE_PROFILES=updater" >>.env
+  fi
+}
+
+# Rootless Docker keeps its socket in the user's runtime folder instead of /var/run/docker.sock.
+rootless_socket() {
+  docker info --format '{{.SecurityOptions}}' </dev/null 2>/dev/null | grep -q rootless || return 1
+  host="$(docker context inspect --format '{{.Endpoints.docker.Host}}' </dev/null 2>/dev/null)" || return 1
+  case "$host" in
+    unix://*) printf '%s\n' "${host#unix://}" ;;
+    *) return 1 ;;
+  esac
+}
+
+# Caddy signs these itself instead of asking a public certificate authority.
+own_certificate() {
+  case "$1" in
+    localhost | *.localhost | *.local | *.internal | *.home.arpa | :*) return 0 ;;
+    *[!0-9.]*) return 1 ;;
+    *) return 0 ;;
+  esac
+}
+
+resolves() {
+  if command -v getent >/dev/null 2>&1; then
+    getent hosts "$1" >/dev/null 2>&1
+  elif command -v dscacheutil >/dev/null 2>&1; then
+    dscacheutil -q host -a name "$1" 2>/dev/null | grep -q address
+  elif command -v host >/dev/null 2>&1; then
+    host "$1" >/dev/null 2>&1
+  else
+    return 0
+  fi
+}
+
+check_dns() {
+  own_certificate "$1" && return 0
+  resolves "$1" && return 0
+  if can_ask; then
+    ask "$1 has no DNS record yet, so Caddy can't get its certificate. Install anyway? [y/N] "
+    case "$answer" in
+      y | Y | yes | Yes) return 0 ;;
+      *) fail "Point an A or AAAA record for $1 at this server, wait until it resolves, and run the installer again. To try Kaeso first, use --domain localhost." ;;
+    esac
+  fi
+  note "$1 has no DNS record yet, so Caddy can't get its certificate. Point an A or AAAA record at this server; Caddy keeps trying until it resolves."
+}
+
+# Asks Caddy on this machine, so a router that can't loop back to its own public address doesn't matter.
+certificate_ready() {
+  own_certificate "$domain" && return 0
+  [ -z "$(sed -n 's/^KAESO_PUBLIC_URL=//p' .env | head -n 1)" ] || return 0
+  command -v curl >/dev/null 2>&1 || return 0
+  tries=0
+  until curl -fsS -o /dev/null --max-time 5 --resolve "$domain:443:127.0.0.1" "https://$domain/healthz" </dev/null 2>/dev/null; do
+    tries=$((tries + 1))
+    [ "$tries" -lt 30 ] || return 1
+    sleep 2
+  done
+}
+
+explain_certificate() {
+  note "Caddy hasn't got a certificate for $domain yet, so browsers can't open Kaeso there."
+  answer="$(docker compose logs --no-log-prefix --tail 200 caddy </dev/null 2>/dev/null | grep 'could not get certificate' | sed -n 's/.*"error":"\([^"]*\)".*/\1/p' | tail -n 1)"
+  [ -z "$answer" ] || note "The certificate authority answered: $answer"
+  note "Check that the DNS record of $domain points at this server and that ports 80 and 443 are open to the internet. Caddy keeps trying; docker compose logs caddy in $here shows its progress."
+}
+
+open_link() {
+  [ "$open_browser" = yes ] && [ -t 1 ] && [ -z "${SSH_CONNECTION:-}" ] || return 0
+  if [ "$(uname -s)" = Darwin ]; then
+    opener=open
+  elif { [ -n "${DISPLAY:-}" ] || [ -n "${WAYLAND_DISPLAY:-}" ]; } && command -v xdg-open >/dev/null 2>&1; then
+    opener=xdg-open
+  else
+    return 0
+  fi
+  if "$opener" "$1" </dev/null >/dev/null 2>&1; then
+    echo
+    echo "It's open in your browser."
+  fi
+}
+
+# Docker hands what a container prints to its logging driver, which may keep it, so the key comes out of a container
+# that logs nothing, into a file only this user can read.
+create_master_key() {
+  say "Creating the master key"
+  (umask 077 && docker run --rm --log-driver none "$1" master-key generate </dev/null >master-keys.part)
+  mv master-keys.part master-keys
+  # The gateway reads the key as user 65532. Docker Desktop, Colima and OrbStack read the folder as you instead.
+  if [ "$(uname -s)" = Darwin ] || docker info --format '{{.OperatingSystem}}' </dev/null | grep -q 'Docker Desktop'; then
+    chmod 0400 master-keys
+  else
+    docker run --rm --user 0:0 -v "$here:/kaeso" --entrypoint sh "$2" \
+      -c "chown 65532:$(id -g) /kaeso/master-keys && chmod 0440 /kaeso/master-keys" </dev/null
+  fi
+}
+
+say_setup_command() {
+  binary=kaeso-instance
+  status=0
+  docker compose exec -T gateway "$binary" --version </dev/null >/dev/null 2>&1 || status=$?
+  case $status in 126 | 127) binary=kaeso ;; esac
+  say "Kaeso is running at $(address). If it has no users yet, print the one-time setup link in $here with: docker compose exec gateway $binary setup-link"
+}
+
+# exec, not a one-off container: what a container prints goes to Docker's logging driver, and the
+# link signs up the first admin. Releases before kaeso-instance, which --version may install, call it kaeso.
+print_setup_link() {
+  log="$(mktemp)"
+  binary=kaeso-instance
+  status=0
+  setup="$(docker compose exec -T gateway "$binary" setup-link </dev/null 2>"$log")" || status=$?
+  if [ "$status" -eq 126 ] || [ "$status" -eq 127 ] || { [ "$status" -ne 0 ] && grep -q 'executable file not found' "$log"; }; then
+    binary=kaeso
+    status=0
+    setup="$(docker compose exec -T gateway "$binary" setup-link </dev/null 2>"$log")" || status=$?
+  fi
+  link="$(printf '%s\n' "$setup" | grep -m1 -oE 'https?://[^[:space:]]*/setup#token=[^[:space:]]+' || true)"
+  if [ -n "$link" ]; then
+    say "Kaeso is running. Open this link to create the first user:"
+    echo
+    printf '%s\n' "$setup"
+    open_link "$link"
+  elif [ "$status" -ne 0 ]; then
+    tail -n 5 "$log" >&2
+    say "Kaeso is running at $(address), but the installer couldn't print the setup link. Print it in $here with: docker compose exec gateway $binary setup-link"
+  else
+    say "Kaeso is running at $(address). Sign in there."
+  fi
+  rm -f "$log"
+}
+
+address() {
+  url="$(sed -n 's/^KAESO_PUBLIC_URL=//p' .env | head -n 1)"
+  if [ -n "$url" ]; then
+    echo "$url"
+  else
+    case "$domain" in
+      :*) echo "http://localhost$domain" ;;
+      *) echo "https://$domain" ;;
+    esac
+  fi
+}
+
+port_taken() {
+  command -v curl >/dev/null 2>&1 || return 1
+  curl -s -o /dev/null --connect-timeout 2 "http://127.0.0.1:$1/" </dev/null
+  case $? in
+    7 | 28) return 1 ;;
+    *) return 0 ;;
+  esac
+}
+
+# Ports 80 and 443 are often taken on a computer, so a localhost install moves to the first free pair; a real domain
+# needs them for its certificate.
+free_ports() {
+  case "$domain" in :*) return 0 ;; esac
+  port_taken 80 || port_taken 443 || return 0
+  if [ "$domain" != localhost ]; then
+    port=443
+    ! port_taken 80 || port=80
+    fail "Port $port on this machine is taken by another program, so Caddy can't serve Kaeso or get its certificate. Stop that program, or let it forward to Kaeso (https://docs.kaeso.app/self-hosting/domains-and-tls#use-your-own-reverse-proxy), and run the installer again."
+  fi
+  for https in 8443 9443 10443 11443; do
+    http=$((https - 363))
+    if ! port_taken "$https" && ! port_taken "$http"; then
+      cat >compose.override.yaml <<EOF
+# Ports 80 and 443 were taken when Kaeso was installed, so Caddy answers on these.
+services:
+  caddy:
+    ports: !override
+      - "$http:80"
+      - "$https:443"
+      - "$https:443/udp"
+EOF
+      grep -q '^KAESO_PUBLIC_URL=' .env || echo "KAESO_PUBLIC_URL=https://localhost:$https" >>.env
+      note "Ports 80 and 443 are taken on this machine, so Kaeso answers on https://localhost:$https."
+      return 0
+    fi
+  done
+  fail "Ports 80 and 443 are taken on this machine, and so are 8443, 9443, 10443 and 11443. Free one of them and run the installer again."
+}
+
+over_ssh_hint() {
+  [ -n "${SSH_CONNECTION:-}" ] || return 0
+  echo "You're connected over SSH, and https://localhost only opens in a browser on this machine."
+  echo "To use Kaeso from your computer, point a domain at this server, set KAESO_DOMAIN in .env to it and run docker compose up -d in $here."
+  server="$(printf '%s\n' "$SSH_CONNECTION" | awk '{print $3}')"
+  case "$server" in
+    10.* | 127.* | 192.168.* | 172.1[6-9].* | 172.2[0-9].* | 172.3[01].* | *:*) ;;
+    *.*.*.*) echo "Without a domain of your own, $(printf '%s' "$server" | tr . -).sslip.io points at this server." ;;
+  esac
+  echo
+}
+
+explain_failure() {
+  if grep -qE 'address already in use|port is already allocated' "$1"; then
+    port="$(grep -oE '[0-9.]*:(80|443)[^0-9]' "$1" | grep -oE '(80|443)' | head -n 1)"
+    rm -f "$1"
+    docker compose down </dev/null >/dev/null 2>&1 || true
+    fail "Port ${port:-80 or 443} on this machine is taken by another program, so Caddy can't serve Kaeso. Stop that program, or let it forward to Kaeso (https://docs.kaeso.app/self-hosting/domains-and-tls#use-your-own-reverse-proxy), and run the installer again."
+  fi
+  if grep -q 'Pool overlaps' "$1"; then
+    rm -f "$1"
+    fail "Another Docker network uses the range of Kaeso's edge network. Set EDGE_SUBNET in .env to a free range, such as 10.83.31.0/24, and run the installer again."
+  fi
+  tail -n 5 "$1" >&2
+  rm -f "$1"
+  for service in $(docker compose ps -a --format '{{.Service}}|{{.State}}|{{.Health}}|{{.ExitCode}}' </dev/null | awk -F'|' '($2 != "running" && $4 != "0") || $3 == "unhealthy" || $2 == "restarting" {print $1}' | sort -u); do
+    printf '\n%s, the last lines of its log:\n' "$service" >&2
+    docker compose logs --no-log-prefix --tail 15 "$service" </dev/null >&2 || true
+  done
+  [ -z "$updated" ] || note "The compose.yaml of $updated is in compose.yaml.previous. Going back to it needs the database backup from before the update: https://docs.kaeso.app/self-hosting/upgrades#downgrade"
+  fail "Kaeso didn't start. Fix the cause above and run the installer again; docker compose logs in $here shows more."
+}
+
+main "$@"

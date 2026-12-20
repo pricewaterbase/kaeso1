@@ -1,0 +1,281 @@
+import { useEffect, useEffectEvent, useRef, useState } from "react";
+import { useQueryClient } from "@tanstack/react-query";
+import { useNavigate } from "@tanstack/react-router";
+import { Button, Input, Link, Text } from "@logicplanes/kaeso-ui";
+import { PublicPage } from "~/shell/public-page";
+import { toast } from "~/shell/toast";
+import { toastApiError } from "~/api/toast-error";
+import { isApiError, type ApiError } from "~/api/errors";
+import {
+  codeRefusal,
+  sendMagicLink,
+  signInMethodsFor,
+  signInWithPassword,
+  signInToDemo,
+  signInWithTotp,
+  startSso,
+  type SignInMethods,
+  type TotpChallenge,
+} from "~/auth/sign-in-api";
+import { usePageTitle } from "~/shell/title";
+import { handResetAddress } from "~/features/public/reset-address";
+import { safeNext } from "~/auth/next";
+import { continueInBrowser, signsInThroughBrowser } from "~/auth/app-sign-in";
+import { t } from "~/i18n";
+import { disabledUntil } from "~/shell/disabled-until";
+import type { Busy } from "./sign-in-steps";
+import { loadSignUpLine, loadedSignUpLine } from "~/auth/sign-up-line-load";
+
+type Steps = typeof import("./sign-in-steps");
+let steps: Steps | undefined;
+const loadSteps = () => import("./sign-in-steps").then((m) => (steps = m));
+
+type Step =
+  | { kind: "email" }
+  | { kind: "methods"; methods: SignInMethods }
+  | ({ kind: "totp"; recovery: boolean; failures: number } & TotpChallenge)
+  | { kind: "link-sent"; message: string };
+
+const refusedPassword = (e: unknown): e is ApiError => isApiError(e) && !e.unreachable && e.type !== "internal";
+
+const onlySso = (m: SignInMethods) => !!m.provider && !m.password && !m.magic_link && !m.sign_up;
+
+export function SignInPage({
+  next,
+  page,
+  ssoError,
+  notice,
+}: {
+  next?: string | undefined;
+  page?: SignInMethods | null | undefined;
+  ssoError?: string | null | undefined;
+  notice?: string | undefined;
+}) {
+  usePageTitle(t("signIn.title", "Sign in"));
+  const navigate = useNavigate();
+  const queryClient = useQueryClient();
+  const [SignUp, setSignUp] = useState(loadedSignUpLine);
+  useEffect(() => {
+    if (!SignUp)
+      loadSignUpLine().then(
+        (line) => setSignUp(() => line),
+        () => undefined,
+      );
+  }, [SignUp]);
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [passwordError, setPasswordError] = useState<string | null>(null);
+  const [code, setCode] = useState("");
+  const [step, setStep] = useState<Step>({ kind: "email" });
+  const [busy, setBusy] = useState<Busy | null>(null);
+  const inApp = signsInThroughBrowser(page) && !page?.demo;
+  const [passwordInApp, setPasswordInApp] = useState(false);
+  const toBrowser = () => continueInBrowser(next);
+  const passwordFailed = useRef(false);
+  useEffect(() => {
+    if (busy || !passwordFailed.current) return;
+    passwordFailed.current = false;
+    const field = document.querySelector<HTMLInputElement>('input[autocomplete="current-password"]');
+    field?.focus();
+    field?.select();
+  }, [busy]);
+  useEffect(() => {
+    if (ssoError) void loadSteps().then((m) => m.showSsoError(ssoError));
+  }, [ssoError]);
+  useEffect(() => {
+    if (!notice) return;
+    toast.success(notice, { id: "sign-in-notice" });
+    void navigate({ to: "/sign-in", search: next ? { next } : {}, replace: true });
+  }, [notice, next, navigate]);
+
+  const done = async () => {
+    await queryClient.resetQueries();
+    await navigate({ to: safeNext(next) });
+  };
+  const run = async (what: Busy, fn: () => Promise<void>) => {
+    setBusy(what);
+    try {
+      await fn();
+    } catch (e) {
+      if (what === "code") setCode("");
+      if (what === "password") passwordFailed.current = true;
+      if (what === "password" && refusedPassword(e)) setPasswordError(e.message);
+      else toastApiError(e);
+    } finally {
+      setBusy(null);
+    }
+  };
+  const enterDemo = () => run("demo", async () => (await signInToDemo(), await done()));
+  // Someone who just signed out stays here; signing them straight back in would make signing out impossible.
+  const demoEntered = useRef(!!notice);
+  const enterDemoOnce = useEffectEvent(() => {
+    if (demoEntered.current) return;
+    demoEntered.current = true;
+    void enterDemo();
+  });
+  useEffect(() => {
+    if (page?.demo) enterDemoOnce();
+  }, [page?.demo]);
+  const toProvider = async (email: string) => {
+    window.location.assign(await startSso({ email, ...(next ? { next } : {}) }));
+  };
+  const address = email.trim();
+  const withEmail = () =>
+    run("continue", async () => {
+      const [methods] = await Promise.all([signInMethodsFor(address), loadSteps()]);
+      if (!inApp && onlySso(methods) && methods.provider?.auto_redirect) await toProvider(address);
+      else setStep({ kind: "methods", methods });
+    });
+  const withPassword = () =>
+    run("password", async () => {
+      const result = await signInWithPassword(address, password);
+      if (result.kind === "totp") setStep({ ...result, recovery: result.codesLocked, failures: 0 });
+      else await done();
+    });
+  const withCode = (totp: Extract<Step, { kind: "totp" }>, value = code) =>
+    run("code", async () => {
+      try {
+        await signInWithTotp(totp.challenge, totp.recovery ? { recoveryCode: value.trim() } : { code: value });
+      } catch (e) {
+        const failures = totp.failures + 1;
+        const refusal = codeRefusal(e, totp, failures);
+        if (refusal === "ended") otherEmail();
+        else if (refusal === "locked") setStep({ ...totp, failures, recovery: true, codesLocked: true });
+        else setStep({ ...totp, failures });
+        throw e;
+      }
+      await done();
+    });
+  const withLink = () =>
+    run("magic_link", async () => {
+      await sendMagicLink(address);
+      setStep({ kind: "link-sent", message: (await loadSteps()).linkSent(address) });
+    });
+  const withSignUp = () =>
+    run("sign_up", async () => {
+      const { requestSignUp } = await loadSteps();
+      setStep({ kind: "link-sent", message: await requestSignUp(address) });
+    });
+  const withSso = () => run("sso", () => toProvider(address));
+  const otherEmail = () => {
+    setEmail(address);
+    setPassword("");
+    setPasswordError(null);
+    setStep({ kind: "email" });
+  };
+
+  if (step.kind === "link-sent") {
+    return (
+      <PublicPage title={t("signIn.checkEmail", "Check your email")} description={step.message}>
+        <Button size="xl" fullWidth onClick={otherEmail} autoFocus>
+          {t("signIn.back", "Back to sign in")}
+        </Button>
+      </PublicPage>
+    );
+  }
+
+  if (step.kind === "totp" && steps) {
+    const { TotpStep } = steps;
+    return (
+      <TotpStep
+        recovery={step.recovery}
+        codesLocked={step.codesLocked}
+        expiresAt={step.expiresAt}
+        code={code}
+        onCodeChange={setCode}
+        verifying={busy === "code"}
+        onVerify={(value) => void withCode(step, value)}
+        onToggleRecovery={() => (setCode(""), setStep({ ...step, recovery: !step.recovery }))}
+      />
+    );
+  }
+
+  if (step.kind === "methods" && steps) {
+    const { MethodsStep } = steps;
+    return (
+      <MethodsStep
+        address={address}
+        methods={step.methods}
+        password={password}
+        passwordError={passwordError ?? undefined}
+        onPasswordChange={(value) => (setPassword(value), setPasswordError(null))}
+        busy={busy}
+        onPassword={() => void withPassword()}
+        onSso={() => void withSso()}
+        onLink={() => void withLink()}
+        onSignUp={() => void withSignUp()}
+        onOtherEmail={otherEmail}
+        onForgotPassword={() => (handResetAddress(address), void navigate({ to: "/auth/password-reset" }))}
+        {...(inApp ? { onBrowser: toBrowser } : {})}
+      />
+    );
+  }
+
+  if (page?.demo) {
+    return (
+      <PublicPage
+        title={t("signIn.demoTitle", "Kaeso demo")}
+        description={t("signIn.demoDescription", "A read-only console with sample data; install Kaeso to connect your own providers.")}
+      >
+        <Button variant="primary" size="xl" fullWidth autoFocus loading={busy === "demo"} onClick={() => void enterDemo()}>
+          {t("signIn.demo", "Explore the demo")}
+        </Button>
+      </PublicPage>
+    );
+  }
+
+  if (inApp && !passwordInApp) {
+    return (
+      <PublicPage
+        title={t("signIn.title", "Sign in")}
+        description={t("signIn.inBrowserLead", "Sign in with your browser, where your passkeys, saved passwords and single sign-on work.")}
+      >
+        <Button variant="primary" size="xl" fullWidth autoFocus onClick={toBrowser}>
+          {t("signIn.continueInBrowser", "Continue in browser")}
+        </Button>
+        {page?.password && (
+          <Text variant="small" tone="secondary" className="text-center">
+            <Link href="#" variant="action" onClick={(e) => (e.preventDefault(), setPasswordInApp(true))}>
+              {t("signIn.passwordInstead", "Sign in with a password instead")}
+            </Link>
+          </Text>
+        )}
+      </PublicPage>
+    );
+  }
+
+  return (
+    <PublicPage title={t("signIn.title", "Sign in")}>
+      <form className="flex flex-col gap-16" onSubmit={(e) => (e.preventDefault(), address && void withEmail())}>
+        <Input
+          label={t("signIn.email", "Email")}
+          size="xl"
+          type="email"
+          value={email}
+          onChange={(e) => setEmail(e.target.value)}
+          autoComplete="username"
+          autoFocus
+        />
+        <Button
+          type="submit"
+          variant="primary"
+          size="xl"
+          fullWidth
+          loading={busy === "continue"}
+          {...disabledUntil(address ? undefined : t("signIn.emailNeeded", "Enter your email address"))}
+        >
+          {t("common.continue", "Continue")}
+        </Button>
+      </form>
+      {inApp ? (
+        <Text variant="small" tone="secondary" className="text-center">
+          <Link href="#" variant="action" onClick={(e) => (e.preventDefault(), toBrowser())}>
+            {t("signIn.browserInstead", "Continue in browser instead")}
+          </Link>
+        </Text>
+      ) : (
+        SignUp && <SignUp />
+      )}
+    </PublicPage>
+  );
+}

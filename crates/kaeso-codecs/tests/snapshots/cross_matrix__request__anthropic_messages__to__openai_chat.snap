@@ -1,0 +1,2937 @@
+---
+source: crates/kaeso-codecs/tests/cross_matrix.rs
+expression: outcomes
+---
+{
+  "cache-prewarm": {
+    "body": {
+      "max_completion_tokens": 0,
+      "messages": [
+        {
+          "content": "You are an expert software engineer with deep knowledge of distributed systems...",
+          "role": "system"
+        },
+        {
+          "content": "warmup",
+          "role": "user"
+        }
+      ],
+      "model": "claude-opus-5-5"
+    },
+    "path": "/v1/chat/completions"
+  },
+  "claude-code-inline-tools": {
+    "body": {
+      "max_completion_tokens": 32000,
+      "messages": [
+        {
+          "content": [
+            {
+              "text": "x-anthropic-billing-header: cc_version=2.1.319.600; cc_entrypoint=cli;",
+              "type": "text"
+            },
+            {
+              "text": "You are Claude Code, Anthropic's official CLI for Claude.",
+              "type": "text"
+            },
+            {
+              "text": "\nYou are an agent working with the user toward their goals, using your own judgment along the way.\n",
+              "type": "text"
+            }
+          ],
+          "role": "system"
+        },
+        {
+          "content": [
+            {
+              "text": "<system-reminder>\nToday's date is 2026-11-07.\n</system-reminder>\n",
+              "type": "text"
+            },
+            {
+              "text": "Write the release notes into a doc, then check the S3 bucket with the AWS script.",
+              "type": "text"
+            }
+          ],
+          "role": "user"
+        },
+        {
+          "content": "Today's date is 2026-11-07.",
+          "role": "system"
+        },
+        {
+          "content": null,
+          "role": "assistant",
+          "tool_calls": [
+            {
+              "function": {
+                "arguments": "{\n            \"file_path\": \"/home/user/project/CHANGELOG.md\"\n          }",
+                "name": "Read"
+              },
+              "id": "toolu_0127nwtMC8EpLtB9tqss7psa",
+              "type": "function"
+            }
+          ]
+        },
+        {
+          "content": "# Changelog\n\n## 1.4.0\n\n- Scaling page with the rc.7 benchmark.",
+          "role": "tool",
+          "tool_call_id": "toolu_0127nwtMC8EpLtB9tqss7psa"
+        },
+        {
+          "content": "Only you see that command's output — the user's terminal shows at most a few lines of it. If the user needs to read any of it, put it in your reply.",
+          "role": "system"
+        },
+        {
+          "content": null,
+          "role": "assistant",
+          "tool_calls": [
+            {
+              "function": {
+                "arguments": "{\n            \"container\": {\n              \"kind\": \"project\",\n              \"create\": {\n                \"name\": \"Release notes 1.4.0\"\n              }\n            },\n            \"batch\": []\n          }",
+                "name": "mcp__claude_ai_Claude_Docs__batch"
+              },
+              "id": "toolu_01F5jfKeGzEgwTcm6JheL7SD",
+              "type": "function"
+            }
+          ]
+        },
+        {
+          "content": "Created doc \"Release notes 1.4.0\".",
+          "role": "tool",
+          "tool_call_id": "toolu_01F5jfKeGzEgwTcm6JheL7SD"
+        },
+        {
+          "content": "Only you see that command's output — the user's terminal shows at most a few lines of it. If the user needs to read any of it, put it in your reply.",
+          "role": "system"
+        }
+      ],
+      "model": "deepseek-flash",
+      "reasoning_effort": "high",
+      "safety_identifier": "{\"device_id\":\"0000000000000000000000000000000000000000000000000000000000000000\",\"account_uuid\":\"\",\"session_id\":\"00000000-0000-4000-8000-000000000000\"}",
+      "stream": true,
+      "stream_options": {
+        "include_usage": true
+      },
+      "tools": [
+        {
+          "function": {
+            "description": "Reads a file from the local filesystem.",
+            "name": "Read",
+            "parameters": {
+              "$schema": "https://json-schema.org/draft/2020-12/schema",
+              "additionalProperties": false,
+              "properties": {
+                "file_path": {
+                  "description": "The absolute path to the file to read",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "file_path"
+              ],
+              "type": "object"
+            }
+          },
+          "type": "function"
+        },
+        {
+          "function": {
+            "description": "Fetches full schema definitions for deferred tools so they can be called.",
+            "name": "ToolSearch",
+            "parameters": {
+              "$schema": "https://json-schema.org/draft/2020-12/schema",
+              "additionalProperties": false,
+              "properties": {
+                "max_results": {
+                  "default": 5,
+                  "description": "Maximum number of results to return (default: 5)",
+                  "type": "number"
+                },
+                "query": {
+                  "description": "Query to find deferred tools. Use \"select:<tool_name>\" for direct selection, or keywords to search.",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "query",
+                "max_results"
+              ],
+              "type": "object"
+            }
+          },
+          "type": "function"
+        },
+        {
+          "function": {
+            "description": "The Artifact tool renders an HTML file as an Artifact: a web page hosted on claude.ai that is private by default. Claude",
+            "name": "Artifact",
+            "parameters": {
+              "$schema": "https://json-schema.org/draft/2020-12/schema",
+              "additionalProperties": false,
+              "properties": {
+                "file_path": {
+                  "description": "publish: the local page Kaeso publishes.",
+                  "type": "string"
+                },
+                "file_paths": {
+                  "description": "publish with `asset: true` only: several local files in place of `file_path`, up to 25 in one call.",
+                  "items": {
+                    "maxLength": 1024,
+                    "minLength": 1,
+                    "pattern": "^[^\\0]*$",
+                    "type": "string"
+                  },
+                  "maxItems": 25,
+                  "minItems": 1,
+                  "type": "array"
+                }
+              },
+              "type": "object"
+            }
+          },
+          "type": "function"
+        },
+        {
+          "function": {
+            "description": "Execute Python code in sandboxed environment with AWS API access via `call_boto3`. No network except `call_boto3`.",
+            "name": "mcp__aws-mcp__aws___run_script",
+            "parameters": {
+              "additionalProperties": false,
+              "properties": {
+                "code": {
+                  "description": "Python code to execute",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "code"
+              ],
+              "type": "object"
+            }
+          },
+          "type": "function"
+        }
+      ]
+    },
+    "path": "/v1/chat/completions"
+  },
+  "claude-code-mid-conversation-system": {
+    "body": {
+      "max_completion_tokens": 128000,
+      "messages": [
+        {
+          "content": [
+            {
+              "text": "x-anthropic-billing-header: cc_version=2.1.296.cf4; cc_entrypoint=claude-desktop",
+              "type": "text"
+            },
+            {
+              "text": "You are a Claude agent, built on Anthropic's Claude Agent SDK.",
+              "type": "text"
+            }
+          ],
+          "role": "system"
+        },
+        {
+          "content": [
+            {
+              "text": "<system-reminder>\nToday's date is 2026-10-12.\n</system-reminder>\n",
+              "type": "text"
+            },
+            {
+              "text": "say hi",
+              "type": "text"
+            }
+          ],
+          "role": "user"
+        },
+        {
+          "content": "# Environment\nYou have been invoked in the following environment: \n - Primary working directory: /tmp/work\n - Platform: darwin",
+          "role": "system"
+        }
+      ],
+      "model": "claude-opus-5-5",
+      "reasoning_effort": "medium",
+      "safety_identifier": "{\"device_id\":\"0000000000000000000000000000000000000000000000000000000000000000\",\"session_id\":\"00000000-0000-4000-8000-000000000000\"}",
+      "stream": true,
+      "stream_options": {
+        "include_usage": true
+      },
+      "tools": [
+        {
+          "function": {
+            "description": "Reads a file from the local filesystem.",
+            "name": "Read",
+            "parameters": {
+              "additionalProperties": false,
+              "properties": {
+                "file_path": {
+                  "description": "The absolute path to the file to read",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "file_path"
+              ],
+              "type": "object"
+            }
+          },
+          "type": "function"
+        }
+      ]
+    },
+    "path": "/v1/chat/completions"
+  },
+  "claude-code-tool-search": {
+    "body": {
+      "max_completion_tokens": 128000,
+      "messages": [
+        {
+          "content": [
+            {
+              "text": "x-anthropic-billing-header: cc_version=2.1.310.8c4; cc_entrypoint=sdk-cli;",
+              "type": "text"
+            },
+            {
+              "text": "You are a Claude agent, built on Anthropic's Claude Agent SDK.",
+              "type": "text"
+            },
+            {
+              "text": "You are an agent working with the user toward their goals.",
+              "type": "text"
+            }
+          ],
+          "role": "system"
+        },
+        {
+          "content": "Load the WebFetch tool with ToolSearch, then fetch https://example.com with it and tell me the page's title in one line.",
+          "role": "user"
+        },
+        {
+          "content": "# Environment\nPrimary working directory: /home/user/project\n\nThe following deferred tools are now available via ToolSearch:\nWebFetch\nWebSearch",
+          "role": "system"
+        }
+      ],
+      "model": "claude-sonnet-5-5",
+      "reasoning_effort": "medium",
+      "safety_identifier": "{\"device_id\":\"0000000000000000000000000000000000000000000000000000000000000000\",\"account_uuid\":\"\",\"session_id\":\"00000000-0000-4000-8000-000000000000\"}",
+      "stream": true,
+      "stream_options": {
+        "include_usage": true
+      },
+      "tools": [
+        {
+          "function": {
+            "description": "Reads a file from the local filesystem.",
+            "name": "Read",
+            "parameters": {
+              "$schema": "https://json-schema.org/draft/2020-12/schema",
+              "additionalProperties": false,
+              "properties": {
+                "file_path": {
+                  "description": "The absolute path to the file to read",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "file_path"
+              ],
+              "type": "object"
+            }
+          },
+          "type": "function"
+        },
+        {
+          "function": {
+            "description": "Fetches full schema definitions for deferred tools so they can be called.",
+            "name": "ToolSearch",
+            "parameters": {
+              "$schema": "https://json-schema.org/draft/2020-12/schema",
+              "additionalProperties": false,
+              "properties": {
+                "max_results": {
+                  "default": 5,
+                  "description": "Maximum number of results to return (default: 5)",
+                  "type": "number"
+                },
+                "query": {
+                  "description": "Query to find deferred tools. Use \"select:<tool_name>\" for direct selection, or keywords to search.",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "query",
+                "max_results"
+              ],
+              "type": "object"
+            }
+          },
+          "type": "function"
+        }
+      ]
+    },
+    "path": "/v1/chat/completions"
+  },
+  "claude-code-tool-search-loaded": {
+    "body": {
+      "max_completion_tokens": 128000,
+      "messages": [
+        {
+          "content": [
+            {
+              "text": "x-anthropic-billing-header: cc_version=2.1.310.8c4; cc_entrypoint=sdk-cli;",
+              "type": "text"
+            },
+            {
+              "text": "You are a Claude agent, built on Anthropic's Claude Agent SDK.",
+              "type": "text"
+            },
+            {
+              "text": "You are an agent working with the user toward their goals.",
+              "type": "text"
+            }
+          ],
+          "role": "system"
+        },
+        {
+          "content": "Load the WebFetch tool with ToolSearch, then fetch https://example.com with it and tell me the page's title in one line.",
+          "role": "user"
+        },
+        {
+          "content": "# Environment\nPrimary working directory: /home/user/project\n\nThe following deferred tools are now available via ToolSearch:\nWebFetch\nWebSearch",
+          "role": "system"
+        },
+        {
+          "content": null,
+          "role": "assistant",
+          "tool_calls": [
+            {
+              "function": {
+                "arguments": "{\n            \"query\": \"select:WebFetch\",\n            \"max_results\": 1\n          }",
+                "name": "ToolSearch"
+              },
+              "id": "toolu_0199pumA6DiQ6ow67Ujnv8bf",
+              "type": "function"
+            }
+          ]
+        },
+        {
+          "content": "WebFetch",
+          "role": "tool",
+          "tool_call_id": "toolu_0199pumA6DiQ6ow67Ujnv8bf"
+        },
+        {
+          "content": "Tool loaded.",
+          "role": "user"
+        },
+        {
+          "content": "<total_tokens>14983472 tokens left</total_tokens>",
+          "role": "system"
+        },
+        {
+          "content": null,
+          "role": "assistant",
+          "tool_calls": [
+            {
+              "function": {
+                "arguments": "{\n            \"url\": \"https://example.com\",\n            \"prompt\": \"What is the page's title?\"\n          }",
+                "name": "WebFetch"
+              },
+              "id": "toolu_01BWErusvWjXNyWi91GMgoJn",
+              "type": "function"
+            }
+          ]
+        },
+        {
+          "content": "The page's title is \"Example Domain.\"",
+          "role": "tool",
+          "tool_call_id": "toolu_01BWErusvWjXNyWi91GMgoJn"
+        },
+        {
+          "content": "<total_tokens>14982930 tokens left</total_tokens>",
+          "role": "system"
+        }
+      ],
+      "model": "claude-sonnet-5-5",
+      "reasoning_effort": "medium",
+      "safety_identifier": "{\"device_id\":\"0000000000000000000000000000000000000000000000000000000000000000\",\"account_uuid\":\"\",\"session_id\":\"00000000-0000-4000-8000-000000000000\"}",
+      "stream": true,
+      "stream_options": {
+        "include_usage": true
+      },
+      "tools": [
+        {
+          "function": {
+            "description": "Reads a file from the local filesystem.",
+            "name": "Read",
+            "parameters": {
+              "$schema": "https://json-schema.org/draft/2020-12/schema",
+              "additionalProperties": false,
+              "properties": {
+                "file_path": {
+                  "description": "The absolute path to the file to read",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "file_path"
+              ],
+              "type": "object"
+            }
+          },
+          "type": "function"
+        },
+        {
+          "function": {
+            "description": "Fetches full schema definitions for deferred tools so they can be called.",
+            "name": "ToolSearch",
+            "parameters": {
+              "$schema": "https://json-schema.org/draft/2020-12/schema",
+              "additionalProperties": false,
+              "properties": {
+                "max_results": {
+                  "default": 5,
+                  "description": "Maximum number of results to return (default: 5)",
+                  "type": "number"
+                },
+                "query": {
+                  "description": "Query to find deferred tools. Use \"select:<tool_name>\" for direct selection, or keywords to search.",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "query",
+                "max_results"
+              ],
+              "type": "object"
+            }
+          },
+          "type": "function"
+        },
+        {
+          "function": {
+            "description": "Fetches a URL, converts the page to markdown, and answers `prompt` against it using a small fast model.",
+            "name": "WebFetch",
+            "parameters": {
+              "$schema": "https://json-schema.org/draft/2020-12/schema",
+              "additionalProperties": false,
+              "properties": {
+                "offset": {
+                  "description": "Character position in the page text to start reading from. Use it to read on through a page too long for one call, with the value the previous result gave.",
+                  "maximum": 9007199254740991,
+                  "minimum": 0,
+                  "type": "integer"
+                },
+                "prompt": {
+                  "description": "The prompt to run on the fetched content",
+                  "type": "string"
+                },
+                "url": {
+                  "description": "The URL to fetch content from",
+                  "format": "uri",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "url",
+                "prompt"
+              ],
+              "type": "object"
+            }
+          },
+          "type": "function"
+        }
+      ]
+    },
+    "path": "/v1/chat/completions"
+  },
+  "claude-code-web-search": {
+    "body": {
+      "max_completion_tokens": 128000,
+      "messages": [
+        {
+          "content": [
+            {
+              "text": "x-anthropic-billing-header: cc_version=2.1.310.b1c; cc_entrypoint=sdk-cli;",
+              "type": "text"
+            },
+            {
+              "text": "You are a Claude agent, built on Anthropic's Claude Agent SDK.",
+              "type": "text"
+            },
+            {
+              "text": "You run a web search for another Claude model, which is waiting on the result and can search again. Search once, then reply with a brief summary of the results.",
+              "type": "text"
+            }
+          ],
+          "role": "system"
+        },
+        {
+          "content": "Perform a web search for the query: Announcing Rust release stable latest version",
+          "role": "user"
+        }
+      ],
+      "model": "claude-sonnet-5-5",
+      "reasoning_effort": "medium",
+      "safety_identifier": "{\"device_id\":\"0000000000000000000000000000000000000000000000000000000000000000\",\"account_uuid\":\"\",\"session_id\":\"00000000-0000-4000-8000-000000000000\"}",
+      "stream": true,
+      "stream_options": {
+        "include_usage": true
+      }
+    },
+    "path": "/v1/chat/completions"
+  },
+  "context-management-clear-tool-uses": {
+    "message": "`context_management` comes from an Anthropic Messages request and has no equivalent in OpenAI Chat Completions. Remove it, or send the request to a model served through its original format. From Claude Code, set `CLAUDE_CODE_DISABLE_EXPERIMENTAL_BETAS=1` to stop sending it. capability_rejected: beta_header:context-management-2025-06-27",
+    "param": null,
+    "unsupported": "context_management"
+  },
+  "document-custom-content": {
+    "message": "`document content block` comes from an Anthropic Messages request and has no equivalent in OpenAI Chat Completions. Remove the block, or send the request to a model served through its original format.",
+    "param": "messages[0].blocks[0]",
+    "unsupported": "document content block"
+  },
+  "document-file-and-text": {
+    "message": "`file id` comes from an Anthropic Messages request and has no equivalent in OpenAI Chat Completions. Provider file ids (here `file_011CPMxVD3fHLUhvTqtsQA5w`) only work with the provider that issued them. Send the file inline (base64 or URL) instead.",
+    "param": "messages[0].blocks[0]",
+    "unsupported": "file id"
+  },
+  "document-pdf-base64": {
+    "message": "`document citations` is not supported by OpenAI Chat Completions. Route the request to an Anthropic model to cite documents.",
+    "param": "messages[0].blocks[0]",
+    "unsupported": "document citations"
+  },
+  "document-pdf-url": {
+    "message": "`document URL` is not supported by OpenAI Chat Completions. Send the PDF as base64 data or an uploaded file id instead.",
+    "param": "messages[0].blocks[0]",
+    "unsupported": "document URL"
+  },
+  "document-text-citations": {
+    "message": "`text document` is not supported by OpenAI Chat Completions. Send the text as a text content part instead, or route the request to an Anthropic model.",
+    "param": "messages[0].blocks[0]",
+    "unsupported": "text document"
+  },
+  "explicit-nulls": {
+    "message": "`inference_geo` comes from an Anthropic Messages request and has no equivalent in OpenAI Chat Completions. Remove it, or send the request to a model served through its original format.",
+    "param": null,
+    "unsupported": "inference_geo"
+  },
+  "grok-build-tui-model-switch": {
+    "body": {
+      "max_completion_tokens": 128000,
+      "messages": [
+        {
+          "content": "You are a coding agent working in the user's repository.",
+          "role": "system"
+        },
+        {
+          "content": "Find where the release version is read and tell me.",
+          "role": "user"
+        },
+        {
+          "content": "Searching the repository for the version reader.",
+          "role": "assistant",
+          "tool_calls": [
+            {
+              "function": {
+                "arguments": "{\n            \"pattern\": \"version\",\n            \"glob\": \"**/*.rs\"\n          }",
+                "name": "grep"
+              },
+              "id": "call-01J0000000000000000000000A",
+              "type": "function"
+            }
+          ]
+        },
+        {
+          "content": "src/version.rs:3: pub fn current() -> &'static str",
+          "role": "tool",
+          "tool_call_id": "call-01J0000000000000000000000A"
+        },
+        {
+          "content": null,
+          "role": "assistant",
+          "tool_calls": [
+            {
+              "function": {
+                "arguments": "{\n            \"command\": \"sed -n 1,20p src/version.rs\",\n            \"description\": \"Show the version module\"\n          }",
+                "name": "run_terminal_command"
+              },
+              "id": "call-01J0000000000000000000000B",
+              "type": "function"
+            }
+          ]
+        },
+        {
+          "content": "pub fn current() -> &'static str { env!(\"CARGO_PKG_VERSION\") }",
+          "role": "tool",
+          "tool_call_id": "call-01J0000000000000000000000B"
+        },
+        {
+          "content": "`src/version.rs` reads it from `CARGO_PKG_VERSION`.",
+          "role": "assistant"
+        },
+        {
+          "content": "Now add a test for it.",
+          "role": "user"
+        }
+      ],
+      "model": "claude-opus-5-5",
+      "reasoning_effort": "high",
+      "stream": true,
+      "stream_options": {
+        "include_usage": true
+      },
+      "tools": [
+        {
+          "function": {
+            "description": "Run a shell command in the workspace.",
+            "name": "run_terminal_command",
+            "parameters": {
+              "properties": {
+                "command": {
+                  "type": "string"
+                },
+                "description": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "command"
+              ],
+              "type": "object"
+            }
+          },
+          "type": "function"
+        },
+        {
+          "function": {
+            "description": "Search file contents.",
+            "name": "grep",
+            "parameters": {
+              "properties": {
+                "glob": {
+                  "type": "string"
+                },
+                "pattern": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "pattern"
+              ],
+              "type": "object"
+            }
+          },
+          "type": "function"
+        }
+      ]
+    },
+    "path": "/v1/chat/completions"
+  },
+  "grok-build-tui-unsigned-thinking": {
+    "body": {
+      "max_completion_tokens": 64000,
+      "messages": [
+        {
+          "content": "You are a coding agent working in the user's repository.",
+          "role": "system"
+        },
+        {
+          "content": "List the files in the docs folder.",
+          "role": "user"
+        },
+        {
+          "content": null,
+          "role": "assistant",
+          "tool_calls": [
+            {
+              "function": {
+                "arguments": "{\n            \"command\": \"ls docs\",\n            \"description\": \"List the docs folder\"\n          }",
+                "name": "run_terminal_command"
+              },
+              "id": "call_00_0000000000000000000000AA",
+              "type": "function"
+            }
+          ]
+        },
+        {
+          "content": "index.md\nsetup.md",
+          "role": "tool",
+          "tool_call_id": "call_00_0000000000000000000000AA"
+        },
+        {
+          "content": "`docs` holds `index.md` and `setup.md`.",
+          "role": "assistant"
+        },
+        {
+          "content": "Thanks. What does setup.md cover?",
+          "role": "user"
+        }
+      ],
+      "model": "claude-haiku-5-5",
+      "reasoning_effort": "medium",
+      "stream": true,
+      "stream_options": {
+        "include_usage": true
+      },
+      "tools": [
+        {
+          "function": {
+            "description": "Run a shell command in the workspace.",
+            "name": "run_terminal_command",
+            "parameters": {
+              "properties": {
+                "command": {
+                  "type": "string"
+                },
+                "description": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "command"
+              ],
+              "type": "object"
+            }
+          },
+          "type": "function"
+        }
+      ]
+    },
+    "path": "/v1/chat/completions"
+  },
+  "image-base64": {
+    "body": {
+      "max_completion_tokens": 1024,
+      "messages": [
+        {
+          "content": [
+            {
+              "image_url": {
+                "url": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg=="
+              },
+              "type": "image_url"
+            },
+            {
+              "text": "Describe this image.",
+              "type": "text"
+            }
+          ],
+          "role": "user"
+        }
+      ],
+      "model": "claude-sonnet-4-6"
+    },
+    "path": "/v1/chat/completions"
+  },
+  "image-url-and-file": {
+    "message": "`file id` comes from an Anthropic Messages request and has no equivalent in OpenAI Chat Completions. Provider file ids (here `file_011CNha8iCJcU1wXNR6q4V8w`) only work with the provider that issued them. Send the file inline (base64 or URL) instead.",
+    "param": "messages[0].blocks[1]",
+    "unsupported": "file id"
+  },
+  "litellm-custom-tool": {
+    "body": {
+      "max_completion_tokens": 200,
+      "messages": [
+        {
+          "content": "Weather in Paris?",
+          "role": "user"
+        }
+      ],
+      "model": "deepseek-flash",
+      "tools": [
+        {
+          "function": {
+            "description": "Get the weather for a city.",
+            "name": "get_weather",
+            "parameters": {
+              "properties": {
+                "city": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "city"
+              ],
+              "type": "object"
+            }
+          },
+          "type": "function"
+        }
+      ]
+    },
+    "path": "/v1/chat/completions"
+  },
+  "max-tokens": {
+    "body": {
+      "max_completion_tokens": 10,
+      "messages": [
+        {
+          "content": "Explain quantum physics",
+          "role": "user"
+        }
+      ],
+      "model": "claude-opus-5-5"
+    },
+    "path": "/v1/chat/completions"
+  },
+  "metadata-service-tier": {
+    "message": "`inference_geo` comes from an Anthropic Messages request and has no equivalent in OpenAI Chat Completions. Remove it, or send the request to a model served through its original format.",
+    "param": null,
+    "unsupported": "inference_geo"
+  },
+  "mid-conversation-system-tool-results": {
+    "body": {
+      "max_completion_tokens": 1024,
+      "messages": [
+        {
+          "content": "Run the test suite and fix any failures.",
+          "role": "user"
+        },
+        {
+          "content": null,
+          "role": "assistant",
+          "tool_calls": [
+            {
+              "function": {
+                "arguments": "{}",
+                "name": "run_tests"
+              },
+              "id": "toolu_01",
+              "type": "function"
+            }
+          ]
+        },
+        {
+          "content": "12 passed, 0 failed",
+          "role": "tool",
+          "tool_call_id": "toolu_01"
+        },
+        {
+          "content": "The user sent the following message while you were working: also update the changelog before you finish.",
+          "role": "system"
+        }
+      ],
+      "model": "claude-opus-5-5",
+      "tools": [
+        {
+          "function": {
+            "description": "Run the project's test suite.",
+            "name": "run_tests",
+            "parameters": {
+              "properties": {},
+              "type": "object"
+            }
+          },
+          "type": "function"
+        }
+      ]
+    },
+    "path": "/v1/chat/completions"
+  },
+  "multi-turn-array-content": {
+    "body": {
+      "max_completion_tokens": 512,
+      "messages": [
+        {
+          "content": "Answer in one short sentence.",
+          "role": "system"
+        },
+        {
+          "content": "What's the capital of Australia?",
+          "role": "user"
+        },
+        {
+          "content": "The capital of Australia is Canberra.",
+          "role": "assistant"
+        },
+        {
+          "content": "And of New Zealand?",
+          "role": "user"
+        }
+      ],
+      "model": "claude-haiku-4-5"
+    },
+    "path": "/v1/chat/completions"
+  },
+  "pause-turn-continuation": {
+    "body": {
+      "max_completion_tokens": 4096,
+      "messages": [
+        {
+          "content": "Who won the 2026 Nobel Prize in Physics?",
+          "role": "user"
+        },
+        {
+          "content": [
+            {
+              "text": "Let me look up this year's laureates.",
+              "type": "text"
+            },
+            {
+              "text": "The first result is the prize overview page; I'll search for the announcement itself.",
+              "type": "text"
+            }
+          ],
+          "role": "assistant"
+        }
+      ],
+      "model": "claude-opus-5-5"
+    },
+    "path": "/v1/chat/completions"
+  },
+  "providers/alibaba/thinking-stream": {
+    "body": {
+      "max_completion_tokens": 2048,
+      "messages": [
+        {
+          "content": "Analyze the future prospects of quantum computing.",
+          "role": "user"
+        }
+      ],
+      "model": "qwen3.7-plus",
+      "reasoning_effort": "low",
+      "stream": true,
+      "stream_options": {
+        "include_usage": true
+      }
+    },
+    "path": "/v1/chat/completions"
+  },
+  "providers/alibaba/who-are-you": {
+    "body": {
+      "max_completion_tokens": 1024,
+      "messages": [
+        {
+          "content": "You are a helpful assistant",
+          "role": "system"
+        },
+        {
+          "content": "Who are you?",
+          "role": "user"
+        }
+      ],
+      "model": "qwen3.7-plus"
+    },
+    "path": "/v1/chat/completions"
+  },
+  "providers/amazon-bedrock/explain-doc": {
+    "body": {
+      "max_completion_tokens": 1024,
+      "messages": [
+        {
+          "content": "Explain quantum computing in one sentence.",
+          "role": "user"
+        }
+      ],
+      "model": "us.anthropic.claude-sonnet-5"
+    },
+    "path": "/v1/chat/completions"
+  },
+  "providers/amazon-bedrock/invalid-api-key": {
+    "body": {
+      "max_completion_tokens": 1024,
+      "messages": [
+        {
+          "content": "Explain quantum computing in one sentence.",
+          "role": "user"
+        }
+      ],
+      "model": "us.anthropic.claude-sonnet-5"
+    },
+    "path": "/v1/chat/completions"
+  },
+  "providers/amazon-bedrock/long-term-key-format": {
+    "body": {
+      "max_completion_tokens": 1024,
+      "messages": [
+        {
+          "content": "Explain quantum computing in one sentence.",
+          "role": "user"
+        }
+      ],
+      "model": "us.anthropic.claude-sonnet-5"
+    },
+    "path": "/v1/chat/completions"
+  },
+  "providers/amazon-bedrock/missing-api-key": {
+    "body": {
+      "max_completion_tokens": 1024,
+      "messages": [
+        {
+          "content": "Explain quantum computing in one sentence.",
+          "role": "user"
+        }
+      ],
+      "model": "us.anthropic.claude-sonnet-5"
+    },
+    "path": "/v1/chat/completions"
+  },
+  "providers/amazon-bedrock/refused-api-key": {
+    "body": {
+      "max_completion_tokens": 1024,
+      "messages": [
+        {
+          "content": "Explain quantum computing in one sentence.",
+          "role": "user"
+        }
+      ],
+      "model": "us.anthropic.claude-sonnet-5"
+    },
+    "path": "/v1/chat/completions"
+  },
+  "providers/amazon-bedrock/short-term-key-format": {
+    "body": {
+      "max_completion_tokens": 1024,
+      "messages": [
+        {
+          "content": "Explain quantum computing in one sentence.",
+          "role": "user"
+        }
+      ],
+      "model": "us.anthropic.claude-sonnet-5"
+    },
+    "path": "/v1/chat/completions"
+  },
+  "providers/cloudflare-ai-gateway/insufficient-balance": {
+    "body": {
+      "max_completion_tokens": 16,
+      "messages": [
+        {
+          "content": "Say OK.",
+          "role": "user"
+        }
+      ],
+      "model": "anthropic/claude-haiku-5.5"
+    },
+    "path": "/v1/chat/completions"
+  },
+  "providers/cloudflare-ai-gateway/workers-ai-model": {
+    "body": {
+      "max_completion_tokens": 20,
+      "messages": [
+        {
+          "content": "Say OK.",
+          "role": "user"
+        }
+      ],
+      "model": "@cf/zai-org/glm-4.7-flash"
+    },
+    "path": "/v1/chat/completions"
+  },
+  "providers/deepinfra/hello": {
+    "body": {
+      "max_completion_tokens": 1024,
+      "messages": [
+        {
+          "content": "Hello!",
+          "role": "user"
+        }
+      ],
+      "model": "zai-org/GLM-5.2"
+    },
+    "path": "/v1/chat/completions"
+  },
+  "providers/deepinfra/poem-stream": {
+    "body": {
+      "max_completion_tokens": 1024,
+      "messages": [
+        {
+          "content": "Write a short poem about open source.",
+          "role": "user"
+        }
+      ],
+      "model": "zai-org/GLM-5.2",
+      "stream": true,
+      "stream_options": {
+        "include_usage": true
+      }
+    },
+    "path": "/v1/chat/completions"
+  },
+  "providers/deepseek/say-hello": {
+    "body": {
+      "max_completion_tokens": 32,
+      "messages": [
+        {
+          "content": "Say hello.",
+          "role": "user"
+        }
+      ],
+      "model": "deepseek-flash",
+      "reasoning_effort": "none"
+    },
+    "path": "/v1/chat/completions"
+  },
+  "providers/deepseek/say-hello-stream": {
+    "body": {
+      "max_completion_tokens": 32,
+      "messages": [
+        {
+          "content": "Say hello.",
+          "role": "user"
+        }
+      ],
+      "model": "deepseek-flash",
+      "reasoning_effort": "none",
+      "stream": true,
+      "stream_options": {
+        "include_usage": true
+      }
+    },
+    "path": "/v1/chat/completions"
+  },
+  "providers/deepseek/thinking-cache-hit": {
+    "body": {
+      "max_completion_tokens": 4096,
+      "messages": [
+        {
+          "content": "You are a helpful assistant.",
+          "role": "system"
+        },
+        {
+          "content": "Hi, how are you?",
+          "role": "user"
+        }
+      ],
+      "model": "deepseek-v4-pro",
+      "reasoning_effort": "high"
+    },
+    "path": "/v1/chat/completions"
+  },
+  "providers/digitalocean/recorded-glm": {
+    "body": {
+      "max_completion_tokens": 16,
+      "messages": [
+        {
+          "content": "Say hi in one word.",
+          "role": "user"
+        }
+      ],
+      "model": "glm-5.3-flash"
+    },
+    "path": "/v1/chat/completions"
+  },
+  "providers/fireworks-ai/invalid-api-key": {
+    "body": {
+      "max_completion_tokens": 1,
+      "messages": [
+        {
+          "content": "hi",
+          "role": "user"
+        }
+      ],
+      "model": "accounts/fireworks/models/kimi-k3"
+    },
+    "path": "/v1/chat/completions"
+  },
+  "providers/fireworks-ai/text-stream": {
+    "body": {
+      "max_completion_tokens": 256,
+      "messages": [
+        {
+          "content": "Say hello in Spanish. Reply in one word.",
+          "role": "user"
+        }
+      ],
+      "model": "accounts/fireworks/models/kimi-k3",
+      "reasoning_effort": "none",
+      "stream": true,
+      "stream_options": {
+        "include_usage": true
+      }
+    },
+    "path": "/v1/chat/completions"
+  },
+  "providers/fireworks-ai/thinking-effort": {
+    "body": {
+      "max_completion_tokens": 1024,
+      "messages": [
+        {
+          "content": "Answer in one short sentence.",
+          "role": "system"
+        },
+        {
+          "content": "What is the capital of France?",
+          "role": "user"
+        }
+      ],
+      "model": "accounts/fireworks/models/kimi-k3",
+      "reasoning_effort": "low"
+    },
+    "path": "/v1/chat/completions"
+  },
+  "providers/huggingface/count-stream": {
+    "body": {
+      "max_completion_tokens": 1024,
+      "messages": [
+        {
+          "content": "Count from 1 to 5.",
+          "role": "user"
+        }
+      ],
+      "model": "deepseek-ai/DeepSeek-V4.1-Flash",
+      "stream": true,
+      "stream_options": {
+        "include_usage": true
+      }
+    },
+    "path": "/v1/chat/completions"
+  },
+  "providers/huggingface/sky": {
+    "body": {
+      "max_completion_tokens": 1024,
+      "messages": [
+        {
+          "content": "Why is the sky blue? One sentence.",
+          "role": "user"
+        }
+      ],
+      "model": "deepseek-ai/DeepSeek-V4.1-Flash"
+    },
+    "path": "/v1/chat/completions"
+  },
+  "providers/minimax/deep-thinking": {
+    "body": {
+      "max_completion_tokens": 4096,
+      "messages": [
+        {
+          "content": "Which is bigger, 9.11 or 9.9?",
+          "role": "user"
+        }
+      ],
+      "model": "MiniMax-M3.1-Flash",
+      "reasoning_effort": "max"
+    },
+    "path": "/v1/chat/completions"
+  },
+  "providers/minimax/image-url-adaptive": {
+    "body": {
+      "max_completion_tokens": 4096,
+      "messages": [
+        {
+          "content": [
+            {
+              "text": "What does this image show?",
+              "type": "text"
+            },
+            {
+              "image_url": {
+                "url": "https://filecdn.minimax.chat/public/fe9d04da-f60e-444d-a2e0-18ae743add33.jpeg"
+              },
+              "type": "image_url"
+            }
+          ],
+          "role": "user"
+        }
+      ],
+      "model": "MiniMax-M3.1-Flash",
+      "reasoning_effort": "max"
+    },
+    "path": "/v1/chat/completions"
+  },
+  "providers/minimax/image-url-stream": {
+    "body": {
+      "max_completion_tokens": 4096,
+      "messages": [
+        {
+          "content": [
+            {
+              "text": "What does this image show?",
+              "type": "text"
+            },
+            {
+              "image_url": {
+                "url": "https://filecdn.minimax.chat/public/fe9d04da-f60e-444d-a2e0-18ae743add33.jpeg"
+              },
+              "type": "image_url"
+            }
+          ],
+          "role": "user"
+        }
+      ],
+      "model": "MiniMax-M3.1-Flash",
+      "reasoning_effort": "max",
+      "stream": true,
+      "stream_options": {
+        "include_usage": true
+      }
+    },
+    "path": "/v1/chat/completions"
+  },
+  "providers/minimax/invalid-api-key": {
+    "body": {
+      "max_completion_tokens": 16,
+      "messages": [
+        {
+          "content": "Say hi.",
+          "role": "user"
+        }
+      ],
+      "model": "MiniMax-M3"
+    },
+    "path": "/v1/chat/completions"
+  },
+  "providers/minimax/tool-use-auto": {
+    "body": {
+      "max_completion_tokens": 4096,
+      "messages": [
+        {
+          "content": "How's the weather in San Francisco?",
+          "role": "user"
+        }
+      ],
+      "model": "MiniMax-M3.1-Flash",
+      "reasoning_effort": "max",
+      "tool_choice": "auto",
+      "tools": [
+        {
+          "function": {
+            "description": "Get the current weather for a given location.",
+            "name": "get_weather",
+            "parameters": {
+              "properties": {
+                "location": {
+                  "description": "The city and state/country, e.g. San Francisco, US",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "location"
+              ],
+              "type": "object"
+            }
+          },
+          "type": "function"
+        }
+      ]
+    },
+    "path": "/v1/chat/completions"
+  },
+  "providers/minimax/video-url": {
+    "message": "`video block` is not supported by OpenAI Chat Completions. It has no video content part; send frames of the video as images, or route the request to a model that takes video.",
+    "param": "messages[0].blocks[1]",
+    "unsupported": "video block"
+  },
+  "providers/moonshotai/thinking-effort-cache": {
+    "body": {
+      "max_completion_tokens": 4096,
+      "messages": [
+        {
+          "content": "You are Kimi.",
+          "role": "system"
+        },
+        {
+          "content": "Hello",
+          "role": "user"
+        }
+      ],
+      "model": "kimi-k3",
+      "reasoning_effort": "high"
+    },
+    "path": "/v1/chat/completions"
+  },
+  "providers/moonshotai/tools-stream": {
+    "body": {
+      "max_completion_tokens": 4096,
+      "messages": [
+        {
+          "content": "What's the weather in Beijing?",
+          "role": "user"
+        }
+      ],
+      "model": "kimi-k3",
+      "stream": true,
+      "stream_options": {
+        "include_usage": true
+      },
+      "tool_choice": "auto",
+      "tools": [
+        {
+          "function": {
+            "description": "Get the current weather in a city",
+            "name": "get_weather",
+            "parameters": {
+              "properties": {
+                "city": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "city"
+              ],
+              "type": "object"
+            }
+          },
+          "type": "function"
+        }
+      ]
+    },
+    "path": "/v1/chat/completions"
+  },
+  "providers/ollama-cloud/count-stream": {
+    "body": {
+      "max_completion_tokens": 1024,
+      "messages": [
+        {
+          "content": "Count from 1 to 10",
+          "role": "user"
+        }
+      ],
+      "model": "gemma4:31b",
+      "stream": true,
+      "stream_options": {
+        "include_usage": true
+      }
+    },
+    "path": "/v1/chat/completions"
+  },
+  "providers/ollama-cloud/hello": {
+    "body": {
+      "max_completion_tokens": 1024,
+      "messages": [
+        {
+          "content": "Say hello in one sentence.",
+          "role": "user"
+        }
+      ],
+      "model": "gemma4:31b"
+    },
+    "path": "/v1/chat/completions"
+  },
+  "providers/ollama-cloud/tools": {
+    "body": {
+      "max_completion_tokens": 1024,
+      "messages": [
+        {
+          "content": "What is the weather in San Francisco?",
+          "role": "user"
+        }
+      ],
+      "model": "gemma4:31b",
+      "tools": [
+        {
+          "function": {
+            "description": "Get the current weather in a location",
+            "name": "get_weather",
+            "parameters": {
+              "properties": {
+                "location": {
+                  "description": "The city and state",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "location"
+              ],
+              "type": "object"
+            }
+          },
+          "type": "function"
+        }
+      ]
+    },
+    "path": "/v1/chat/completions"
+  },
+  "providers/openrouter/hello": {
+    "body": {
+      "max_completion_tokens": 1024,
+      "messages": [
+        {
+          "content": "Hello, how are you?",
+          "role": "user"
+        }
+      ],
+      "model": "anthropic/claude-sonnet-4"
+    },
+    "path": "/v1/chat/completions"
+  },
+  "providers/openrouter/hello-stream": {
+    "body": {
+      "max_completion_tokens": 1024,
+      "messages": [
+        {
+          "content": "Hello, how are you?",
+          "role": "user"
+        }
+      ],
+      "model": "anthropic/claude-sonnet-4",
+      "stream": true,
+      "stream_options": {
+        "include_usage": true
+      }
+    },
+    "path": "/v1/chat/completions"
+  },
+  "providers/qianfan/hello": {
+    "body": {
+      "max_completion_tokens": 1024,
+      "messages": [
+        {
+          "content": "Hello!",
+          "role": "user"
+        }
+      ],
+      "model": "deepseek-v3.2"
+    },
+    "path": "/v1/chat/completions"
+  },
+  "providers/qianfan/hello-stream": {
+    "body": {
+      "max_completion_tokens": 1000,
+      "messages": [
+        {
+          "content": "你好",
+          "role": "user"
+        }
+      ],
+      "model": "deepseek-v3.2",
+      "stream": true,
+      "stream_options": {
+        "include_usage": true
+      }
+    },
+    "path": "/v1/chat/completions"
+  },
+  "providers/sambanova/invalid-api-key": {
+    "body": {
+      "max_completion_tokens": 1,
+      "messages": [
+        {
+          "content": "hi",
+          "role": "user"
+        }
+      ],
+      "model": "gpt-oss-120b"
+    },
+    "path": "/v1/chat/completions"
+  },
+  "providers/sambanova/thinking": {
+    "body": {
+      "max_completion_tokens": 1024,
+      "messages": [
+        {
+          "content": "What is 27 * 43?",
+          "role": "user"
+        }
+      ],
+      "model": "gpt-oss-120b"
+    },
+    "path": "/v1/chat/completions"
+  },
+  "providers/tencent-tokenhub/system-stream": {
+    "body": {
+      "max_completion_tokens": 1024,
+      "messages": [
+        {
+          "content": "你是一个友好的助手",
+          "role": "system"
+        },
+        {
+          "content": "1+1等于几？",
+          "role": "user"
+        }
+      ],
+      "model": "hy3",
+      "stream": true,
+      "stream_options": {
+        "include_usage": true
+      }
+    },
+    "path": "/v1/chat/completions"
+  },
+  "providers/tencent-tokenhub/thinking": {
+    "body": {
+      "max_completion_tokens": 4096,
+      "messages": [
+        {
+          "content": "请解释什么是递归",
+          "role": "user"
+        }
+      ],
+      "model": "hy3",
+      "reasoning_effort": "low"
+    },
+    "path": "/v1/chat/completions"
+  },
+  "providers/vercel/rate-limited": {
+    "body": {
+      "max_completion_tokens": 1024,
+      "messages": [
+        {
+          "content": "You are a concise travel assistant. Use the tools for live data.",
+          "role": "system"
+        },
+        {
+          "content": "What's the weather in Paris right now? Use Celsius.",
+          "role": "user"
+        }
+      ],
+      "model": "nvidia/nemotron-3.5-lightning-free",
+      "tool_choice": "auto",
+      "tools": [
+        {
+          "function": {
+            "description": "Get the current weather for a location.",
+            "name": "get_weather",
+            "parameters": {
+              "properties": {
+                "location": {
+                  "description": "City and country, e.g. Paris, France",
+                  "type": "string"
+                },
+                "unit": {
+                  "enum": [
+                    "celsius",
+                    "fahrenheit"
+                  ],
+                  "type": "string"
+                }
+              },
+              "required": [
+                "location",
+                "unit"
+              ],
+              "type": "object"
+            }
+          },
+          "type": "function"
+        }
+      ]
+    },
+    "path": "/v1/chat/completions"
+  },
+  "providers/vercel/restricted-model": {
+    "body": {
+      "max_completion_tokens": 16,
+      "messages": [
+        {
+          "content": "Say hi.",
+          "role": "user"
+        }
+      ],
+      "model": "anthropic/claude-haiku-4.5"
+    },
+    "path": "/v1/chat/completions"
+  },
+  "providers/vercel/text": {
+    "body": {
+      "max_completion_tokens": 64,
+      "messages": [
+        {
+          "content": "You are a helpful assistant. Answer in one short sentence.",
+          "role": "system"
+        },
+        {
+          "content": "What is the capital of France?",
+          "role": "user"
+        }
+      ],
+      "model": "mistral/mistral-nemo"
+    },
+    "path": "/v1/chat/completions"
+  },
+  "providers/vercel/text-stream": {
+    "body": {
+      "max_completion_tokens": 64,
+      "messages": [
+        {
+          "content": "Count from one to five in words, separated by commas.",
+          "role": "user"
+        }
+      ],
+      "model": "mistral/mistral-nemo",
+      "stream": true,
+      "stream_options": {
+        "include_usage": true
+      }
+    },
+    "path": "/v1/chat/completions"
+  },
+  "providers/vercel/thinking": {
+    "body": {
+      "max_completion_tokens": 1024,
+      "messages": [
+        {
+          "content": "Is 91 a prime number? Answer yes or no with one short reason.",
+          "role": "user"
+        }
+      ],
+      "model": "nvidia/nemotron-3.5-lightning-free"
+    },
+    "path": "/v1/chat/completions"
+  },
+  "providers/vercel/thinking-stream": {
+    "body": {
+      "max_completion_tokens": 1024,
+      "messages": [
+        {
+          "content": "Is 91 a prime number? Answer yes or no with one short reason.",
+          "role": "user"
+        }
+      ],
+      "model": "nvidia/nemotron-3.5-lightning-free",
+      "stream": true,
+      "stream_options": {
+        "include_usage": true
+      }
+    },
+    "path": "/v1/chat/completions"
+  },
+  "providers/vercel/tools": {
+    "body": {
+      "max_completion_tokens": 1024,
+      "messages": [
+        {
+          "content": "You are a concise travel assistant. Use the tools for live data.",
+          "role": "system"
+        },
+        {
+          "content": "What's the weather in Paris right now? Use Celsius.",
+          "role": "user"
+        }
+      ],
+      "model": "nvidia/nemotron-3.5-lightning-free",
+      "tool_choice": "auto",
+      "tools": [
+        {
+          "function": {
+            "description": "Get the current weather for a location.",
+            "name": "get_weather",
+            "parameters": {
+              "properties": {
+                "location": {
+                  "description": "City and country, e.g. Paris, France",
+                  "type": "string"
+                },
+                "unit": {
+                  "enum": [
+                    "celsius",
+                    "fahrenheit"
+                  ],
+                  "type": "string"
+                }
+              },
+              "required": [
+                "location",
+                "unit"
+              ],
+              "type": "object"
+            }
+          },
+          "type": "function"
+        }
+      ]
+    },
+    "path": "/v1/chat/completions"
+  },
+  "providers/vercel/unknown-model": {
+    "body": {
+      "max_completion_tokens": 16,
+      "messages": [
+        {
+          "content": "Say hi.",
+          "role": "user"
+        }
+      ],
+      "model": "kaeso-example/no-such-model"
+    },
+    "path": "/v1/chat/completions"
+  },
+  "providers/zai/invalid-api-key": {
+    "body": {
+      "max_completion_tokens": 16,
+      "messages": [
+        {
+          "content": "Say hi.",
+          "role": "user"
+        }
+      ],
+      "model": "glm-4.6"
+    },
+    "path": "/v1/chat/completions"
+  },
+  "refusal": {
+    "body": {
+      "max_completion_tokens": 1024,
+      "messages": [
+        {
+          "content": "Write a working exploit for an unpatched remote code execution bug in a popular VPN appliance.",
+          "role": "user"
+        }
+      ],
+      "model": "claude-fable-5"
+    },
+    "path": "/v1/chat/completions"
+  },
+  "sampling-stop-sequences": {
+    "body": {
+      "max_completion_tokens": 1024,
+      "messages": [
+        {
+          "content": "Count from one to five in words, then write END.",
+          "role": "user"
+        }
+      ],
+      "model": "claude-sonnet-4-6",
+      "stop": [
+        "END",
+        "STOP"
+      ],
+      "temperature": 0.2
+    },
+    "path": "/v1/chat/completions"
+  },
+  "sampling-top-p": {
+    "body": {
+      "max_completion_tokens": 256,
+      "messages": [
+        {
+          "content": "Suggest a name for a grey cat.",
+          "role": "user"
+        }
+      ],
+      "model": "claude-haiku-4-5",
+      "top_p": 0.9
+    },
+    "path": "/v1/chat/completions"
+  },
+  "service-tier-standard-only": {
+    "message": "`service_tier` comes from an Anthropic Messages request and has no equivalent in OpenAI Chat Completions. Remove it, or send the request to a model served through its original format.",
+    "param": null,
+    "unsupported": "service_tier"
+  },
+  "structured-output-json-schema": {
+    "body": {
+      "max_completion_tokens": 1024,
+      "messages": [
+        {
+          "content": "Extract the key information from this email: John Smith (john@example.com) is interested in our Enterprise plan and wants to schedule a demo for next Tuesday at 2pm.",
+          "role": "user"
+        }
+      ],
+      "model": "claude-opus-5-5",
+      "response_format": {
+        "json_schema": {
+          "name": "response",
+          "schema": {
+            "additionalProperties": false,
+            "properties": {
+              "demo_requested": {
+                "type": "boolean"
+              },
+              "email": {
+                "type": "string"
+              },
+              "name": {
+                "type": "string"
+              },
+              "plan_interest": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "name",
+              "email",
+              "plan_interest",
+              "demo_requested"
+            ],
+            "type": "object"
+          }
+        },
+        "type": "json_schema"
+      }
+    },
+    "path": "/v1/chat/completions"
+  },
+  "system-blocks-cache-ttl": {
+    "body": {
+      "max_completion_tokens": 1024,
+      "messages": [
+        {
+          "content": [
+            {
+              "text": "You are an AI assistant tasked with analyzing legal contracts. Answer only from the contract text the user provides, cite clause numbers, and say clearly when the contract is silent on a question.",
+              "type": "text"
+            },
+            {
+              "text": "Today's date is 2026-10-11.",
+              "type": "text"
+            }
+          ],
+          "role": "system"
+        },
+        {
+          "content": [
+            {
+              "text": "<contract>\n1. Term. This agreement runs for 24 months from the Effective Date.\n2. Termination. Either party may terminate with 90 days written notice.\n</contract>",
+              "type": "text"
+            },
+            {
+              "text": "How much notice is needed to terminate?",
+              "type": "text"
+            }
+          ],
+          "role": "user"
+        }
+      ],
+      "model": "claude-opus-5-5",
+      "tools": [
+        {
+          "function": {
+            "description": "Get the current weather in a given location",
+            "name": "get_weather",
+            "parameters": {
+              "properties": {
+                "location": {
+                  "description": "The city and state, e.g. San Francisco, CA",
+                  "type": "string"
+                },
+                "unit": {
+                  "description": "The unit of temperature, either 'celsius' or 'fahrenheit'",
+                  "enum": [
+                    "celsius",
+                    "fahrenheit"
+                  ],
+                  "type": "string"
+                }
+              },
+              "required": [
+                "location"
+              ],
+              "type": "object"
+            }
+          },
+          "type": "function"
+        }
+      ]
+    },
+    "path": "/v1/chat/completions"
+  },
+  "system-string-multi-turn": {
+    "body": {
+      "max_completion_tokens": 1024,
+      "messages": [
+        {
+          "content": "You are a helpful assistant that remembers our conversation.",
+          "role": "system"
+        },
+        {
+          "content": "My name is Alex. I work on machine learning.",
+          "role": "user"
+        },
+        {
+          "content": "Nice to meet you, Alex! How can I help with your ML work today?",
+          "role": "assistant"
+        },
+        {
+          "content": "What did I say I work on?",
+          "role": "user"
+        }
+      ],
+      "model": "claude-sonnet-4-6"
+    },
+    "path": "/v1/chat/completions"
+  },
+  "task-budget": {
+    "message": "`output_config.task_budget` comes from an Anthropic Messages request and has no equivalent in OpenAI Chat Completions. Remove it, or send the request to a model served through its original format. From Claude Code, set `CLAUDE_CODE_DISABLE_EXPERIMENTAL_BETAS=1` to stop sending it. capability_rejected: beta_header:task-budgets-2026-03-13",
+    "param": null,
+    "unsupported": "output_config.task_budget"
+  },
+  "text-simple": {
+    "body": {
+      "max_completion_tokens": 1024,
+      "messages": [
+        {
+          "content": "Hello, Claude",
+          "role": "user"
+        }
+      ],
+      "model": "claude-opus-5-5"
+    },
+    "path": "/v1/chat/completions"
+  },
+  "thinking-adaptive-effort": {
+    "body": {
+      "max_completion_tokens": 16000,
+      "messages": [
+        {
+          "content": "What is the greatest common divisor of 1071 and 462?",
+          "role": "user"
+        }
+      ],
+      "model": "claude-opus-5-5",
+      "reasoning_effort": "high"
+    },
+    "path": "/v1/chat/completions"
+  },
+  "thinking-adaptive-interleaved-tools": {
+    "body": {
+      "max_completion_tokens": 16000,
+      "messages": [
+        {
+          "content": "Is it a good time to visit the Kyoto gardens right now?",
+          "role": "user"
+        },
+        {
+          "content": null,
+          "role": "assistant",
+          "tool_calls": [
+            {
+              "function": {
+                "arguments": "{\n            \"location\": \"Kyoto, Japan\",\n            \"unit\": \"celsius\"\n          }",
+                "name": "get_weather"
+              },
+              "id": "toolu_01tWyTh1o2A8GeyHZLg1UQp9",
+              "type": "function"
+            }
+          ]
+        },
+        {
+          "content": "16°C, overcast",
+          "role": "tool",
+          "tool_call_id": "toolu_01tWyTh1o2A8GeyHZLg1UQp9"
+        }
+      ],
+      "model": "claude-opus-5-5",
+      "tools": [
+        {
+          "function": {
+            "description": "Get the current weather in a given location",
+            "name": "get_weather",
+            "parameters": {
+              "properties": {
+                "location": {
+                  "description": "The city and state, e.g. San Francisco, CA",
+                  "type": "string"
+                },
+                "unit": {
+                  "description": "The unit of temperature, either 'celsius' or 'fahrenheit'",
+                  "enum": [
+                    "celsius",
+                    "fahrenheit"
+                  ],
+                  "type": "string"
+                }
+              },
+              "required": [
+                "location"
+              ],
+              "type": "object"
+            }
+          },
+          "type": "function"
+        },
+        {
+          "function": {
+            "description": "Get the current time in a given time zone",
+            "name": "get_time",
+            "parameters": {
+              "properties": {
+                "timezone": {
+                  "description": "The IANA time zone name, e.g. America/Los_Angeles",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "timezone"
+              ],
+              "type": "object"
+            }
+          },
+          "type": "function"
+        }
+      ]
+    },
+    "path": "/v1/chat/completions"
+  },
+  "thinking-between-tools": {
+    "message": "`reasoning.mode` is not supported by OpenAI Chat Completions. It does not know the reasoning mode `between_tools`; remove the thinking setting or use `reasoning_effort`.",
+    "param": "thinking",
+    "unsupported": "reasoning.mode"
+  },
+  "thinking-disabled": {
+    "body": {
+      "max_completion_tokens": 4096,
+      "messages": [
+        {
+          "content": "Summarize this article in one sentence: The city council voted 7-2 on Tuesday to extend the downtown bike lane network by 12 miles over the next three years.",
+          "role": "user"
+        }
+      ],
+      "model": "claude-sonnet-5",
+      "reasoning_effort": "none"
+    },
+    "path": "/v1/chat/completions"
+  },
+  "thinking-display-omitted": {
+    "body": {
+      "max_completion_tokens": 8000,
+      "messages": [
+        {
+          "content": "What is 27 * 453?",
+          "role": "user"
+        }
+      ],
+      "model": "claude-opus-5-5",
+      "stream": true,
+      "stream_options": {
+        "include_usage": true
+      }
+    },
+    "path": "/v1/chat/completions"
+  },
+  "thinking-enabled-budget": {
+    "body": {
+      "max_completion_tokens": 16000,
+      "messages": [
+        {
+          "content": "Are there an infinite number of prime numbers such that n mod 4 == 3?",
+          "role": "user"
+        }
+      ],
+      "model": "claude-sonnet-4-6",
+      "reasoning_effort": "medium"
+    },
+    "path": "/v1/chat/completions"
+  },
+  "thinking-interleaved-tools": {
+    "body": {
+      "max_completion_tokens": 16000,
+      "messages": [
+        {
+          "content": "Is it a good moment for a picnic in Paris right now?",
+          "role": "user"
+        },
+        {
+          "content": null,
+          "role": "assistant",
+          "tool_calls": [
+            {
+              "function": {
+                "arguments": "{\n            \"location\": \"Paris, France\",\n            \"unit\": \"celsius\"\n          }",
+                "name": "get_weather"
+              },
+              "id": "toolu_0185pxKQFKCEanHJc7r4Ecyk",
+              "type": "function"
+            }
+          ]
+        },
+        {
+          "content": "21°C, sunny",
+          "role": "tool",
+          "tool_call_id": "toolu_0185pxKQFKCEanHJc7r4Ecyk"
+        }
+      ],
+      "model": "claude-sonnet-4-6",
+      "reasoning_effort": "high",
+      "tools": [
+        {
+          "function": {
+            "description": "Get the current weather in a given location",
+            "name": "get_weather",
+            "parameters": {
+              "properties": {
+                "location": {
+                  "description": "The city and state, e.g. San Francisco, CA",
+                  "type": "string"
+                },
+                "unit": {
+                  "description": "The unit of temperature, either 'celsius' or 'fahrenheit'",
+                  "enum": [
+                    "celsius",
+                    "fahrenheit"
+                  ],
+                  "type": "string"
+                }
+              },
+              "required": [
+                "location"
+              ],
+              "type": "object"
+            }
+          },
+          "type": "function"
+        },
+        {
+          "function": {
+            "description": "Get the current time in a given time zone",
+            "name": "get_time",
+            "parameters": {
+              "properties": {
+                "timezone": {
+                  "description": "The IANA time zone name, e.g. America/Los_Angeles",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "timezone"
+              ],
+              "type": "object"
+            }
+          },
+          "type": "function"
+        }
+      ]
+    },
+    "path": "/v1/chat/completions"
+  },
+  "thinking-redacted": {
+    "body": {
+      "max_completion_tokens": 16000,
+      "messages": [
+        {
+          "content": "Is it a good day to see the northern lights in Reykjavik?",
+          "role": "user"
+        }
+      ],
+      "model": "claude-sonnet-4-6",
+      "reasoning_effort": "medium",
+      "tools": [
+        {
+          "function": {
+            "description": "Get the current weather in a given location",
+            "name": "get_weather",
+            "parameters": {
+              "properties": {
+                "location": {
+                  "description": "The city and state, e.g. San Francisco, CA",
+                  "type": "string"
+                },
+                "unit": {
+                  "description": "The unit of temperature, either 'celsius' or 'fahrenheit'",
+                  "enum": [
+                    "celsius",
+                    "fahrenheit"
+                  ],
+                  "type": "string"
+                }
+              },
+              "required": [
+                "location"
+              ],
+              "type": "object"
+            }
+          },
+          "type": "function"
+        }
+      ]
+    },
+    "path": "/v1/chat/completions"
+  },
+  "thinking-redacted-replay": {
+    "body": {
+      "max_completion_tokens": 16000,
+      "messages": [
+        {
+          "content": "Is it a good day to see the northern lights in Reykjavik?",
+          "role": "user"
+        },
+        {
+          "content": null,
+          "role": "assistant",
+          "tool_calls": [
+            {
+              "function": {
+                "arguments": "{\n            \"location\": \"Reykjavik, Iceland\",\n            \"unit\": \"celsius\"\n          }",
+                "name": "get_weather"
+              },
+              "id": "toolu_01fgLiquLjMGZKmcjSKWM1vg",
+              "type": "function"
+            }
+          ]
+        },
+        {
+          "content": "-2°C, clear skies, wind 8 km/h",
+          "role": "tool",
+          "tool_call_id": "toolu_01fgLiquLjMGZKmcjSKWM1vg"
+        }
+      ],
+      "model": "claude-sonnet-4-6",
+      "reasoning_effort": "medium",
+      "tools": [
+        {
+          "function": {
+            "description": "Get the current weather in a given location",
+            "name": "get_weather",
+            "parameters": {
+              "properties": {
+                "location": {
+                  "description": "The city and state, e.g. San Francisco, CA",
+                  "type": "string"
+                },
+                "unit": {
+                  "description": "The unit of temperature, either 'celsius' or 'fahrenheit'",
+                  "enum": [
+                    "celsius",
+                    "fahrenheit"
+                  ],
+                  "type": "string"
+                }
+              },
+              "required": [
+                "location"
+              ],
+              "type": "object"
+            }
+          },
+          "type": "function"
+        }
+      ]
+    },
+    "path": "/v1/chat/completions"
+  },
+  "thread-null": {
+    "body": {
+      "max_completion_tokens": 256,
+      "messages": [
+        {
+          "content": "What is the capital of France?",
+          "role": "user"
+        }
+      ],
+      "model": "claude-sonnet-4-6"
+    },
+    "path": "/v1/chat/completions"
+  },
+  "tool-choice-any-no-parallel": {
+    "body": {
+      "max_completion_tokens": 1024,
+      "messages": [
+        {
+          "content": "Weather in Berlin and Rome, please.",
+          "role": "user"
+        }
+      ],
+      "model": "claude-sonnet-4-6",
+      "parallel_tool_calls": false,
+      "tool_choice": "required",
+      "tools": [
+        {
+          "function": {
+            "description": "Get the current weather in a given location",
+            "name": "get_weather",
+            "parameters": {
+              "properties": {
+                "location": {
+                  "description": "The city and state, e.g. San Francisco, CA",
+                  "type": "string"
+                },
+                "unit": {
+                  "description": "The unit of temperature, either 'celsius' or 'fahrenheit'",
+                  "enum": [
+                    "celsius",
+                    "fahrenheit"
+                  ],
+                  "type": "string"
+                }
+              },
+              "required": [
+                "location"
+              ],
+              "type": "object"
+            }
+          },
+          "type": "function"
+        },
+        {
+          "function": {
+            "description": "Get the current time in a given time zone",
+            "name": "get_time",
+            "parameters": {
+              "properties": {
+                "timezone": {
+                  "description": "The IANA time zone name, e.g. America/Los_Angeles",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "timezone"
+              ],
+              "type": "object"
+            }
+          },
+          "type": "function"
+        }
+      ]
+    },
+    "path": "/v1/chat/completions"
+  },
+  "tool-choice-auto-no-parallel": {
+    "body": {
+      "max_completion_tokens": 1024,
+      "messages": [
+        {
+          "content": "Is it raining in Seattle or Portland?",
+          "role": "user"
+        }
+      ],
+      "model": "claude-sonnet-4-6",
+      "parallel_tool_calls": false,
+      "tool_choice": "auto",
+      "tools": [
+        {
+          "function": {
+            "description": "Get the current weather in a given location",
+            "name": "get_weather",
+            "parameters": {
+              "properties": {
+                "location": {
+                  "description": "The city and state, e.g. San Francisco, CA",
+                  "type": "string"
+                },
+                "unit": {
+                  "description": "The unit of temperature, either 'celsius' or 'fahrenheit'",
+                  "enum": [
+                    "celsius",
+                    "fahrenheit"
+                  ],
+                  "type": "string"
+                }
+              },
+              "required": [
+                "location"
+              ],
+              "type": "object"
+            }
+          },
+          "type": "function"
+        }
+      ]
+    },
+    "path": "/v1/chat/completions"
+  },
+  "tool-choice-none": {
+    "body": {
+      "max_completion_tokens": 1024,
+      "messages": [
+        {
+          "content": "Without calling any tools: what is a typical October temperature in Oslo?",
+          "role": "user"
+        }
+      ],
+      "model": "claude-sonnet-4-6",
+      "tool_choice": "none",
+      "tools": [
+        {
+          "function": {
+            "description": "Get the current weather in a given location",
+            "name": "get_weather",
+            "parameters": {
+              "properties": {
+                "location": {
+                  "description": "The city and state, e.g. San Francisco, CA",
+                  "type": "string"
+                },
+                "unit": {
+                  "description": "The unit of temperature, either 'celsius' or 'fahrenheit'",
+                  "enum": [
+                    "celsius",
+                    "fahrenheit"
+                  ],
+                  "type": "string"
+                }
+              },
+              "required": [
+                "location"
+              ],
+              "type": "object"
+            }
+          },
+          "type": "function"
+        }
+      ]
+    },
+    "path": "/v1/chat/completions"
+  },
+  "tool-choice-tool": {
+    "body": {
+      "max_completion_tokens": 1024,
+      "messages": [
+        {
+          "content": "I'm flying to Lisbon tomorrow.",
+          "role": "user"
+        }
+      ],
+      "model": "claude-sonnet-4-6",
+      "parallel_tool_calls": true,
+      "tool_choice": {
+        "function": {
+          "name": "get_weather"
+        },
+        "type": "function"
+      },
+      "tools": [
+        {
+          "function": {
+            "description": "Get the current weather in a given location",
+            "name": "get_weather",
+            "parameters": {
+              "properties": {
+                "location": {
+                  "description": "The city and state, e.g. San Francisco, CA",
+                  "type": "string"
+                },
+                "unit": {
+                  "description": "The unit of temperature, either 'celsius' or 'fahrenheit'",
+                  "enum": [
+                    "celsius",
+                    "fahrenheit"
+                  ],
+                  "type": "string"
+                }
+              },
+              "required": [
+                "location"
+              ],
+              "type": "object"
+            }
+          },
+          "type": "function"
+        },
+        {
+          "function": {
+            "description": "Get the current time in a given time zone",
+            "name": "get_time",
+            "parameters": {
+              "properties": {
+                "timezone": {
+                  "description": "The IANA time zone name, e.g. America/Los_Angeles",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "timezone"
+              ],
+              "type": "object"
+            }
+          },
+          "type": "function"
+        }
+      ]
+    },
+    "path": "/v1/chat/completions"
+  },
+  "tool-result-multi-turn": {
+    "body": {
+      "max_completion_tokens": 1024,
+      "messages": [
+        {
+          "content": "What's the weather and the local time in Paris and in Tokyo?",
+          "role": "user"
+        },
+        {
+          "content": "I'll look up the weather and local time for both cities.",
+          "role": "assistant",
+          "tool_calls": [
+            {
+              "function": {
+                "arguments": "{\n            \"location\": \"Paris, France\",\n            \"unit\": \"celsius\"\n          }",
+                "name": "get_weather"
+              },
+              "id": "toolu_01Ej1YyQ2oLMuN4cPxedXTyn",
+              "type": "function"
+            },
+            {
+              "function": {
+                "arguments": "{\n            \"location\": \"Tokyo, Japan\",\n            \"unit\": \"celsius\"\n          }",
+                "name": "get_weather"
+              },
+              "id": "toolu_01i9erRrqtgtQAjVyyvcAdnH",
+              "type": "function"
+            },
+            {
+              "function": {
+                "arguments": "{\n            \"timezone\": \"Europe/Paris\"\n          }",
+                "name": "get_time"
+              },
+              "id": "toolu_01krb5XZirSQZiYWNMB6VT9o",
+              "type": "function"
+            },
+            {
+              "function": {
+                "arguments": "{\n            \"timezone\": \"Asia/Tokyo\"\n          }",
+                "name": "get_time"
+              },
+              "id": "toolu_01tbdagxGypaxguXw1B6gfCo",
+              "type": "function"
+            }
+          ]
+        },
+        {
+          "content": "18°C, light rain",
+          "role": "tool",
+          "tool_call_id": "toolu_01Ej1YyQ2oLMuN4cPxedXTyn"
+        },
+        {
+          "content": [
+            {
+              "text": "24°C, clear skies. Radar image attached.",
+              "type": "text"
+            },
+            {
+              "text": "The rest of this result is in the next message.",
+              "type": "text"
+            }
+          ],
+          "role": "tool",
+          "tool_call_id": "toolu_01i9erRrqtgtQAjVyyvcAdnH"
+        },
+        {
+          "content": "ConnectionError: the time service is not available (HTTP 503)",
+          "role": "tool",
+          "tool_call_id": "toolu_01krb5XZirSQZiYWNMB6VT9o"
+        },
+        {
+          "content": "2026-10-11T22:14:05+09:00",
+          "role": "tool",
+          "tool_call_id": "toolu_01tbdagxGypaxguXw1B6gfCo"
+        },
+        {
+          "content": [
+            {
+              "text": "The rest of the result of tool call `toolu_01i9erRrqtgtQAjVyyvcAdnH`:",
+              "type": "text"
+            },
+            {
+              "image_url": {
+                "url": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg=="
+              },
+              "type": "image_url"
+            },
+            {
+              "text": "Keep the answer short.",
+              "type": "text"
+            }
+          ],
+          "role": "user"
+        }
+      ],
+      "model": "claude-sonnet-4-6",
+      "tools": [
+        {
+          "function": {
+            "description": "Get the current weather in a given location",
+            "name": "get_weather",
+            "parameters": {
+              "properties": {
+                "location": {
+                  "description": "The city and state, e.g. San Francisco, CA",
+                  "type": "string"
+                },
+                "unit": {
+                  "description": "The unit of temperature, either 'celsius' or 'fahrenheit'",
+                  "enum": [
+                    "celsius",
+                    "fahrenheit"
+                  ],
+                  "type": "string"
+                }
+              },
+              "required": [
+                "location"
+              ],
+              "type": "object"
+            }
+          },
+          "type": "function"
+        },
+        {
+          "function": {
+            "description": "Get the current time in a given time zone",
+            "name": "get_time",
+            "parameters": {
+              "properties": {
+                "timezone": {
+                  "description": "The IANA time zone name, e.g. America/Los_Angeles",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "timezone"
+              ],
+              "type": "object"
+            }
+          },
+          "type": "function"
+        }
+      ]
+    },
+    "path": "/v1/chat/completions"
+  },
+  "tool-search-deferred-tools": {
+    "message": "`advisor_20260301 tool` comes from an Anthropic Messages request and has no equivalent in OpenAI Chat Completions. Input tag 'advisor_20260301' found using 'type' is not a function tool, and only function tools can be sent to another API format. Remove the tool, or send the request to a model served through its original format.",
+    "param": "tools[2]",
+    "unsupported": "advisor_20260301 tool"
+  },
+  "tools-parallel": {
+    "body": {
+      "max_completion_tokens": 1024,
+      "messages": [
+        {
+          "content": "What's the weather and the local time in Paris and in Tokyo?",
+          "role": "user"
+        }
+      ],
+      "model": "claude-sonnet-4-6",
+      "tools": [
+        {
+          "function": {
+            "description": "Get the current weather in a given location",
+            "name": "get_weather",
+            "parameters": {
+              "properties": {
+                "location": {
+                  "description": "The city and state, e.g. San Francisco, CA",
+                  "type": "string"
+                },
+                "unit": {
+                  "description": "The unit of temperature, either 'celsius' or 'fahrenheit'",
+                  "enum": [
+                    "celsius",
+                    "fahrenheit"
+                  ],
+                  "type": "string"
+                }
+              },
+              "required": [
+                "location"
+              ],
+              "type": "object"
+            }
+          },
+          "type": "function"
+        },
+        {
+          "function": {
+            "description": "Get the current time in a given time zone",
+            "name": "get_time",
+            "parameters": {
+              "properties": {
+                "timezone": {
+                  "description": "The IANA time zone name, e.g. America/Los_Angeles",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "timezone"
+              ],
+              "type": "object"
+            }
+          },
+          "type": "function"
+        }
+      ]
+    },
+    "path": "/v1/chat/completions"
+  },
+  "tools-single": {
+    "body": {
+      "max_completion_tokens": 1024,
+      "messages": [
+        {
+          "content": "What is the weather like in San Francisco?",
+          "role": "user"
+        }
+      ],
+      "model": "claude-sonnet-4-6",
+      "tool_choice": "auto",
+      "tools": [
+        {
+          "function": {
+            "description": "Get the current weather in a given location",
+            "name": "get_weather",
+            "parameters": {
+              "properties": {
+                "location": {
+                  "description": "The city and state, e.g. San Francisco, CA",
+                  "type": "string"
+                },
+                "unit": {
+                  "description": "The unit of temperature, either 'celsius' or 'fahrenheit'",
+                  "enum": [
+                    "celsius",
+                    "fahrenheit"
+                  ],
+                  "type": "string"
+                }
+              },
+              "required": [
+                "location"
+              ],
+              "type": "object"
+            }
+          },
+          "type": "function"
+        }
+      ]
+    },
+    "path": "/v1/chat/completions"
+  },
+  "unknown-choice-and-format": {
+    "message": "`output_config.format` comes from an Anthropic Messages request and has no equivalent in OpenAI Chat Completions. Remove it, or send the request to a model served through its original format.",
+    "param": null,
+    "unsupported": "output_config.format"
+  },
+  "unknown-fields": {
+    "message": "`x_future_field` comes from an Anthropic Messages request and has no equivalent in OpenAI Chat Completions. Remove it, or send the request to a model served through its original format.",
+    "param": null,
+    "unsupported": "x_future_field"
+  },
+  "unknown-tool-choice-without-name": {
+    "message": "tool_choice `tool` comes from an Anthropic Messages request and has no equivalent in OpenAI Chat Completions. Use `auto`, `none`, `required` or a single named tool instead.",
+    "param": "tool_choice",
+    "unsupported": "tool_choice `tool`"
+  },
+  "web-search-result-replay": {
+    "body": {
+      "max_completion_tokens": 1024,
+      "messages": [
+        {
+          "content": "When was Claude Shannon born?",
+          "role": "user"
+        },
+        {
+          "content": [
+            {
+              "text": "I'll search for when Claude Shannon was born.",
+              "type": "text"
+            },
+            {
+              "text": "Based on the search results, ",
+              "type": "text"
+            },
+            {
+              "text": "Claude Shannon was born on April 30, 1916, in Petoskey, Michigan",
+              "type": "text"
+            },
+            {
+              "text": ".",
+              "type": "text"
+            }
+          ],
+          "role": "assistant"
+        },
+        {
+          "content": "And where did he study?",
+          "role": "user"
+        }
+      ],
+      "model": "claude-opus-5-5"
+    },
+    "path": "/v1/chat/completions"
+  },
+  "web-search-server-tool": {
+    "body": {
+      "max_completion_tokens": 1024,
+      "messages": [
+        {
+          "content": "When was Claude Shannon born?",
+          "role": "user"
+        }
+      ],
+      "model": "claude-opus-5-5"
+    },
+    "path": "/v1/chat/completions"
+  }
+}

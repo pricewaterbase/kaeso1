@@ -1,0 +1,1213 @@
+---
+source: crates/kaeso-codecs/tests/cross_matrix.rs
+expression: outcomes
+---
+{
+  "audio-input": {
+    "message": "`audio block` is not supported by OpenAI Responses. Its input has no audio content part; send a transcript of the audio as text, or route the request to a Chat Completions or Gemini model.",
+    "param": "messages[0].blocks[0]",
+    "unsupported": "audio block"
+  },
+  "candidate-count-2": {
+    "rejected_by_source": "`generationConfig.candidateCount` above 1"
+  },
+  "error-invalid-argument": {
+    "body": {
+      "include": [
+        "reasoning.encrypted_content"
+      ],
+      "input": [
+        {
+          "content": "Hi",
+          "role": "user"
+        }
+      ],
+      "model": "gemini-3.5-flash",
+      "reasoning": {
+        "effort": "ultra"
+      },
+      "store": false
+    },
+    "path": "/v1/responses"
+  },
+  "error-invalid-key": {
+    "body": {
+      "input": [
+        {
+          "content": "Hi",
+          "role": "user"
+        }
+      ],
+      "model": "gemini-3.5-flash",
+      "store": false
+    },
+    "path": "/v1/responses"
+  },
+  "error-unknown-model": {
+    "body": {
+      "input": [
+        {
+          "content": "Hi",
+          "role": "user"
+        }
+      ],
+      "model": "gemini-0.0-nonexistent",
+      "store": false
+    },
+    "path": "/v1/responses"
+  },
+  "gemini-cli-turn": {
+    "body": {
+      "input": [
+        {
+          "content": [
+            {
+              "text": "<session_context>\nThis is the Gemini CLI. We are setting up the context for our chat.\nToday's date is Friday, November 27, 2026 (formatted according to the user's locale).\nMy operating system is: linux\nThe project's temporary directory is: /home/user/.gemini/tmp/project\n- **Workspace Directories:**\n  - /home/user/project\n- **Directory Structure:**\n\n/home/user/project/\n├───calc.py\n└───test_calc.py\n\n\n</session_context>",
+              "type": "input_text"
+            },
+            {
+              "text": "hi",
+              "type": "input_text"
+            }
+          ],
+          "role": "user"
+        }
+      ],
+      "instructions": "You are Gemini CLI, an autonomous CLI agent specializing in software engineering tasks. You are currently operating in **Default** mode. Your primary goal is to help users safely and effectively.",
+      "model": "gemini-3.5-flash",
+      "reasoning": {
+        "summary": "auto"
+      },
+      "store": false,
+      "temperature": 1.0,
+      "tools": [
+        {
+          "description": "Manages your narrative flow. Include `title` and `summary` only when starting a new Chapter (logical phase) or shifting strategic intent.",
+          "name": "update_topic",
+          "parameters": {
+            "properties": {
+              "strategic_intent": {
+                "description": "A mandatory one-sentence statement of your immediate intent.",
+                "type": "string"
+              },
+              "summary": {
+                "description": "(OPTIONAL) A detailed summary (5-10 sentences) covering both the work completed in the previous topic and the strategic intent of the new topic. This is required when transitioning between topics to maintain continuity.",
+                "type": "string"
+              },
+              "title": {
+                "description": "The title of the new topic or chapter.",
+                "type": "string"
+              },
+              "wait_for_previous": {
+                "description": "Set to true to wait for all previously requested tools in this turn to complete before starting. Set to false (or omit) to run in parallel. Use true when this tool depends on the output of previous tools.",
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "strategic_intent"
+            ],
+            "type": "object"
+          },
+          "strict": false,
+          "type": "function"
+        },
+        {
+          "description": "Reads and returns the content of a specified file. If the file is large, the content will be truncated. The tool's response will clearly indicate if truncation has occurred and will provide details on how to read more of the file using the 'start_line' and 'end_line' parameters. Handles text, images (PNG, JPG, GIF, WEBP, SVG, BMP), audio files (MP3, WAV, AIFF, AAC, OGG, FLAC), and PDF files. For text files, it can read specific line ranges.",
+          "name": "read_file",
+          "parameters": {
+            "properties": {
+              "end_line": {
+                "description": "Optional: The 1-based line number to end reading at (inclusive).",
+                "minimum": 1,
+                "type": "integer"
+              },
+              "file_path": {
+                "description": "The path to the file to read.",
+                "type": "string"
+              },
+              "start_line": {
+                "description": "Optional: The 1-based line number to start reading from.",
+                "minimum": 1,
+                "type": "integer"
+              }
+            },
+            "required": [
+              "file_path"
+            ],
+            "type": "object"
+          },
+          "strict": false,
+          "type": "function"
+        }
+      ],
+      "top_p": 0.95
+    },
+    "path": "/v1/responses"
+  },
+  "history-without-ids": {
+    "body": {
+      "input": [
+        {
+          "content": "What is the weather in Paris and in London?",
+          "role": "user"
+        },
+        {
+          "arguments": "{\n              \"location\": \"Paris\"\n            }",
+          "call_id": "kaeso_fc_1_0_0",
+          "name": "get_weather",
+          "type": "function_call"
+        },
+        {
+          "arguments": "{\n              \"location\": \"London\"\n            }",
+          "call_id": "kaeso_fc_1_1_0",
+          "name": "get_weather",
+          "type": "function_call"
+        },
+        {
+          "call_id": "kaeso_fc_1_0_0",
+          "output": "18 degrees Celsius and sunny",
+          "type": "function_call_output"
+        },
+        {
+          "call_id": "kaeso_fc_1_1_0",
+          "output": "{\"temperature\":12,\"unit\":\"celsius\"}",
+          "type": "function_call_output"
+        },
+        {
+          "content": "Paris is sunny at 18 °C; London is 12 °C.",
+          "role": "assistant"
+        },
+        {
+          "content": "And tomorrow?",
+          "role": "user"
+        }
+      ],
+      "model": "gemini-3.5-flash",
+      "store": false,
+      "tools": [
+        {
+          "description": "Gets the current weather for a city.",
+          "name": "get_weather",
+          "parameters": {
+            "properties": {
+              "location": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "location"
+            ],
+            "type": "object"
+          },
+          "strict": false,
+          "type": "function"
+        }
+      ]
+    },
+    "path": "/v1/responses"
+  },
+  "image-input": {
+    "message": "`generationConfig.mediaResolution` comes from a Gemini API request and has no equivalent in OpenAI Responses. Remove it, or send the request to a model served through its original format.",
+    "param": null,
+    "unsupported": "generationConfig.mediaResolution"
+  },
+  "image-output": {
+    "message": "`generationConfig.imageConfig` comes from a Gemini API request and has no equivalent in OpenAI Responses. Remove it, or send the request to a model served through its original format.",
+    "param": null,
+    "unsupported": "generationConfig.imageConfig"
+  },
+  "max-tokens": {
+    "body": {
+      "include": [
+        "reasoning.encrypted_content"
+      ],
+      "input": [
+        {
+          "content": "Write a long poem about the sea.",
+          "role": "user"
+        }
+      ],
+      "max_output_tokens": 16,
+      "model": "gemini-3.5-flash",
+      "reasoning": {
+        "effort": "minimal"
+      },
+      "store": false
+    },
+    "path": "/v1/responses"
+  },
+  "multi-turn": {
+    "body": {
+      "include": [
+        "reasoning.encrypted_content"
+      ],
+      "input": [
+        {
+          "content": "My name is Ada. Remember it.",
+          "role": "user"
+        },
+        {
+          "content": "Nice to meet you, Ada. I will remember your name.",
+          "role": "assistant"
+        },
+        {
+          "content": "What is my name?",
+          "role": "user"
+        }
+      ],
+      "model": "gemini-3.5-flash",
+      "reasoning": {
+        "effort": "minimal"
+      },
+      "store": false
+    },
+    "path": "/v1/responses"
+  },
+  "node-parameters-type-object": {
+    "body": {
+      "input": [
+        {
+          "content": "Weather in Paris for 2 days? Use the tool.",
+          "role": "user"
+        }
+      ],
+      "max_output_tokens": 800,
+      "model": "gemini-3.5-flash",
+      "store": false,
+      "tools": [
+        {
+          "description": "Weather for a city",
+          "name": "get_weather",
+          "parameters": {
+            "properties": {
+              "city": {
+                "description": "City",
+                "type": "string"
+              },
+              "days": {
+                "maximum": 7,
+                "minimum": 1,
+                "type": "integer"
+              }
+            },
+            "required": [
+              "city"
+            ],
+            "type": "object"
+          },
+          "strict": false,
+          "type": "function"
+        }
+      ]
+    },
+    "path": "/v1/responses"
+  },
+  "node-response-schema-nullable": {
+    "body": {
+      "input": [
+        {
+          "content": "Two primary colors.",
+          "role": "user"
+        }
+      ],
+      "max_output_tokens": 800,
+      "model": "gemini-3.5-flash",
+      "store": false,
+      "text": {
+        "format": {
+          "name": "response",
+          "schema": {
+            "items": {
+              "properties": {
+                "color": {
+                  "type": "string"
+                },
+                "hex": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                }
+              },
+              "required": [
+                "color"
+              ],
+              "type": "object"
+            },
+            "type": "array"
+          },
+          "type": "json_schema"
+        }
+      }
+    },
+    "path": "/v1/responses"
+  },
+  "role-assistant": {
+    "message": "`assistant` message comes from a Gemini API request and has no equivalent in OpenAI Responses. Remove the message, or send the request to a model served through its original format.",
+    "param": "messages[0].blocks[0]",
+    "unsupported": "`assistant` message"
+  },
+  "safety-settings": {
+    "message": "`safetySettings` comes from a Gemini API request and has no equivalent in OpenAI Responses. Remove it, or send the request to a model served through its original format.",
+    "param": null,
+    "unsupported": "safetySettings"
+  },
+  "sdk-automatic-function-calling": {
+    "body": {
+      "input": [
+        {
+          "content": "Weather in Paris? Use the tool, then answer in one sentence.",
+          "role": "user"
+        }
+      ],
+      "max_output_tokens": 800,
+      "model": "gemini-3.5-flash",
+      "store": false,
+      "tools": [
+        {
+          "description": "Weather for a city.\n\nArgs:\n  city: The city name.\n  unit: celsius or fahrenheit.",
+          "name": "get_weather",
+          "parameters": {
+            "properties": {
+              "city": {
+                "type": "string"
+              },
+              "unit": {
+                "default": "celsius",
+                "type": "string"
+              }
+            },
+            "required": [
+              "city"
+            ],
+            "type": "object"
+          },
+          "strict": false,
+          "type": "function"
+        }
+      ]
+    },
+    "path": "/v1/responses"
+  },
+  "sdk-function-response-schema": {
+    "body": {
+      "input": [
+        {
+          "content": "Weather?",
+          "role": "user"
+        }
+      ],
+      "model": "gemini-3.5-flash",
+      "store": false,
+      "tools": [
+        {
+          "description": "Weather for a city.",
+          "name": "get_weather",
+          "parameters": {
+            "properties": {
+              "city": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "city"
+            ],
+            "type": "object"
+          },
+          "strict": false,
+          "type": "function"
+        }
+      ]
+    },
+    "path": "/v1/responses"
+  },
+  "sdk-parameters-schema": {
+    "body": {
+      "input": [
+        {
+          "content": "Weather in Paris for 2 days? Use the tool.",
+          "role": "user"
+        }
+      ],
+      "max_output_tokens": 800,
+      "model": "gemini-3.5-flash",
+      "store": false,
+      "tools": [
+        {
+          "description": "Weather for a city",
+          "name": "get_weather",
+          "parameters": {
+            "properties": {
+              "city": {
+                "description": "City",
+                "type": "string"
+              },
+              "days": {
+                "maximum": 7.0,
+                "minimum": 1.0,
+                "type": [
+                  "integer",
+                  "null"
+                ]
+              },
+              "unit": {
+                "enum": [
+                  "c",
+                  "f"
+                ],
+                "type": "string"
+              }
+            },
+            "required": [
+              "city"
+            ],
+            "type": "object"
+          },
+          "strict": false,
+          "type": "function"
+        }
+      ]
+    },
+    "path": "/v1/responses"
+  },
+  "sdk-response-schema-pydantic": {
+    "body": {
+      "input": [
+        {
+          "content": "Facts about Tokyo.",
+          "role": "user"
+        }
+      ],
+      "max_output_tokens": 1500,
+      "model": "gemini-3.5-flash",
+      "store": false,
+      "text": {
+        "format": {
+          "name": "response",
+          "schema": {
+            "properties": {
+              "color": {
+                "enum": [
+                  "red",
+                  "green"
+                ],
+                "title": "Color",
+                "type": "string"
+              },
+              "country": {
+                "title": "Country",
+                "type": "string"
+              },
+              "landmarks": {
+                "items": {
+                  "type": "string"
+                },
+                "title": "Landmarks",
+                "type": "array"
+              },
+              "name": {
+                "title": "Name",
+                "type": "string"
+              },
+              "population": {
+                "title": "Population",
+                "type": [
+                  "integer",
+                  "null"
+                ]
+              }
+            },
+            "required": [
+              "name",
+              "country",
+              "landmarks",
+              "color"
+            ],
+            "title": "City",
+            "type": "object"
+          },
+          "type": "json_schema"
+        }
+      }
+    },
+    "path": "/v1/responses"
+  },
+  "sdk-tools-snake-case": {
+    "body": {
+      "include": [
+        "reasoning.encrypted_content"
+      ],
+      "input": [
+        {
+          "content": "Weather in Paris?",
+          "role": "user"
+        }
+      ],
+      "model": "gemini-3.5-flash",
+      "reasoning": {
+        "effort": "low"
+      },
+      "store": false,
+      "tools": [
+        {
+          "description": "Weather for a place",
+          "name": "get_weather",
+          "parameters": {
+            "properties": {
+              "location": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "location"
+            ],
+            "type": "object"
+          },
+          "strict": false,
+          "type": "function"
+        }
+      ]
+    },
+    "path": "/v1/responses"
+  },
+  "speech": {
+    "message": "`audio output` is not supported by OpenAI Responses. OpenAI Responses replies hold text only; send the request to a model of a format that writes it.",
+    "param": "generationConfig.responseModalities",
+    "unsupported": "audio output"
+  },
+  "speech-mp3": {
+    "message": "`audio output` is not supported by OpenAI Responses. OpenAI Responses replies hold text only; send the request to a model of a format that writes it.",
+    "param": "generationConfig.responseModalities",
+    "unsupported": "audio output"
+  },
+  "stream-speech": {
+    "message": "`audio output` is not supported by OpenAI Responses. OpenAI Responses replies hold text only; send the request to a model of a format that writes it.",
+    "param": "generationConfig.responseModalities",
+    "unsupported": "audio output"
+  },
+  "stream-text": {
+    "body": {
+      "include": [
+        "reasoning.encrypted_content"
+      ],
+      "input": [
+        {
+          "content": "Count from one to ten in words, one per line.",
+          "role": "user"
+        }
+      ],
+      "model": "gemini-3.5-flash",
+      "reasoning": {
+        "effort": "minimal"
+      },
+      "store": false,
+      "stream": true
+    },
+    "path": "/v1/responses"
+  },
+  "stream-thinking": {
+    "body": {
+      "include": [
+        "reasoning.encrypted_content"
+      ],
+      "input": [
+        {
+          "content": "What is 17 times 23? Think it through, then give the number.",
+          "role": "user"
+        }
+      ],
+      "model": "gemini-3.5-flash",
+      "reasoning": {
+        "effort": "low",
+        "summary": "auto"
+      },
+      "store": false,
+      "stream": true
+    },
+    "path": "/v1/responses"
+  },
+  "stream-thinking-high": {
+    "body": {
+      "include": [
+        "reasoning.encrypted_content"
+      ],
+      "input": [
+        {
+          "content": "What is 17 times 23? Think it through step by step, then give the number.",
+          "role": "user"
+        }
+      ],
+      "model": "gemini-3.5-flash",
+      "reasoning": {
+        "effort": "high",
+        "summary": "auto"
+      },
+      "store": false,
+      "stream": true
+    },
+    "path": "/v1/responses"
+  },
+  "stream-tools": {
+    "body": {
+      "input": [
+        {
+          "content": "Check the weather in Paris and in London, both at once.",
+          "role": "user"
+        }
+      ],
+      "model": "gemini-3.5-flash",
+      "store": false,
+      "stream": true,
+      "tools": [
+        {
+          "description": "Gets the current weather for a city.",
+          "name": "get_weather",
+          "parameters": {
+            "properties": {
+              "location": {
+                "description": "The city name, such as Paris",
+                "type": "string"
+              }
+            },
+            "required": [
+              "location"
+            ],
+            "type": "object"
+          },
+          "strict": false,
+          "type": "function"
+        }
+      ]
+    },
+    "path": "/v1/responses"
+  },
+  "structured-json-schema": {
+    "body": {
+      "include": [
+        "reasoning.encrypted_content"
+      ],
+      "input": [
+        {
+          "content": "Give me a cookie recipe name and its three main ingredients.",
+          "role": "user"
+        }
+      ],
+      "model": "gemini-3.5-flash",
+      "reasoning": {
+        "effort": "minimal"
+      },
+      "store": false,
+      "text": {
+        "format": {
+          "name": "response",
+          "schema": {
+            "additionalProperties": false,
+            "properties": {
+              "ingredients": {
+                "items": {
+                  "type": "string"
+                },
+                "maxItems": 3,
+                "minItems": 3,
+                "type": "array"
+              },
+              "name": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "name",
+              "ingredients"
+            ],
+            "type": "object"
+          },
+          "type": "json_schema"
+        }
+      }
+    },
+    "path": "/v1/responses"
+  },
+  "structured-response-schema": {
+    "body": {
+      "include": [
+        "reasoning.encrypted_content"
+      ],
+      "input": [
+        {
+          "content": "List two primary colors.",
+          "role": "user"
+        }
+      ],
+      "model": "gemini-3.5-flash",
+      "reasoning": {
+        "effort": "minimal"
+      },
+      "store": false,
+      "text": {
+        "format": {
+          "name": "response",
+          "schema": {
+            "items": {
+              "properties": {
+                "color": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "color"
+              ],
+              "type": "object"
+            },
+            "type": "array"
+          },
+          "type": "json_schema"
+        }
+      }
+    },
+    "path": "/v1/responses"
+  },
+  "system-instruction": {
+    "message": "`seed` is not supported by OpenAI Responses. The Responses API has no `seed`. Remove it or use the Chat Completions format.",
+    "param": "seed",
+    "unsupported": "seed"
+  },
+  "text-simple": {
+    "body": {
+      "input": [
+        {
+          "content": "Say hello in five words.",
+          "role": "user"
+        }
+      ],
+      "model": "gemini-3.5-flash",
+      "store": false
+    },
+    "path": "/v1/responses"
+  },
+  "thinking-budget": {
+    "body": {
+      "include": [
+        "reasoning.encrypted_content"
+      ],
+      "input": [
+        {
+          "content": "How many letters r are in the word strawberry?",
+          "role": "user"
+        }
+      ],
+      "max_output_tokens": 2048,
+      "model": "gemini-3.5-flash",
+      "reasoning": {
+        "effort": "low",
+        "summary": "auto"
+      },
+      "store": false
+    },
+    "path": "/v1/responses"
+  },
+  "thinking-include-thoughts": {
+    "body": {
+      "include": [
+        "reasoning.encrypted_content"
+      ],
+      "input": [
+        {
+          "content": "Is 391 a prime number? Answer yes or no and give the reason in one sentence.",
+          "role": "user"
+        }
+      ],
+      "model": "gemini-3.5-flash",
+      "reasoning": {
+        "effort": "low",
+        "summary": "auto"
+      },
+      "store": false
+    },
+    "path": "/v1/responses"
+  },
+  "tool-result-dummy-signature": {
+    "body": {
+      "input": [
+        {
+          "content": "What is the weather like in Paris right now?",
+          "role": "user"
+        },
+        {
+          "arguments": "{\n              \"location\": \"Paris\"\n            }",
+          "call_id": "toolu_01A09q90qw90lq917835lq9",
+          "name": "get_weather",
+          "type": "function_call"
+        },
+        {
+          "call_id": "toolu_01A09q90qw90lq917835lq9",
+          "output": "18 degrees Celsius and sunny",
+          "type": "function_call_output"
+        }
+      ],
+      "model": "gemini-3.5-flash",
+      "store": false,
+      "tools": [
+        {
+          "description": "Gets the current weather for a city.",
+          "name": "get_weather",
+          "parameters": {
+            "properties": {
+              "location": {
+                "description": "The city name, such as Paris",
+                "type": "string"
+              }
+            },
+            "required": [
+              "location"
+            ],
+            "type": "object"
+          },
+          "strict": false,
+          "type": "function"
+        }
+      ]
+    },
+    "path": "/v1/responses"
+  },
+  "tool-result-media": {
+    "message": "`messages[2].blocks[0].content[1].inlineData.displayName` comes from a Gemini API request and has no equivalent in OpenAI Responses. Remove it, or send the request to a model served through its original format.",
+    "param": "messages[2].blocks[0].content[1]",
+    "unsupported": "messages[2].blocks[0].content[1].inlineData.displayName"
+  },
+  "tool-result-role-model": {
+    "body": {
+      "input": [
+        {
+          "content": "Create hello.txt with hi, then say what you did.",
+          "role": "user"
+        },
+        {
+          "arguments": "{\n              \"path\": \"hello.txt\",\n              \"content\": \"hi\"\n            }",
+          "call_id": "call_go_sdk_1",
+          "name": "write_file",
+          "type": "function_call"
+        },
+        {
+          "call_id": "call_go_sdk_1",
+          "output": "Created hello.txt.",
+          "type": "function_call_output"
+        }
+      ],
+      "max_output_tokens": 1024,
+      "model": "gemini-3.5-flash",
+      "store": false,
+      "tools": [
+        {
+          "description": "Writes text to a file.",
+          "name": "write_file",
+          "parameters": {
+            "additionalProperties": false,
+            "properties": {
+              "content": {
+                "type": "string"
+              },
+              "path": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "path",
+              "content"
+            ],
+            "type": "object"
+          },
+          "strict": false,
+          "type": "function"
+        }
+      ]
+    },
+    "path": "/v1/responses"
+  },
+  "tool-result-signature": {
+    "body": {
+      "input": [
+        {
+          "content": "Check the weather in Paris and in London, both at once.",
+          "role": "user"
+        },
+        {
+          "arguments": "{\n              \"location\": \"Paris\"\n            }",
+          "call_id": "call_17824526487901149391",
+          "name": "get_weather",
+          "type": "function_call"
+        },
+        {
+          "arguments": "{\n              \"location\": \"London\"\n            }",
+          "call_id": "call_17824526487901150536",
+          "name": "get_weather",
+          "type": "function_call"
+        },
+        {
+          "call_id": "call_17824526487901149391",
+          "output": "18 degrees Celsius and sunny",
+          "type": "function_call_output"
+        },
+        {
+          "call_id": "call_17824526487901150536",
+          "output": "12 degrees Celsius and cloudy",
+          "type": "function_call_output"
+        }
+      ],
+      "model": "gemini-3.5-flash",
+      "reasoning": {
+        "summary": "auto"
+      },
+      "store": false,
+      "tools": [
+        {
+          "description": "Gets the current weather for a city.",
+          "name": "get_weather",
+          "parameters": {
+            "additionalProperties": false,
+            "properties": {
+              "location": {
+                "description": "The city name, such as Paris",
+                "type": "string"
+              },
+              "unit": {
+                "enum": [
+                  "celsius",
+                  "fahrenheit"
+                ],
+                "type": "string"
+              }
+            },
+            "required": [
+              "location"
+            ],
+            "type": "object"
+          },
+          "strict": false,
+          "type": "function"
+        }
+      ]
+    },
+    "path": "/v1/responses"
+  },
+  "tools-forced": {
+    "body": {
+      "input": [
+        {
+          "content": "Look up the weather in Tokyo.",
+          "role": "user"
+        }
+      ],
+      "model": "gemini-3.5-flash",
+      "store": false,
+      "tool_choice": {
+        "name": "get_weather",
+        "type": "function"
+      },
+      "tools": [
+        {
+          "description": "Gets the current weather for a city.",
+          "name": "get_weather",
+          "parameters": {
+            "properties": {
+              "location": {
+                "description": "The city name, such as Paris",
+                "type": "string"
+              }
+            },
+            "required": [
+              "location"
+            ],
+            "type": "object"
+          },
+          "strict": false,
+          "type": "function"
+        },
+        {
+          "description": "Gets the local time in a city.",
+          "name": "get_time",
+          "parameters": {
+            "properties": {
+              "location": {
+                "description": "The city name, such as Paris",
+                "type": "string"
+              }
+            },
+            "required": [
+              "location"
+            ],
+            "type": "object"
+          },
+          "strict": false,
+          "type": "function"
+        }
+      ]
+    },
+    "path": "/v1/responses"
+  },
+  "tools-parallel": {
+    "body": {
+      "input": [
+        {
+          "content": "Check the weather in Paris and in London, both at once.",
+          "role": "user"
+        }
+      ],
+      "model": "gemini-3.5-flash",
+      "reasoning": {
+        "summary": "auto"
+      },
+      "store": false,
+      "tools": [
+        {
+          "description": "Gets the current weather for a city.",
+          "name": "get_weather",
+          "parameters": {
+            "additionalProperties": false,
+            "properties": {
+              "location": {
+                "description": "The city name, such as Paris",
+                "type": "string"
+              },
+              "unit": {
+                "enum": [
+                  "celsius",
+                  "fahrenheit"
+                ],
+                "type": "string"
+              }
+            },
+            "required": [
+              "location"
+            ],
+            "type": "object"
+          },
+          "strict": false,
+          "type": "function"
+        }
+      ]
+    },
+    "path": "/v1/responses"
+  },
+  "tools-single": {
+    "body": {
+      "input": [
+        {
+          "content": "What is the weather like in Paris right now?",
+          "role": "user"
+        }
+      ],
+      "model": "gemini-3.5-flash",
+      "store": false,
+      "tool_choice": "auto",
+      "tools": [
+        {
+          "description": "Gets the current weather for a city.",
+          "name": "get_weather",
+          "parameters": {
+            "properties": {
+              "location": {
+                "description": "The city name, such as Paris",
+                "type": "string"
+              }
+            },
+            "required": [
+              "location"
+            ],
+            "type": "object"
+          },
+          "strict": false,
+          "type": "function"
+        }
+      ]
+    },
+    "path": "/v1/responses"
+  },
+  "tools-union-root": {
+    "body": {
+      "input": [
+        {
+          "content": "What's the weather where I am?",
+          "role": "user"
+        }
+      ],
+      "max_output_tokens": 256,
+      "model": "gemini-3.5-flash",
+      "store": false,
+      "tools": [
+        {
+          "description": "Returns the current time.",
+          "name": "get_time",
+          "parameters": {
+            "properties": {},
+            "type": "object"
+          },
+          "strict": false,
+          "type": "function"
+        },
+        {
+          "description": "Returns the user's city.",
+          "name": "get_location",
+          "parameters": {
+            "properties": {},
+            "type": "object"
+          },
+          "strict": false,
+          "type": "function"
+        },
+        {
+          "description": "Returns the weather for a city or a postal code.",
+          "name": "get_weather",
+          "parameters": {
+            "anyOf": [
+              {
+                "properties": {
+                  "city": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "city"
+                ],
+                "type": "object"
+              },
+              {
+                "properties": {
+                  "zip": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "zip"
+                ],
+                "type": "object"
+              }
+            ]
+          },
+          "strict": false,
+          "type": "function"
+        }
+      ]
+    },
+    "path": "/v1/responses"
+  },
+  "transcribe-diarized": {
+    "message": "`audio block` is not supported by OpenAI Responses. Its input has no audio content part; send a transcript of the audio as text, or route the request to a Chat Completions or Gemini model.",
+    "param": "messages[0].blocks[0]",
+    "unsupported": "audio block"
+  },
+  "unknown-parts": {
+    "message": "`audio block` is not supported by OpenAI Responses. Its input has no audio content part; send a transcript of the audio as text, or route the request to a Chat Completions or Gemini model.",
+    "param": "messages[0].blocks[1]",
+    "unsupported": "audio block"
+  },
+  "video-input": {
+    "message": "`video block` is not supported by OpenAI Responses. Its input has no video content part; send frames of the video as images, or route the request to a Gemini model.",
+    "param": "messages[0].blocks[0]",
+    "unsupported": "video block"
+  },
+  "video-youtube": {
+    "message": "`video block` is not supported by OpenAI Responses. Its input has no video content part; send frames of the video as images, or route the request to a Gemini model.",
+    "param": "messages[0].blocks[0]",
+    "unsupported": "video block"
+  }
+}

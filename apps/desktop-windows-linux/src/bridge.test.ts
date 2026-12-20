@@ -1,0 +1,110 @@
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { Window } from "happy-dom";
+import source from "../src-tauri/src/shell.js?raw";
+
+type Updates = { automatic: boolean; version: string };
+type Shell = { platform: string; post: (message: unknown) => void; updates?: Updates };
+
+const posted = vi.fn((_command: string, _args: { message: unknown }) => Promise.resolve());
+
+function inject(page: Window, updates: Updates | null = null, origin = "https://kaeso.example.com") {
+  Object.assign(page, { __TAURI_INTERNALS__: { invoke: posted } });
+  const script = source
+    .replaceAll("__PLATFORM__", "windows")
+    .replaceAll("__EVENT__", "kaeso:shell")
+    .replaceAll("__ORIGIN__", JSON.stringify(origin))
+    .replaceAll("__UPDATES__", JSON.stringify(updates));
+  new Function("window", "document", "MutationObserver", "Element", script)(page, page.document, page.MutationObserver, page.Element);
+  return (page as unknown as { kaesoShell: Shell }).kaesoShell;
+}
+
+const freshPage = () => new Window({ url: "https://kaeso.example.com/" });
+
+const messages = () => posted.mock.calls.map(([command, args]) => [command, args.message]);
+
+afterEach(() => {
+  posted.mockClear();
+});
+
+describe("the bridge the app injects into an instance's page", () => {
+  it("tells the page which system it runs on and reports the page's theme", async () => {
+    const page = freshPage();
+    page.document.documentElement.setAttribute("data-theme", "dark");
+    const shell = inject(page);
+    expect(shell.platform).toBe("windows");
+    expect(page.document.documentElement.getAttribute("data-shell")).toBe("windows");
+    expect(messages()).toEqual([["shell_post", { type: "theme", value: "dark" }]]);
+
+    page.document.documentElement.setAttribute("data-theme", "light");
+    await page.happyDOM.waitUntilComplete();
+    expect(messages().at(-1)).toEqual(["shell_post", { type: "theme", value: "light" }]);
+
+    shell.post({ type: "switch-instance" });
+    expect(messages().at(-1)).toEqual(["shell_post", { type: "switch-instance" }]);
+  });
+
+  it("works when it runs before the document has its root element, as in WebView2", async () => {
+    const page = freshPage();
+    page.document.documentElement.remove();
+    expect(page.document.documentElement).toBeNull();
+
+    const shell = inject(page);
+    expect(shell.platform).toBe("windows");
+    expect(messages()).toEqual([]);
+
+    const root = page.document.createElement("html");
+    root.setAttribute("data-theme", "dark");
+    page.document.append(root);
+    await page.happyDOM.waitUntilComplete();
+    expect(root.getAttribute("data-shell")).toBe("windows");
+    expect(messages()).toEqual([["shell_post", { type: "theme", value: "dark" }]]);
+
+    root.removeAttribute("data-theme");
+    await page.happyDOM.waitUntilComplete();
+    expect(messages().at(-1)).toEqual(["shell_post", { type: "theme", value: null }]);
+  });
+
+  it("is defined once, however often the script runs", () => {
+    const page = freshPage();
+    const shell = inject(page);
+    expect(inject(page)).toBe(shell);
+  });
+
+  it("gives the page the update choice and version of a copy that updates itself, and follows a new choice", () => {
+    const page = freshPage();
+    const shell = inject(page, { automatic: true, version: "1.4.2" });
+    expect(shell.updates).toEqual({ automatic: true, version: "1.4.2" });
+    const before = shell.updates;
+    expect(shell.updates).toBe(before);
+
+    const seen: unknown[] = [];
+    page.addEventListener("kaeso:shell", () => seen.push(shell.updates));
+    page.dispatchEvent(new page.CustomEvent("kaeso:shell", { detail: { type: "updates", automatic: false, version: "1.4.2" } }));
+    expect(shell.updates).toEqual({ automatic: false, version: "1.4.2" });
+    expect(seen).toEqual([{ automatic: false, version: "1.4.2" }]);
+    expect(Object.isFrozen(shell.updates)).toBe(true);
+
+    shell.post({ type: "updates", automatic: true });
+    shell.post({ type: "check-for-updates" });
+    expect(messages().slice(-2)).toEqual([
+      ["shell_post", { type: "updates", automatic: true }],
+      ["shell_post", { type: "check-for-updates" }],
+    ]);
+  });
+
+  it("keeps the update choice from another site's page, such as an identity provider's", () => {
+    const page = new Window({ url: "https://idp.example.com/authorize" });
+    const shell = inject(page, { automatic: true, version: "1.4.2" });
+    expect(shell.updates).toBeUndefined();
+    page.dispatchEvent(new page.CustomEvent("kaeso:shell", { detail: { type: "updates", automatic: false, version: "1.4.2" } }));
+    expect(shell.updates).toBeUndefined();
+  });
+
+  it("leaves updates out for a copy that a package manager updates", () => {
+    const page = freshPage();
+    const shell = inject(page);
+    expect(shell.updates).toBeUndefined();
+    page.dispatchEvent(new page.CustomEvent("kaeso:shell", { detail: { type: "updates", automatic: true, version: "1.4.2" } }));
+    expect(shell.updates).toBeUndefined();
+  });
+});

@@ -1,0 +1,331 @@
+import { screen, waitFor, within } from "@testing-library/react";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { NOW, PROJECT, signedIn, whoAmI, without } from "~/test/fixtures";
+import { apiKey, listed, projectData, projectMember, projectPath, serviceAccount } from "~/test/fixtures/project";
+import { on, requests } from "~/test/network";
+import { renderApp } from "~/test/render";
+
+const KEYS = "orgs/:org/projects/:project/keys";
+const keyRequests = () => requests("GET", KEYS).map((r) => Object.fromEntries(r.query));
+
+describe("KeysPage", () => {
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  it("groups every key by state under All and shows each key's expiry, owner and last use", async () => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(NOW);
+    signedIn();
+    projectData({
+      members: [projectMember()],
+      accounts: [serviceAccount()],
+      keys: [
+        apiKey({ last_used_at: "2026-10-15T11:00:00Z" }),
+        apiKey({ id: "key_batch", name: "nightly-batch", state: "disabled", principal: { kind: "service_account", id: "sa_deploy" }, access: "both" }),
+        apiKey({
+          id: "key_soon",
+          name: "expiring-soon",
+          expires_at: new Date(Date.now() + 3 * 86_400_000).toISOString(),
+          principal: { kind: "user", id: "usr_grace" },
+        }),
+        apiKey({ id: "key_old", name: "old-key", state: "expired", expires_at: "2026-09-01T12:00:00Z" }),
+      ],
+    });
+    await renderApp(projectPath("keys?scope=all"));
+
+    await screen.findByRole("gridcell", { name: /checkout-web/ });
+    const grid = screen.getByRole("grid", { name: "Keys" });
+    expect(within(grid).getByRole("button", { name: /Active/ })).toHaveTextContent("2");
+    expect(within(grid).getByRole("button", { name: /Disabled/ })).toHaveTextContent("1");
+    expect(within(grid).getByRole("button", { name: /Expired/ })).toHaveTextContent("1");
+    const web = within(grid).getByRole("gridcell", { name: /checkout-web/ });
+    expect(web).toHaveTextContent("Never expires");
+    expect(within(web).getByRole("img", { name: "Ada Okafor" })).toBeInTheDocument();
+    expect(within(grid).getByRole("gridcell", { name: /expiring-soon/ })).toHaveTextContent("Never used");
+    expect(within(grid).getByRole("gridcell", { name: /expiring-soon/ })).toHaveTextContent(/Expires in \d d/);
+    expect(within(grid).getByRole("gridcell", { name: /expiring-soon/ })).toHaveTextContent(/Grace Hopper|G/);
+    expect(within(grid).getByRole("gridcell", { name: /old-key/ })).toHaveTextContent(/Expired/);
+    expect(within(within(grid).getByRole("gridcell", { name: /nightly-batch/ })).getByRole("img", { name: "ci-deploy" })).toBeInTheDocument();
+    expect(within(grid).getByRole("gridcell", { name: /nightly-batch/ })).not.toHaveTextContent("Disabled");
+  });
+
+  it("shows an owner's picture on their keys, or their initial without one", async () => {
+    signedIn({ session: whoAmI({ user: { ...whoAmI().user, avatar_url: "/avatars/ada.webp" } }) });
+    projectData({
+      members: [projectMember({ user: { avatar_url: "/avatars/grace.webp" } }), projectMember({ user: { id: "usr_alan", name: "Alan Turing" } })],
+      keys: [
+        apiKey(),
+        apiKey({ id: "key_grace", name: "grace-key", principal: { kind: "user", id: "usr_grace" } }),
+        apiKey({ id: "key_alan", name: "alan-key", principal: { kind: "user", id: "usr_alan" } }),
+      ],
+    });
+    await renderApp(projectPath("keys"));
+
+    const grid = await screen.findByRole("grid", { name: "Keys" });
+    const cell = (name: RegExp) => within(grid).getByRole("gridcell", { name });
+    await waitFor(() => expect(cell(/grace-key/).querySelector('img[src="/avatars/grace.webp"]')).not.toBeNull());
+    expect(cell(/checkout-web/).querySelector('img[src="/avatars/ada.webp"]')).not.toBeNull();
+    expect(within(cell(/alan-key/)).getByRole("img", { name: "Alan Turing" })).toHaveTextContent("A");
+    expect(cell(/alan-key/).querySelector("img[src]")).toBeNull();
+  });
+
+  it("shows only active keys under Active", async () => {
+    signedIn();
+    projectData({
+      keys: [
+        apiKey(),
+        apiKey({ id: "key_batch", name: "nightly-batch", state: "disabled" }),
+        apiKey({ id: "key_old", name: "old-key", state: "expired", expires_at: "2026-09-01T12:00:00Z" }),
+      ],
+    });
+    await renderApp(projectPath("keys"));
+
+    await screen.findByRole("gridcell", { name: /checkout-web/ });
+    const grid = screen.getByRole("grid", { name: "Keys" });
+    expect(screen.getByRole("tab", { name: "Active" })).toHaveAttribute("aria-selected", "true");
+    expect(within(grid).getAllByRole("gridcell")).toHaveLength(1);
+    expect(within(grid).queryByRole("gridcell", { name: /nightly-batch/ })).not.toBeInTheDocument();
+    expect(within(grid).queryByRole("gridcell", { name: /old-key/ })).not.toBeInTheDocument();
+    expect(within(grid).queryByRole("button", { name: /Disabled/ })).not.toBeInTheDocument();
+  });
+
+  it("says where the other keys are when none is active", async () => {
+    signedIn();
+    projectData({ keys: [apiKey({ id: "key_batch", name: "nightly-batch", state: "disabled" })] });
+    const { user, router } = await renderApp(projectPath("keys"));
+
+    expect(await screen.findByText("No active keys")).toBeInTheDocument();
+    expect(screen.getByText("Disabled and expired keys are under All.")).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Show all keys" }));
+    await waitFor(() => expect(router.state.location.search).toEqual({ scope: "all" }));
+    expect(await screen.findByRole("gridcell", { name: /nightly-batch/ })).toBeInTheDocument();
+  });
+
+  it("offers to create the first key when the project has none", async () => {
+    signedIn();
+    projectData();
+    const { user } = await renderApp(projectPath("keys"));
+
+    expect(await screen.findByText("No keys yet")).toBeInTheDocument();
+    expect(screen.getByText("Apps send a key with every request; each key gets its own limits and logs.")).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: /^Read about keys/ })).toHaveAttribute("href", "https://docs.kaeso.app/console/api-keys");
+    expect(screen.queryByRole("searchbox", { name: "Search keys" })).not.toBeInTheDocument();
+    const buttons = screen.getAllByRole("button", { name: "Create key" });
+    expect(buttons).toHaveLength(1);
+    await user.click(buttons[0] as HTMLElement);
+    expect(await screen.findByRole("dialog", { name: /Create key/ })).toBeInTheDocument();
+  });
+
+  it("opens the create dialog straight away from ?create=true", async () => {
+    signedIn();
+    projectData();
+    const { user, router } = await renderApp(projectPath("keys?create=true"));
+    expect(await screen.findByRole("dialog", { name: /Create key/ })).toBeInTheDocument();
+    await user.keyboard("{Escape}");
+    await waitFor(() => expect(router.state.location.search).toEqual({}));
+  });
+
+  it("filters by owner from the URL and clears the filter", async () => {
+    signedIn();
+    projectData({ members: [projectMember()], accounts: [serviceAccount()] });
+    const { user } = await renderApp(projectPath("keys?owner=user:usr_grace"));
+
+    expect(await screen.findByText("No keys match these filters")).toBeInTheDocument();
+    expect(screen.getByText("Remove a filter or clear the search to see more keys.")).toBeInTheDocument();
+    expect(keyRequests()).toContainEqual({ user: "usr_grace", include_archived: "true", limit: "100" });
+    await user.click(screen.getByRole("button", { name: "Clear filters" }));
+    expect(await screen.findByText("No keys yet")).toBeInTheDocument();
+    expect(keyRequests()).toContainEqual({ include_archived: "true", limit: "100" });
+  });
+
+  it("asks for a service account's keys and for archived keys", async () => {
+    signedIn();
+    projectData({ accounts: [serviceAccount()] });
+    await renderApp(projectPath("keys?owner=sa:sa_deploy&scope=all"));
+
+    expect(await screen.findByText("No keys match these filters")).toBeInTheDocument();
+    expect(keyRequests()).toContainEqual({ service_account: "sa_deploy", include_archived: "true", limit: "100" });
+    expect(screen.getByRole("tab", { name: "All" })).toHaveAttribute("aria-selected", "true");
+  });
+
+  it("includes archived keys when the All tab is chosen", async () => {
+    signedIn();
+    projectData({ keys: [apiKey()] });
+    const { user } = await renderApp(projectPath("keys"));
+
+    await screen.findByRole("gridcell", { name: /checkout-web/ });
+    await user.click(screen.getByRole("tab", { name: "All" }));
+    await waitFor(() => expect(keyRequests()).toContainEqual({ include_archived: "true", limit: "100" }));
+  });
+
+  it("lists only the archived keys under Archived, and says when there are none", async () => {
+    signedIn();
+    projectData({ keys: [apiKey(), apiKey({ id: "key_old", name: "old-batch", state: "archived" })] });
+    const { user, router } = await renderApp(projectPath("keys"));
+    await screen.findByRole("gridcell", { name: /checkout-web/ });
+    expect(screen.getAllByRole("tab").map((tab) => tab.textContent)).toEqual(["Active", "Archived", "All"]);
+    await user.click(screen.getByRole("tab", { name: "Archived" }));
+    expect(await screen.findByRole("gridcell", { name: /old-batch/ })).toBeInTheDocument();
+    expect(screen.queryByRole("gridcell", { name: /checkout-web/ })).not.toBeInTheDocument();
+    expect(router.state.location.search).toEqual({ scope: "archived" });
+  });
+
+  it("says when no key is archived", async () => {
+    signedIn();
+    projectData({ keys: [apiKey()] });
+    await renderApp(projectPath("keys?scope=archived"));
+    expect(await screen.findByText("No archived keys")).toBeInTheDocument();
+  });
+
+  it("filters by a member chosen in the owner picker", async () => {
+    signedIn();
+    projectData({ keys: [apiKey()], members: [projectMember()], accounts: [serviceAccount()] });
+    const { user } = await renderApp(projectPath("keys"));
+
+    await screen.findByRole("gridcell", { name: /checkout-web/ });
+    await user.click(screen.getByRole("combobox", { name: "Whose keys" }));
+    expect(await screen.findByRole("option", { name: "ci-deploy (service account)" })).toBeInTheDocument();
+    await user.click(screen.getByRole("option", { name: "Grace Hopper" }));
+    await waitFor(() => expect(keyRequests()).toContainEqual({ user: "usr_grace", include_archived: "true", limit: "100" }));
+  });
+
+  it("asks for the service accounts once and offers only active ones as owners", async () => {
+    signedIn();
+    projectData({
+      keys: [apiKey()],
+      members: [projectMember()],
+      accounts: [serviceAccount(), serviceAccount({ id: "sa_old", name: "retired-job", archived_at: NOW })],
+    });
+    const { user } = await renderApp(projectPath("keys"));
+
+    await screen.findByRole("gridcell", { name: /checkout-web/ });
+    await user.click(screen.getByRole("combobox", { name: "Whose keys" }));
+    expect(await screen.findByRole("option", { name: "ci-deploy (service account)" })).toBeInTheDocument();
+    expect(screen.queryByRole("option", { name: "retired-job (service account)" })).not.toBeInTheDocument();
+    expect(requests("GET", "orgs/:org/projects/:project/service-accounts").map((r) => r.query.get("include_archived"))).toEqual(["true"]);
+  });
+
+  it("reads every page of keys", async () => {
+    signedIn();
+    projectData();
+    on("GET", KEYS, ({ query }: { query: URLSearchParams }) =>
+      query.get("after") === "cur_2" ? listed([apiKey({ id: "key_two", name: "second-page" })]) : listed([apiKey()], "cur_2"),
+    );
+    await renderApp(projectPath("keys"));
+
+    expect(await screen.findByRole("gridcell", { name: /second-page/ })).toBeInTheDocument();
+    expect(screen.getByRole("gridcell", { name: /checkout-web/ })).toBeInTheDocument();
+  });
+
+  it("offers no creating without the right", async () => {
+    signedIn({ projectRights: without("keys.own.create", "keys.all.create") });
+    projectData();
+    await renderApp(projectPath("keys"));
+
+    expect(await screen.findByText("No keys yet")).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Create key" })).not.toBeInTheDocument();
+  });
+
+  it("holds the owner picker's place while the members load, so the sort and the search never move", async () => {
+    signedIn();
+    projectData({ keys: [apiKey()] });
+    let answer: (value: unknown) => void = () => undefined;
+    const late = new Promise((resolve) => (answer = resolve));
+    on("GET", "orgs/:org/projects/:project/members", () => late);
+    await renderApp(projectPath("keys"));
+    expect(await screen.findByRole("gridcell", { name: /checkout-web/ })).toBeInTheDocument();
+    const picker = screen.getByRole("combobox", { name: "Whose keys" });
+    answer(listed([projectMember()]));
+    await waitFor(() => expect(requests("GET", "orgs/:org/projects/:project/members")).toHaveLength(1));
+    expect(screen.getByRole("combobox", { name: "Whose keys" })).toBe(picker);
+  });
+
+  it("hides the owner picker when members and service accounts can't be seen", async () => {
+    signedIn({ projectRights: without("project.members.view", "service_accounts.view") });
+    projectData({ keys: [apiKey({ principal: { kind: "user", id: "usr_grace" } })] });
+    await renderApp(projectPath("keys"));
+
+    expect(await screen.findByRole("gridcell", { name: /checkout-web/ })).toBeInTheDocument();
+    expect(screen.queryByRole("combobox", { name: "Whose keys" })).not.toBeInTheDocument();
+    expect(requests("GET", "orgs/:org/projects/:project/members")).toHaveLength(0);
+    expect(requests("GET", `orgs/:org/projects/${PROJECT}/service-accounts`)).toHaveLength(0);
+  });
+
+  it("opens the create dialog from the header and from the c shortcut", async () => {
+    signedIn();
+    projectData({ keys: [apiKey()] });
+    const { user } = await renderApp(projectPath("keys"));
+
+    await screen.findByRole("gridcell", { name: /checkout-web/ });
+    await user.click(screen.getByRole("button", { name: "Create key" }));
+    const dialog = await screen.findByRole("dialog", { name: /Create key/ });
+    await user.keyboard("{Escape}");
+    await waitFor(() => expect(dialog).not.toBeInTheDocument());
+    await user.keyboard("c");
+    expect(await screen.findByRole("dialog", { name: /Create key/ })).toBeInTheDocument();
+  });
+
+  it("goes back to the active keys from the All tab", async () => {
+    signedIn();
+    projectData({ keys: [apiKey()] });
+    const { user, router } = await renderApp(projectPath("keys?scope=all"));
+
+    await screen.findByRole("gridcell", { name: /checkout-web/ });
+    await user.click(screen.getByRole("tab", { name: "Active" }));
+    await waitFor(() => expect(router.state.location.search).toEqual({}));
+    expect(screen.getByRole("tab", { name: "Active" })).toHaveAttribute("aria-selected", "true");
+  });
+
+  it("shows everyone's keys again when the owner picker is cleared", async () => {
+    signedIn();
+    projectData({ keys: [apiKey({ principal: { kind: "user", id: "usr_grace" } })], members: [projectMember()] });
+    const { user, router } = await renderApp(projectPath("keys?owner=user:usr_grace"));
+
+    await screen.findByRole("gridcell", { name: /checkout-web/ });
+    const picker = screen.getByRole("combobox", { name: "Whose keys" });
+    await user.clear(picker);
+    await user.tab();
+    await waitFor(() => expect(router.state.location.search).toEqual({}));
+    await waitFor(() => expect(keyRequests()).toContainEqual({ include_archived: "true", limit: "100" }));
+  });
+
+  it("narrows the keys as you type, keeps the sort in the address and clears what matches nothing", async () => {
+    signedIn();
+    projectData({ keys: [apiKey(), apiKey({ id: "key_ci", name: "ci-deploy", redacted: "sk-kso-Ci9…zzzz", last_used_at: NOW })] });
+    const { user, router } = await renderApp(projectPath("keys?sort=used"));
+    const list = await screen.findByRole("grid", { name: "Keys" });
+    expect(
+      within(list)
+        .getAllByRole("row")
+        .map((r) => r.textContent),
+    ).toEqual([expect.stringContaining("ci-deploy"), expect.stringContaining("checkout-web")]);
+    expect(screen.getByRole("combobox", { name: "Sort" })).toHaveTextContent("Last used");
+
+    await user.keyboard("/");
+    const searchBox = screen.getByRole("searchbox", { name: "Search keys" });
+    expect(searchBox).toHaveFocus();
+    expect(
+      searchBox.compareDocumentPosition(screen.getByRole("combobox", { name: "Sort" })) & Node.DOCUMENT_POSITION_FOLLOWING,
+      "filters, then the search, then the sort, as on the projects list",
+    ).toBeTruthy();
+    await user.keyboard("zzzz");
+    await waitFor(() => expect(within(screen.getByRole("grid", { name: "Keys" })).getAllByRole("row")).toHaveLength(1));
+    await user.clear(searchBox);
+    await user.type(searchBox, "nothing");
+    expect(await screen.findByText("No keys match “nothing”")).toBeInTheDocument();
+    expect(screen.getByText("Search by another name or the start of a key.")).toBeInTheDocument();
+    await user.click(within(screen.getByRole("grid", { name: "Keys" })).getByRole("button", { name: "Clear search" }));
+    expect(searchBox).toHaveValue("");
+    await user.type(searchBox, "ci");
+    await user.click(screen.getByRole("button", { name: "Clear search" }));
+    expect(searchBox).toHaveValue("");
+
+    await user.click(screen.getByRole("combobox", { name: "Sort" }));
+    await user.click(await screen.findByRole("option", { name: "Expires soonest" }));
+    await waitFor(() => expect(router.state.location.search).toEqual({ sort: "expiry" }));
+    await user.click(screen.getByRole("combobox", { name: "Sort" }));
+    await user.click(await screen.findByRole("option", { name: "Name" }));
+    await waitFor(() => expect(router.state.location.search).toEqual({}));
+  });
+});

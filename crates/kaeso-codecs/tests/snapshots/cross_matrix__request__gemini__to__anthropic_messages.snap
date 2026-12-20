@@ -1,0 +1,1337 @@
+---
+source: crates/kaeso-codecs/tests/cross_matrix.rs
+expression: outcomes
+---
+{
+  "audio-input": {
+    "message": "reasoning effort `minimal` is not supported by Anthropic Messages. Anthropic effort levels are low, medium, high, xhigh and max.",
+    "param": "generationConfig.thinkingConfig.thinkingLevel",
+    "unsupported": "reasoning effort `minimal`"
+  },
+  "candidate-count-2": {
+    "rejected_by_source": "`generationConfig.candidateCount` above 1"
+  },
+  "error-invalid-argument": {
+    "message": "reasoning effort `ultra` is not supported by Anthropic Messages. Anthropic effort levels are low, medium, high, xhigh and max.",
+    "param": "generationConfig.thinkingConfig.thinkingLevel",
+    "unsupported": "reasoning effort `ultra`"
+  },
+  "error-invalid-key": {
+    "body": {
+      "max_tokens": 4096,
+      "messages": [
+        {
+          "content": [
+            {
+              "cache_control": {
+                "type": "ephemeral"
+              },
+              "text": "Hi",
+              "type": "text"
+            }
+          ],
+          "role": "user"
+        }
+      ],
+      "model": "gemini-3.5-flash"
+    },
+    "path": "/v1/messages"
+  },
+  "error-unknown-model": {
+    "body": {
+      "max_tokens": 4096,
+      "messages": [
+        {
+          "content": [
+            {
+              "cache_control": {
+                "type": "ephemeral"
+              },
+              "text": "Hi",
+              "type": "text"
+            }
+          ],
+          "role": "user"
+        }
+      ],
+      "model": "gemini-0.0-nonexistent"
+    },
+    "path": "/v1/messages"
+  },
+  "gemini-cli-turn": {
+    "body": {
+      "max_tokens": 4096,
+      "messages": [
+        {
+          "content": [
+            {
+              "text": "<session_context>\nThis is the Gemini CLI. We are setting up the context for our chat.\nToday's date is Friday, November 27, 2026 (formatted according to the user's locale).\nMy operating system is: linux\nThe project's temporary directory is: /home/user/.gemini/tmp/project\n- **Workspace Directories:**\n  - /home/user/project\n- **Directory Structure:**\n\n/home/user/project/\n├───calc.py\n└───test_calc.py\n\n\n</session_context>",
+              "type": "text"
+            },
+            {
+              "cache_control": {
+                "type": "ephemeral"
+              },
+              "text": "hi",
+              "type": "text"
+            }
+          ],
+          "role": "user"
+        }
+      ],
+      "model": "gemini-3.5-flash",
+      "system": [
+        {
+          "cache_control": {
+            "type": "ephemeral"
+          },
+          "text": "You are Gemini CLI, an autonomous CLI agent specializing in software engineering tasks. You are currently operating in **Default** mode. Your primary goal is to help users safely and effectively.",
+          "type": "text"
+        }
+      ],
+      "temperature": 1.0,
+      "tools": [
+        {
+          "description": "Manages your narrative flow. Include `title` and `summary` only when starting a new Chapter (logical phase) or shifting strategic intent.",
+          "input_schema": {
+            "properties": {
+              "strategic_intent": {
+                "description": "A mandatory one-sentence statement of your immediate intent.",
+                "type": "string"
+              },
+              "summary": {
+                "description": "(OPTIONAL) A detailed summary (5-10 sentences) covering both the work completed in the previous topic and the strategic intent of the new topic. This is required when transitioning between topics to maintain continuity.",
+                "type": "string"
+              },
+              "title": {
+                "description": "The title of the new topic or chapter.",
+                "type": "string"
+              },
+              "wait_for_previous": {
+                "description": "Set to true to wait for all previously requested tools in this turn to complete before starting. Set to false (or omit) to run in parallel. Use true when this tool depends on the output of previous tools.",
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "strategic_intent"
+            ],
+            "type": "object"
+          },
+          "name": "update_topic"
+        },
+        {
+          "cache_control": {
+            "type": "ephemeral"
+          },
+          "description": "Reads and returns the content of a specified file. If the file is large, the content will be truncated. The tool's response will clearly indicate if truncation has occurred and will provide details on how to read more of the file using the 'start_line' and 'end_line' parameters. Handles text, images (PNG, JPG, GIF, WEBP, SVG, BMP), audio files (MP3, WAV, AIFF, AAC, OGG, FLAC), and PDF files. For text files, it can read specific line ranges.",
+          "input_schema": {
+            "properties": {
+              "end_line": {
+                "description": "Optional: The 1-based line number to end reading at (inclusive).",
+                "minimum": 1,
+                "type": "integer"
+              },
+              "file_path": {
+                "description": "The path to the file to read.",
+                "type": "string"
+              },
+              "start_line": {
+                "description": "Optional: The 1-based line number to start reading from.",
+                "minimum": 1,
+                "type": "integer"
+              }
+            },
+            "required": [
+              "file_path"
+            ],
+            "type": "object"
+          },
+          "name": "read_file"
+        }
+      ],
+      "top_k": 64,
+      "top_p": 0.95
+    },
+    "path": "/v1/messages"
+  },
+  "history-without-ids": {
+    "body": {
+      "max_tokens": 4096,
+      "messages": [
+        {
+          "content": [
+            {
+              "text": "What is the weather in Paris and in London?",
+              "type": "text"
+            }
+          ],
+          "role": "user"
+        },
+        {
+          "content": [
+            {
+              "id": "kaeso_fc_1_0_0",
+              "input": {
+                "location": "Paris"
+              },
+              "name": "get_weather",
+              "type": "tool_use"
+            },
+            {
+              "id": "kaeso_fc_1_1_0",
+              "input": {
+                "location": "London"
+              },
+              "name": "get_weather",
+              "type": "tool_use"
+            }
+          ],
+          "role": "assistant"
+        },
+        {
+          "content": [
+            {
+              "content": [
+                {
+                  "text": "18 degrees Celsius and sunny",
+                  "type": "text"
+                }
+              ],
+              "tool_use_id": "kaeso_fc_1_0_0",
+              "type": "tool_result"
+            },
+            {
+              "content": [
+                {
+                  "text": "{\"temperature\":12,\"unit\":\"celsius\"}",
+                  "type": "text"
+                }
+              ],
+              "tool_use_id": "kaeso_fc_1_1_0",
+              "type": "tool_result"
+            }
+          ],
+          "role": "user"
+        },
+        {
+          "content": [
+            {
+              "text": "Paris is sunny at 18 °C; London is 12 °C.",
+              "type": "text"
+            }
+          ],
+          "role": "assistant"
+        },
+        {
+          "content": [
+            {
+              "cache_control": {
+                "type": "ephemeral"
+              },
+              "text": "And tomorrow?",
+              "type": "text"
+            }
+          ],
+          "role": "user"
+        }
+      ],
+      "model": "gemini-3.5-flash",
+      "tools": [
+        {
+          "cache_control": {
+            "type": "ephemeral"
+          },
+          "description": "Gets the current weather for a city.",
+          "input_schema": {
+            "properties": {
+              "location": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "location"
+            ],
+            "type": "object"
+          },
+          "name": "get_weather"
+        }
+      ]
+    },
+    "path": "/v1/messages"
+  },
+  "image-input": {
+    "message": "`generationConfig.mediaResolution` comes from a Gemini API request and has no equivalent in Anthropic Messages. Remove it, or send the request to a model served through its original format.",
+    "param": null,
+    "unsupported": "generationConfig.mediaResolution"
+  },
+  "image-output": {
+    "message": "`generationConfig.imageConfig` comes from a Gemini API request and has no equivalent in Anthropic Messages. Remove it, or send the request to a model served through its original format.",
+    "param": null,
+    "unsupported": "generationConfig.imageConfig"
+  },
+  "max-tokens": {
+    "message": "reasoning effort `minimal` is not supported by Anthropic Messages. Anthropic effort levels are low, medium, high, xhigh and max.",
+    "param": "generationConfig.thinkingConfig.thinkingLevel",
+    "unsupported": "reasoning effort `minimal`"
+  },
+  "multi-turn": {
+    "message": "reasoning effort `minimal` is not supported by Anthropic Messages. Anthropic effort levels are low, medium, high, xhigh and max.",
+    "param": "generationConfig.thinkingConfig.thinkingLevel",
+    "unsupported": "reasoning effort `minimal`"
+  },
+  "node-parameters-type-object": {
+    "body": {
+      "max_tokens": 800,
+      "messages": [
+        {
+          "content": [
+            {
+              "cache_control": {
+                "type": "ephemeral"
+              },
+              "text": "Weather in Paris for 2 days? Use the tool.",
+              "type": "text"
+            }
+          ],
+          "role": "user"
+        }
+      ],
+      "model": "gemini-3.5-flash",
+      "tools": [
+        {
+          "cache_control": {
+            "type": "ephemeral"
+          },
+          "description": "Weather for a city",
+          "input_schema": {
+            "properties": {
+              "city": {
+                "description": "City",
+                "type": "string"
+              },
+              "days": {
+                "maximum": 7,
+                "minimum": 1,
+                "type": "integer"
+              }
+            },
+            "required": [
+              "city"
+            ],
+            "type": "object"
+          },
+          "name": "get_weather"
+        }
+      ]
+    },
+    "path": "/v1/messages"
+  },
+  "node-response-schema-nullable": {
+    "body": {
+      "max_tokens": 800,
+      "messages": [
+        {
+          "content": [
+            {
+              "cache_control": {
+                "type": "ephemeral"
+              },
+              "text": "Two primary colors.",
+              "type": "text"
+            }
+          ],
+          "role": "user"
+        }
+      ],
+      "model": "gemini-3.5-flash",
+      "output_config": {
+        "format": {
+          "schema": {
+            "items": {
+              "additionalProperties": false,
+              "properties": {
+                "color": {
+                  "type": "string"
+                },
+                "hex": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                }
+              },
+              "required": [
+                "color"
+              ],
+              "type": "object"
+            },
+            "type": "array"
+          },
+          "type": "json_schema"
+        }
+      }
+    },
+    "path": "/v1/messages"
+  },
+  "role-assistant": {
+    "message": "`assistant` message comes from a Gemini API request and has no equivalent in Anthropic Messages. Remove the message, or send the request to a model served through its original format.",
+    "param": "messages[0].blocks[0]",
+    "unsupported": "`assistant` message"
+  },
+  "safety-settings": {
+    "message": "`safetySettings` comes from a Gemini API request and has no equivalent in Anthropic Messages. Remove it, or send the request to a model served through its original format.",
+    "param": null,
+    "unsupported": "safetySettings"
+  },
+  "sdk-automatic-function-calling": {
+    "body": {
+      "max_tokens": 800,
+      "messages": [
+        {
+          "content": [
+            {
+              "cache_control": {
+                "type": "ephemeral"
+              },
+              "text": "Weather in Paris? Use the tool, then answer in one sentence.",
+              "type": "text"
+            }
+          ],
+          "role": "user"
+        }
+      ],
+      "model": "gemini-3.5-flash",
+      "tools": [
+        {
+          "cache_control": {
+            "type": "ephemeral"
+          },
+          "description": "Weather for a city.\n\nArgs:\n  city: The city name.\n  unit: celsius or fahrenheit.",
+          "input_schema": {
+            "properties": {
+              "city": {
+                "type": "string"
+              },
+              "unit": {
+                "default": "celsius",
+                "type": "string"
+              }
+            },
+            "required": [
+              "city"
+            ],
+            "type": "object"
+          },
+          "name": "get_weather"
+        }
+      ]
+    },
+    "path": "/v1/messages"
+  },
+  "sdk-function-response-schema": {
+    "body": {
+      "max_tokens": 4096,
+      "messages": [
+        {
+          "content": [
+            {
+              "cache_control": {
+                "type": "ephemeral"
+              },
+              "text": "Weather?",
+              "type": "text"
+            }
+          ],
+          "role": "user"
+        }
+      ],
+      "model": "gemini-3.5-flash",
+      "tools": [
+        {
+          "cache_control": {
+            "type": "ephemeral"
+          },
+          "description": "Weather for a city.",
+          "input_schema": {
+            "properties": {
+              "city": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "city"
+            ],
+            "type": "object"
+          },
+          "name": "get_weather"
+        }
+      ]
+    },
+    "path": "/v1/messages"
+  },
+  "sdk-parameters-schema": {
+    "body": {
+      "max_tokens": 800,
+      "messages": [
+        {
+          "content": [
+            {
+              "cache_control": {
+                "type": "ephemeral"
+              },
+              "text": "Weather in Paris for 2 days? Use the tool.",
+              "type": "text"
+            }
+          ],
+          "role": "user"
+        }
+      ],
+      "model": "gemini-3.5-flash",
+      "tools": [
+        {
+          "cache_control": {
+            "type": "ephemeral"
+          },
+          "description": "Weather for a city",
+          "input_schema": {
+            "properties": {
+              "city": {
+                "description": "City",
+                "type": "string"
+              },
+              "days": {
+                "maximum": 7.0,
+                "minimum": 1.0,
+                "type": [
+                  "integer",
+                  "null"
+                ]
+              },
+              "unit": {
+                "enum": [
+                  "c",
+                  "f"
+                ],
+                "type": "string"
+              }
+            },
+            "required": [
+              "city"
+            ],
+            "type": "object"
+          },
+          "name": "get_weather"
+        }
+      ]
+    },
+    "path": "/v1/messages"
+  },
+  "sdk-response-schema-pydantic": {
+    "body": {
+      "max_tokens": 1500,
+      "messages": [
+        {
+          "content": [
+            {
+              "cache_control": {
+                "type": "ephemeral"
+              },
+              "text": "Facts about Tokyo.",
+              "type": "text"
+            }
+          ],
+          "role": "user"
+        }
+      ],
+      "model": "gemini-3.5-flash",
+      "output_config": {
+        "format": {
+          "schema": {
+            "additionalProperties": false,
+            "properties": {
+              "color": {
+                "enum": [
+                  "red",
+                  "green"
+                ],
+                "title": "Color",
+                "type": "string"
+              },
+              "country": {
+                "title": "Country",
+                "type": "string"
+              },
+              "landmarks": {
+                "items": {
+                  "type": "string"
+                },
+                "title": "Landmarks",
+                "type": "array"
+              },
+              "name": {
+                "title": "Name",
+                "type": "string"
+              },
+              "population": {
+                "title": "Population",
+                "type": [
+                  "integer",
+                  "null"
+                ]
+              }
+            },
+            "required": [
+              "name",
+              "country",
+              "landmarks",
+              "color"
+            ],
+            "title": "City",
+            "type": "object"
+          },
+          "type": "json_schema"
+        }
+      }
+    },
+    "path": "/v1/messages"
+  },
+  "sdk-tools-snake-case": {
+    "body": {
+      "max_tokens": 4096,
+      "messages": [
+        {
+          "content": [
+            {
+              "cache_control": {
+                "type": "ephemeral"
+              },
+              "text": "Weather in Paris?",
+              "type": "text"
+            }
+          ],
+          "role": "user"
+        }
+      ],
+      "model": "gemini-3.5-flash",
+      "output_config": {
+        "effort": "low"
+      },
+      "thinking": {
+        "type": "adaptive"
+      },
+      "tools": [
+        {
+          "cache_control": {
+            "type": "ephemeral"
+          },
+          "description": "Weather for a place",
+          "input_schema": {
+            "properties": {
+              "location": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "location"
+            ],
+            "type": "object"
+          },
+          "name": "get_weather"
+        }
+      ]
+    },
+    "path": "/v1/messages"
+  },
+  "speech": {
+    "message": "`audio output` is not supported by Anthropic Messages. Anthropic Messages replies hold text only; send the request to a model of a format that writes it.",
+    "param": "generationConfig.responseModalities",
+    "unsupported": "audio output"
+  },
+  "speech-mp3": {
+    "message": "`audio output` is not supported by Anthropic Messages. Anthropic Messages replies hold text only; send the request to a model of a format that writes it.",
+    "param": "generationConfig.responseModalities",
+    "unsupported": "audio output"
+  },
+  "stream-speech": {
+    "message": "`audio output` is not supported by Anthropic Messages. Anthropic Messages replies hold text only; send the request to a model of a format that writes it.",
+    "param": "generationConfig.responseModalities",
+    "unsupported": "audio output"
+  },
+  "stream-text": {
+    "message": "reasoning effort `minimal` is not supported by Anthropic Messages. Anthropic effort levels are low, medium, high, xhigh and max.",
+    "param": "generationConfig.thinkingConfig.thinkingLevel",
+    "unsupported": "reasoning effort `minimal`"
+  },
+  "stream-thinking": {
+    "body": {
+      "max_tokens": 4096,
+      "messages": [
+        {
+          "content": [
+            {
+              "cache_control": {
+                "type": "ephemeral"
+              },
+              "text": "What is 17 times 23? Think it through, then give the number.",
+              "type": "text"
+            }
+          ],
+          "role": "user"
+        }
+      ],
+      "model": "gemini-3.5-flash",
+      "output_config": {
+        "effort": "low"
+      },
+      "stream": true,
+      "thinking": {
+        "display": "summarized",
+        "type": "adaptive"
+      }
+    },
+    "path": "/v1/messages"
+  },
+  "stream-thinking-high": {
+    "body": {
+      "max_tokens": 4096,
+      "messages": [
+        {
+          "content": [
+            {
+              "cache_control": {
+                "type": "ephemeral"
+              },
+              "text": "What is 17 times 23? Think it through step by step, then give the number.",
+              "type": "text"
+            }
+          ],
+          "role": "user"
+        }
+      ],
+      "model": "gemini-3.5-flash",
+      "output_config": {
+        "effort": "high"
+      },
+      "stream": true,
+      "thinking": {
+        "display": "summarized",
+        "type": "adaptive"
+      }
+    },
+    "path": "/v1/messages"
+  },
+  "stream-tools": {
+    "body": {
+      "max_tokens": 4096,
+      "messages": [
+        {
+          "content": [
+            {
+              "cache_control": {
+                "type": "ephemeral"
+              },
+              "text": "Check the weather in Paris and in London, both at once.",
+              "type": "text"
+            }
+          ],
+          "role": "user"
+        }
+      ],
+      "model": "gemini-3.5-flash",
+      "stream": true,
+      "tools": [
+        {
+          "cache_control": {
+            "type": "ephemeral"
+          },
+          "description": "Gets the current weather for a city.",
+          "eager_input_streaming": true,
+          "input_schema": {
+            "properties": {
+              "location": {
+                "description": "The city name, such as Paris",
+                "type": "string"
+              }
+            },
+            "required": [
+              "location"
+            ],
+            "type": "object"
+          },
+          "name": "get_weather"
+        }
+      ]
+    },
+    "path": "/v1/messages"
+  },
+  "structured-json-schema": {
+    "message": "reasoning effort `minimal` is not supported by Anthropic Messages. Anthropic effort levels are low, medium, high, xhigh and max.",
+    "param": "generationConfig.thinkingConfig.thinkingLevel",
+    "unsupported": "reasoning effort `minimal`"
+  },
+  "structured-response-schema": {
+    "message": "reasoning effort `minimal` is not supported by Anthropic Messages. Anthropic effort levels are low, medium, high, xhigh and max.",
+    "param": "generationConfig.thinkingConfig.thinkingLevel",
+    "unsupported": "reasoning effort `minimal`"
+  },
+  "system-instruction": {
+    "message": "`seed` is not supported by Anthropic Messages. Remove `seed` or route the request to an OpenAI model.",
+    "param": "seed",
+    "unsupported": "seed"
+  },
+  "text-simple": {
+    "body": {
+      "max_tokens": 4096,
+      "messages": [
+        {
+          "content": [
+            {
+              "cache_control": {
+                "type": "ephemeral"
+              },
+              "text": "Say hello in five words.",
+              "type": "text"
+            }
+          ],
+          "role": "user"
+        }
+      ],
+      "model": "gemini-3.5-flash"
+    },
+    "path": "/v1/messages"
+  },
+  "thinking-budget": {
+    "body": {
+      "max_tokens": 2048,
+      "messages": [
+        {
+          "content": [
+            {
+              "cache_control": {
+                "type": "ephemeral"
+              },
+              "text": "How many letters r are in the word strawberry?",
+              "type": "text"
+            }
+          ],
+          "role": "user"
+        }
+      ],
+      "model": "gemini-3.5-flash",
+      "thinking": {
+        "budget_tokens": 1024,
+        "display": "summarized",
+        "type": "enabled"
+      }
+    },
+    "path": "/v1/messages"
+  },
+  "thinking-include-thoughts": {
+    "body": {
+      "max_tokens": 4096,
+      "messages": [
+        {
+          "content": [
+            {
+              "cache_control": {
+                "type": "ephemeral"
+              },
+              "text": "Is 391 a prime number? Answer yes or no and give the reason in one sentence.",
+              "type": "text"
+            }
+          ],
+          "role": "user"
+        }
+      ],
+      "model": "gemini-3.5-flash",
+      "output_config": {
+        "effort": "low"
+      },
+      "thinking": {
+        "display": "summarized",
+        "type": "adaptive"
+      }
+    },
+    "path": "/v1/messages"
+  },
+  "tool-result-dummy-signature": {
+    "body": {
+      "max_tokens": 4096,
+      "messages": [
+        {
+          "content": [
+            {
+              "text": "What is the weather like in Paris right now?",
+              "type": "text"
+            }
+          ],
+          "role": "user"
+        },
+        {
+          "content": [
+            {
+              "id": "toolu_01A09q90qw90lq917835lq9",
+              "input": {
+                "location": "Paris"
+              },
+              "name": "get_weather",
+              "type": "tool_use"
+            }
+          ],
+          "role": "assistant"
+        },
+        {
+          "content": [
+            {
+              "cache_control": {
+                "type": "ephemeral"
+              },
+              "content": [
+                {
+                  "text": "18 degrees Celsius and sunny",
+                  "type": "text"
+                }
+              ],
+              "tool_use_id": "toolu_01A09q90qw90lq917835lq9",
+              "type": "tool_result"
+            }
+          ],
+          "role": "user"
+        }
+      ],
+      "model": "gemini-3.5-flash",
+      "tools": [
+        {
+          "cache_control": {
+            "type": "ephemeral"
+          },
+          "description": "Gets the current weather for a city.",
+          "input_schema": {
+            "properties": {
+              "location": {
+                "description": "The city name, such as Paris",
+                "type": "string"
+              }
+            },
+            "required": [
+              "location"
+            ],
+            "type": "object"
+          },
+          "name": "get_weather"
+        }
+      ]
+    },
+    "path": "/v1/messages"
+  },
+  "tool-result-media": {
+    "message": "`messages[2].blocks[0].content[1].inlineData.displayName` comes from a Gemini API request and has no equivalent in Anthropic Messages. Remove it, or send the request to a model served through its original format.",
+    "param": "messages[2].blocks[0].content[1]",
+    "unsupported": "messages[2].blocks[0].content[1].inlineData.displayName"
+  },
+  "tool-result-role-model": {
+    "body": {
+      "max_tokens": 1024,
+      "messages": [
+        {
+          "content": [
+            {
+              "text": "Create hello.txt with hi, then say what you did.",
+              "type": "text"
+            }
+          ],
+          "role": "user"
+        },
+        {
+          "content": [
+            {
+              "id": "call_go_sdk_1",
+              "input": {
+                "content": "hi",
+                "path": "hello.txt"
+              },
+              "name": "write_file",
+              "type": "tool_use"
+            }
+          ],
+          "role": "assistant"
+        },
+        {
+          "content": [
+            {
+              "cache_control": {
+                "type": "ephemeral"
+              },
+              "content": [
+                {
+                  "text": "Created hello.txt.",
+                  "type": "text"
+                }
+              ],
+              "tool_use_id": "call_go_sdk_1",
+              "type": "tool_result"
+            }
+          ],
+          "role": "user"
+        }
+      ],
+      "model": "gemini-3.5-flash",
+      "tools": [
+        {
+          "cache_control": {
+            "type": "ephemeral"
+          },
+          "description": "Writes text to a file.",
+          "input_schema": {
+            "additionalProperties": false,
+            "properties": {
+              "content": {
+                "type": "string"
+              },
+              "path": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "path",
+              "content"
+            ],
+            "type": "object"
+          },
+          "name": "write_file"
+        }
+      ]
+    },
+    "path": "/v1/messages"
+  },
+  "tool-result-signature": {
+    "body": {
+      "max_tokens": 4096,
+      "messages": [
+        {
+          "content": [
+            {
+              "text": "Check the weather in Paris and in London, both at once.",
+              "type": "text"
+            }
+          ],
+          "role": "user"
+        },
+        {
+          "content": [
+            {
+              "id": "call_17824526487901149391",
+              "input": {
+                "location": "Paris"
+              },
+              "name": "get_weather",
+              "type": "tool_use"
+            },
+            {
+              "id": "call_17824526487901150536",
+              "input": {
+                "location": "London"
+              },
+              "name": "get_weather",
+              "type": "tool_use"
+            }
+          ],
+          "role": "assistant"
+        },
+        {
+          "content": [
+            {
+              "content": [
+                {
+                  "text": "18 degrees Celsius and sunny",
+                  "type": "text"
+                }
+              ],
+              "tool_use_id": "call_17824526487901149391",
+              "type": "tool_result"
+            },
+            {
+              "cache_control": {
+                "type": "ephemeral"
+              },
+              "content": [
+                {
+                  "text": "12 degrees Celsius and cloudy",
+                  "type": "text"
+                }
+              ],
+              "tool_use_id": "call_17824526487901150536",
+              "type": "tool_result"
+            }
+          ],
+          "role": "user"
+        }
+      ],
+      "model": "gemini-3.5-flash",
+      "tools": [
+        {
+          "cache_control": {
+            "type": "ephemeral"
+          },
+          "description": "Gets the current weather for a city.",
+          "input_schema": {
+            "additionalProperties": false,
+            "properties": {
+              "location": {
+                "description": "The city name, such as Paris",
+                "type": "string"
+              },
+              "unit": {
+                "enum": [
+                  "celsius",
+                  "fahrenheit"
+                ],
+                "type": "string"
+              }
+            },
+            "required": [
+              "location"
+            ],
+            "type": "object"
+          },
+          "name": "get_weather"
+        }
+      ]
+    },
+    "path": "/v1/messages"
+  },
+  "tools-forced": {
+    "body": {
+      "max_tokens": 4096,
+      "messages": [
+        {
+          "content": [
+            {
+              "cache_control": {
+                "type": "ephemeral"
+              },
+              "text": "Look up the weather in Tokyo.",
+              "type": "text"
+            }
+          ],
+          "role": "user"
+        }
+      ],
+      "model": "gemini-3.5-flash",
+      "tool_choice": {
+        "name": "get_weather",
+        "type": "tool"
+      },
+      "tools": [
+        {
+          "description": "Gets the current weather for a city.",
+          "input_schema": {
+            "properties": {
+              "location": {
+                "description": "The city name, such as Paris",
+                "type": "string"
+              }
+            },
+            "required": [
+              "location"
+            ],
+            "type": "object"
+          },
+          "name": "get_weather"
+        },
+        {
+          "cache_control": {
+            "type": "ephemeral"
+          },
+          "description": "Gets the local time in a city.",
+          "input_schema": {
+            "properties": {
+              "location": {
+                "description": "The city name, such as Paris",
+                "type": "string"
+              }
+            },
+            "required": [
+              "location"
+            ],
+            "type": "object"
+          },
+          "name": "get_time"
+        }
+      ]
+    },
+    "path": "/v1/messages"
+  },
+  "tools-parallel": {
+    "body": {
+      "max_tokens": 4096,
+      "messages": [
+        {
+          "content": [
+            {
+              "cache_control": {
+                "type": "ephemeral"
+              },
+              "text": "Check the weather in Paris and in London, both at once.",
+              "type": "text"
+            }
+          ],
+          "role": "user"
+        }
+      ],
+      "model": "gemini-3.5-flash",
+      "tools": [
+        {
+          "cache_control": {
+            "type": "ephemeral"
+          },
+          "description": "Gets the current weather for a city.",
+          "input_schema": {
+            "additionalProperties": false,
+            "properties": {
+              "location": {
+                "description": "The city name, such as Paris",
+                "type": "string"
+              },
+              "unit": {
+                "enum": [
+                  "celsius",
+                  "fahrenheit"
+                ],
+                "type": "string"
+              }
+            },
+            "required": [
+              "location"
+            ],
+            "type": "object"
+          },
+          "name": "get_weather"
+        }
+      ]
+    },
+    "path": "/v1/messages"
+  },
+  "tools-single": {
+    "body": {
+      "max_tokens": 4096,
+      "messages": [
+        {
+          "content": [
+            {
+              "cache_control": {
+                "type": "ephemeral"
+              },
+              "text": "What is the weather like in Paris right now?",
+              "type": "text"
+            }
+          ],
+          "role": "user"
+        }
+      ],
+      "model": "gemini-3.5-flash",
+      "tool_choice": {
+        "type": "auto"
+      },
+      "tools": [
+        {
+          "cache_control": {
+            "type": "ephemeral"
+          },
+          "description": "Gets the current weather for a city.",
+          "input_schema": {
+            "properties": {
+              "location": {
+                "description": "The city name, such as Paris",
+                "type": "string"
+              }
+            },
+            "required": [
+              "location"
+            ],
+            "type": "object"
+          },
+          "name": "get_weather"
+        }
+      ]
+    },
+    "path": "/v1/messages"
+  },
+  "tools-union-root": {
+    "body": {
+      "max_tokens": 256,
+      "messages": [
+        {
+          "content": [
+            {
+              "cache_control": {
+                "type": "ephemeral"
+              },
+              "text": "What's the weather where I am?",
+              "type": "text"
+            }
+          ],
+          "role": "user"
+        }
+      ],
+      "model": "gemini-3.5-flash",
+      "tools": [
+        {
+          "description": "Returns the current time.",
+          "input_schema": {
+            "properties": {},
+            "type": "object"
+          },
+          "name": "get_time"
+        },
+        {
+          "description": "Returns the user's city.",
+          "input_schema": {
+            "properties": {},
+            "type": "object"
+          },
+          "name": "get_location"
+        },
+        {
+          "cache_control": {
+            "type": "ephemeral"
+          },
+          "description": "Returns the weather for a city or a postal code.\n\nThe arguments match one of these variants:\n1. requires city.\n2. requires zip.",
+          "input_schema": {
+            "properties": {
+              "city": {
+                "type": "string"
+              },
+              "zip": {
+                "type": "string"
+              }
+            },
+            "type": "object"
+          },
+          "name": "get_weather"
+        }
+      ]
+    },
+    "path": "/v1/messages"
+  },
+  "transcribe-diarized": {
+    "message": "`generationConfig.audioTranscriptionConfig` comes from a Gemini API request and has no equivalent in Anthropic Messages. Remove it, or send the request to a model served through its original format.",
+    "param": null,
+    "unsupported": "generationConfig.audioTranscriptionConfig"
+  },
+  "unknown-parts": {
+    "message": "`cachedContent` comes from a Gemini API request and has no equivalent in Anthropic Messages. Remove it, or send the request to a model served through its original format.",
+    "param": null,
+    "unsupported": "cachedContent"
+  },
+  "video-input": {
+    "message": "`generationConfig.mediaResolution` comes from a Gemini API request and has no equivalent in Anthropic Messages. Remove it, or send the request to a model served through its original format.",
+    "param": null,
+    "unsupported": "generationConfig.mediaResolution"
+  },
+  "video-youtube": {
+    "message": "`messages[0].blocks[0].videoMetadata` comes from a Gemini API request and has no equivalent in Anthropic Messages. Remove it, or send the request to a model served through its original format.",
+    "param": "messages[0].blocks[0]",
+    "unsupported": "messages[0].blocks[0].videoMetadata"
+  }
+}

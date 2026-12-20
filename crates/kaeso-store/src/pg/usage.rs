@@ -1,0 +1,318 @@
+use rust_decimal::Decimal;
+use sqlx::PgExecutor;
+use time::Date;
+use uuid::Uuid;
+
+use crate::StoreError;
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum GroupBy {
+    Day,
+    Week,
+    Month,
+    Project,
+    Model,
+    Provider,
+    Key,
+    Member,
+    Route,
+    /// The provider key that paid, the nil id for requests no provider was sent.
+    BilledTo,
+    /// The source that reported observed requests, the nil id for the gateway's own.
+    Source,
+}
+
+impl GroupBy {
+    fn key(self) -> &'static str {
+        match self {
+            GroupBy::Day => "to_char(day, 'YYYY-MM-DD')",
+            GroupBy::Week => "to_char(date_trunc('week', day), 'YYYY-MM-DD')",
+            GroupBy::Month => "to_char(date_trunc('month', day), 'YYYY-MM-DD')",
+            GroupBy::Project => "project_id::text",
+            GroupBy::Model => "provider || '/' || model_id",
+            GroupBy::Provider => "provider",
+            // A source's requests have no key: they group as the source, never as the
+            // Playground's nil key.
+            GroupBy::Key => {
+                "CASE WHEN source_id IS NOT NULL THEN 'source:' || source_id::text \
+                 ELSE coalesce(api_key_id, '00000000-0000-0000-0000-000000000000')::text END"
+            }
+            GroupBy::Member => {
+                "CASE WHEN user_id IS NOT NULL THEN 'user:' || user_id::text \
+                 ELSE 'service_account:' || coalesce(service_account_id, '00000000-0000-0000-0000-000000000000')::text END"
+            }
+            GroupBy::Route => "ingress_dialect || ':' || egress_dialect || ':' || provider",
+            GroupBy::BilledTo => {
+                "coalesce(credential_id, '00000000-0000-0000-0000-000000000000')::text"
+            }
+            GroupBy::Source => "coalesce(source_id, '00000000-0000-0000-0000-000000000000')::text",
+        }
+    }
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Member {
+    User(Uuid),
+    ServiceAccount(Uuid),
+}
+
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+pub struct Model {
+    pub provider: Option<String>,
+    pub id: String,
+}
+
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+pub struct Route {
+    pub ingress_dialect: String,
+    pub egress_dialect: String,
+    pub provider: String,
+}
+
+// `key` is the nil id for the Playground's requests, which have no key.
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+pub struct Filter {
+    pub provider: Option<String>,
+    pub model: Option<Model>,
+    pub key: Option<Uuid>,
+    pub member: Option<Member>,
+    pub route: Option<Route>,
+    /// The provider key that paid; the nil id for requests no provider was sent.
+    pub billed_to: Option<Uuid>,
+    /// The source that reported the requests; the nil id for the gateway's own.
+    pub source: Option<Uuid>,
+}
+
+impl Filter {
+    pub fn narrows_requests(&self) -> bool {
+        *self != Filter::default()
+    }
+
+    fn user(&self) -> Option<Uuid> {
+        match self.member {
+            Some(Member::User(u)) => Some(u),
+            _ => None,
+        }
+    }
+
+    fn service_account(&self) -> Option<Uuid> {
+        match self.member {
+            Some(Member::ServiceAccount(s)) => Some(s),
+            _ => None,
+        }
+    }
+}
+
+#[derive(Clone, Debug, PartialEq, Eq, sqlx::FromRow)]
+pub struct UsageGroup {
+    pub key: String,
+    pub requests: i64,
+    pub errors: i64,
+    pub input_tokens: i64,
+    pub output_tokens: i64,
+    pub cache_read_tokens: i64,
+    pub cache_write_tokens: i64,
+    pub reasoning_tokens: i64,
+    pub cost: Decimal,
+    #[sqlx(flatten)]
+    pub media: crate::pg::limits::MediaSums,
+}
+
+pub async fn usage(
+    db: impl PgExecutor<'_>,
+    org: Uuid,
+    project: Option<Uuid>,
+    from: Date,
+    to: Date,
+    group: GroupBy,
+    filter: &Filter,
+) -> Result<Vec<UsageGroup>, StoreError> {
+    // The grouping expression comes from the enum above, never from input; the
+    // values are bound. "C" orders keys by bytes, as the API always has.
+    let sql = format!(
+        "SELECT {key} AS key, sum(requests)::bigint AS requests, sum(errors)::bigint AS errors, \
+         sum(input_tokens)::bigint AS input_tokens, sum(output_tokens)::bigint AS output_tokens, \
+         sum(cache_read_tokens)::bigint AS cache_read_tokens, sum(cache_write_tokens)::bigint AS cache_write_tokens, \
+         sum(reasoning_tokens)::bigint AS reasoning_tokens, sum(cost) AS cost, \
+         sum(unpriced)::bigint AS unpriced, sum(images)::bigint AS images, sum(characters)::bigint AS characters, \
+         sum(audio_ms)::bigint AS audio_ms, sum(videos)::bigint AS videos, sum(video_ms)::bigint AS video_ms \
+         FROM usage_daily WHERE org_id = $1 AND ($2::uuid IS NULL OR project_id = $2) AND day >= $3 AND day <= $4 \
+         AND ($5::text IS NULL OR provider = $5) AND ($6::text IS NULL OR model_id = $6) \
+         AND ($7::uuid IS NULL OR (coalesce(api_key_id, '00000000-0000-0000-0000-000000000000') = $7 AND source_id IS NULL)) \
+         AND ($8::uuid IS NULL OR user_id = $8) \
+         AND ($9::uuid IS NULL OR (user_id IS NULL AND service_account_id = $9)) \
+         AND ($10::text IS NULL OR (ingress_dialect = $10 AND egress_dialect = $11 AND provider = $12)) \
+         AND ($13::text IS NULL OR provider = $13) \
+         AND ($14::uuid IS NULL OR coalesce(credential_id, '00000000-0000-0000-0000-000000000000') = $14) \
+         AND ($15::uuid IS NULL OR coalesce(source_id, '00000000-0000-0000-0000-000000000000') = $15) \
+         GROUP BY 1 ORDER BY ({key}) COLLATE \"C\"",
+        key = group.key()
+    );
+    let route = filter.route.as_ref();
+    let model = filter.model.as_ref();
+    Ok(sqlx::query_as::<_, UsageGroup>(sqlx::AssertSqlSafe(sql))
+        .bind(org)
+        .bind(project)
+        .bind(from)
+        .bind(to)
+        .bind(filter.provider.as_deref())
+        .bind(model.map(|m| m.id.as_str()))
+        .bind(filter.key)
+        .bind(filter.user())
+        .bind(filter.service_account())
+        .bind(route.map(|r| r.ingress_dialect.as_str()))
+        .bind(route.map(|r| r.egress_dialect.as_str()))
+        .bind(route.map(|r| r.provider.as_str()))
+        .bind(model.and_then(|m| m.provider.as_deref()))
+        .bind(filter.billed_to)
+        .bind(filter.source)
+        .fetch_all(db)
+        .await?)
+}
+
+pub async fn costs_by_day(
+    db: impl PgExecutor<'_>,
+    org: Uuid,
+    project: Option<Uuid>,
+    from: Date,
+    to: Date,
+    group: GroupBy,
+    filter: &Filter,
+) -> Result<Vec<(String, Date, Decimal)>, StoreError> {
+    // As `usage`: the grouping expression comes from the enum, the values are bound.
+    let sql = format!(
+        "SELECT {key} AS key, day, sum(cost) AS cost \
+         FROM usage_daily WHERE org_id = $1 AND ($2::uuid IS NULL OR project_id = $2) AND day >= $3 AND day <= $4 \
+         AND ($5::text IS NULL OR provider = $5) AND ($6::text IS NULL OR model_id = $6) \
+         AND ($7::uuid IS NULL OR (coalesce(api_key_id, '00000000-0000-0000-0000-000000000000') = $7 AND source_id IS NULL)) \
+         AND ($8::uuid IS NULL OR user_id = $8) \
+         AND ($9::uuid IS NULL OR (user_id IS NULL AND service_account_id = $9)) \
+         AND ($10::text IS NULL OR (ingress_dialect = $10 AND egress_dialect = $11 AND provider = $12)) \
+         AND ($13::text IS NULL OR provider = $13) \
+         AND ($14::uuid IS NULL OR coalesce(source_id, '00000000-0000-0000-0000-000000000000') = $14) \
+         AND ($15::uuid IS NULL OR coalesce(credential_id, '00000000-0000-0000-0000-000000000000') = $15) \
+         GROUP BY 1, 2",
+        key = group.key()
+    );
+    let route = filter.route.as_ref();
+    let model = filter.model.as_ref();
+    Ok(
+        sqlx::query_as::<_, (String, Date, Decimal)>(sqlx::AssertSqlSafe(sql))
+            .bind(org)
+            .bind(project)
+            .bind(from)
+            .bind(to)
+            .bind(filter.provider.as_deref())
+            .bind(model.map(|m| m.id.as_str()))
+            .bind(filter.key)
+            .bind(filter.user())
+            .bind(filter.service_account())
+            .bind(route.map(|r| r.ingress_dialect.as_str()))
+            .bind(route.map(|r| r.egress_dialect.as_str()))
+            .bind(route.map(|r| r.provider.as_str()))
+            .bind(model.and_then(|m| m.provider.as_deref()))
+            .bind(filter.source)
+            .bind(filter.billed_to)
+            .fetch_all(db)
+            .await?,
+    )
+}
+
+pub async fn span(
+    db: impl PgExecutor<'_>,
+    org: Uuid,
+    project: Option<Uuid>,
+) -> Result<Option<(Date, Date)>, StoreError> {
+    let r = sqlx::query!(
+        "SELECT min(day) AS first, max(day) AS last FROM usage_daily \
+         WHERE org_id = $1 AND ($2::uuid IS NULL OR project_id = $2)",
+        org,
+        project
+    )
+    .fetch_one(db)
+    .await?;
+    Ok(r.first.zip(r.last))
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct ToolUsageRow {
+    pub day: Date,
+    pub org_id: Uuid,
+    pub project_id: Uuid,
+    pub server_id: Uuid,
+    pub calls: i64,
+    pub errors: i64,
+}
+
+pub async fn add_tool_usage(
+    db: impl PgExecutor<'_>,
+    rows: &[ToolUsageRow],
+) -> Result<(), StoreError> {
+    if rows.is_empty() {
+        return Ok(());
+    }
+    let days: Vec<Date> = rows.iter().map(|r| r.day).collect();
+    let orgs: Vec<Uuid> = rows.iter().map(|r| r.org_id).collect();
+    let projects: Vec<Uuid> = rows.iter().map(|r| r.project_id).collect();
+    let servers: Vec<Uuid> = rows.iter().map(|r| r.server_id).collect();
+    let calls: Vec<i64> = rows.iter().map(|r| r.calls).collect();
+    let errors: Vec<i64> = rows.iter().map(|r| r.errors).collect();
+    sqlx::query!(
+        "INSERT INTO tool_usage_daily (day, org_id, project_id, server_id, calls, errors) \
+         SELECT * FROM UNNEST($1::date[], $2::uuid[], $3::uuid[], $4::uuid[], $5::bigint[], $6::bigint[]) \
+         ON CONFLICT (project_id, day, server_id) DO UPDATE SET calls = tool_usage_daily.calls + EXCLUDED.calls, \
+         errors = tool_usage_daily.errors + EXCLUDED.errors",
+        &days,
+        &orgs,
+        &projects,
+        &servers,
+        &calls,
+        &errors
+    )
+    .execute(db)
+    .await?;
+    Ok(())
+}
+
+#[derive(Clone, Debug, PartialEq, Eq, sqlx::FromRow)]
+pub struct ToolUsageGroup {
+    pub key: String,
+    pub calls: i64,
+    pub errors: i64,
+}
+
+// Tool calls are counted by day, project and server only, so only those groupings and no
+// other filter have them.
+pub async fn tool_usage(
+    db: impl PgExecutor<'_>,
+    org: Uuid,
+    project: Option<Uuid>,
+    from: Date,
+    to: Date,
+    group: GroupBy,
+    filter: &Filter,
+) -> Result<Vec<ToolUsageGroup>, StoreError> {
+    if filter.narrows_requests()
+        || !matches!(
+            group,
+            GroupBy::Day | GroupBy::Week | GroupBy::Month | GroupBy::Project
+        )
+    {
+        return Ok(Vec::new());
+    }
+    let sql = format!(
+        "SELECT {key} AS key, sum(calls)::bigint AS calls, sum(errors)::bigint AS errors \
+         FROM tool_usage_daily WHERE org_id = $1 AND ($2::uuid IS NULL OR project_id = $2) \
+         AND day >= $3 AND day <= $4 GROUP BY 1 ORDER BY ({key}) COLLATE \"C\"",
+        key = group.key()
+    );
+    Ok(
+        sqlx::query_as::<_, ToolUsageGroup>(sqlx::AssertSqlSafe(sql))
+            .bind(org)
+            .bind(project)
+            .bind(from)
+            .bind(to)
+            .fetch_all(db)
+            .await?,
+    )
+}

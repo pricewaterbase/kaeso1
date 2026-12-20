@@ -1,0 +1,220 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT c.id, c.org_id, c.provider, c.name, c.base_url, c.auth, c.generation, c.embeddings, c.count_tokens, c.server, c.media, c.decisions, c.created_by_kind, c.created_by_id, c.created_at, c.updated_at, c.revision FROM custom_providers c JOIN projects p ON p.org_id = c.org_id WHERE p.id = $1 ORDER BY c.provider",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "custom_providers",
+            "name": "id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "org_id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "custom_providers",
+            "name": "org_id"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "provider",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "custom_providers",
+            "name": "provider"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "name",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "custom_providers",
+            "name": "name"
+          }
+        }
+      },
+      {
+        "ordinal": 4,
+        "name": "base_url",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "custom_providers",
+            "name": "base_url"
+          }
+        }
+      },
+      {
+        "ordinal": 5,
+        "name": "auth",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "custom_providers",
+            "name": "auth"
+          }
+        }
+      },
+      {
+        "ordinal": 6,
+        "name": "generation",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "custom_providers",
+            "name": "generation"
+          }
+        }
+      },
+      {
+        "ordinal": 7,
+        "name": "embeddings",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "custom_providers",
+            "name": "embeddings"
+          }
+        }
+      },
+      {
+        "ordinal": 8,
+        "name": "count_tokens",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "custom_providers",
+            "name": "count_tokens"
+          }
+        }
+      },
+      {
+        "ordinal": 9,
+        "name": "server",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "custom_providers",
+            "name": "server"
+          }
+        }
+      },
+      {
+        "ordinal": 10,
+        "name": "media",
+        "type_info": "TextArray",
+        "origin": {
+          "Table": {
+            "table": "custom_providers",
+            "name": "media"
+          }
+        }
+      },
+      {
+        "ordinal": 11,
+        "name": "decisions",
+        "type_info": "Jsonb",
+        "origin": {
+          "Table": {
+            "table": "custom_providers",
+            "name": "decisions"
+          }
+        }
+      },
+      {
+        "ordinal": 12,
+        "name": "created_by_kind",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "custom_providers",
+            "name": "created_by_kind"
+          }
+        }
+      },
+      {
+        "ordinal": 13,
+        "name": "created_by_id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "custom_providers",
+            "name": "created_by_id"
+          }
+        }
+      },
+      {
+        "ordinal": 14,
+        "name": "created_at",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "custom_providers",
+            "name": "created_at"
+          }
+        }
+      },
+      {
+        "ordinal": 15,
+        "name": "updated_at",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "custom_providers",
+            "name": "updated_at"
+          }
+        }
+      },
+      {
+        "ordinal": 16,
+        "name": "revision",
+        "type_info": "Int8",
+        "origin": {
+          "Table": {
+            "table": "custom_providers",
+            "name": "revision"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      true,
+      true,
+      true,
+      false,
+      true,
+      false,
+      true,
+      false,
+      false,
+      false
+    ]
+  },
+  "hash": "b2d17284f7ace962110b616025716f0e91db51de4f8ba072c1e3985a8a0a429e"
+}

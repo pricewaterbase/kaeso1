@@ -1,0 +1,24 @@
+---
+source: crates/kaeso-mail/src/templates.rs
+expression: "format!(\"Subject: {}\\n\\n{}\", r.subject, r.text)"
+---
+Subject: 4 updates from Kaeso
+
+4 updates from Kaeso
+
+Here is what happened since the last summary.
+
+- Grace Hopper signed up
+Acme
+- Grace Hopper left
+Acme / Checkout
+- Content logging is off
+- Content logging is on
+
+Open Kaeso:
+https://kaeso.example.com/orgs/org_1
+
+-- 
+Sent by Kaeso at kaeso.example.com.
+You get this email because you chose daily emails.
+Choose your emails: https://kaeso.example.com/settings/account/notifications

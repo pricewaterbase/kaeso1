@@ -1,0 +1,35 @@
+---
+source: crates/kaeso-core/src/notifications/tests.rs
+expression: reference()
+---
+| Kind | Area | Name | Default | Choices | Always | Rights | Description |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| `account_security` | Security | Account security | now |  | ✓ |  | Your password, two-factor authentication, email address or sessions changed. |
+| `new_app` | Security | A new app can act as you | now |  | ✓ |  | You let an app or an MCP client act as you. |
+| `export_ready` | Personal | Export finished | now | now, daily, off |  | `logs.export`, `audit_log.export` | A log or audit log export you started finished. |
+| `weekly_summary` | Personal | Weekly summary | off | now, off |  | `usage.view` | On Mondays: requests, cost, tool calls and top models of your projects. |
+| `access_changed` | Project | Your access changed | now | now, daily, off |  |  | You were added or removed, or your rights changed. |
+| `budget_alerts` | Project | Budget alerts | now | now, daily, off |  | `limits.manage`, `keys.own.create` | A budget you're responsible for crosses a threshold. |
+| `limit_reached` | Project | Limit reached | daily | now, daily, off |  | `limits.manage`, `keys.own.create` | A limit blocks requests of a project or of your keys. |
+| `key_expiry` | Project | Your key expires | now | now, daily, off |  | `keys.own.create`, `keys.all.manage` | A key you own expires soon. |
+| `key_changed` | Project | Your key changed | now | now, daily, off |  | `keys.own.create`, `api.request` | Someone else created, provisioned, disabled, rotated or archived a key you own. |
+| `model_deprecated` | Project | Model deprecated | daily | now, daily, off |  | `models.view` | A model a project uses gets a shutdown date from its provider. |
+| `model_shutdown_soon` | Project | Model shuts down soon | now | now, daily, off |  | `models.view` | A model a project still calls shuts down within 30, 7 or 1 days, or moved to its replacement. |
+| `model_lines` | Project | Model line moves | now | now, daily, off |  | `models.manage` | A model line of a project moved to a new model, or a move waits for you. |
+| `content_logging` | Project | Content logging changed | daily | now, daily, off |  | `project.view` | A project you're in starts or stops keeping prompts and replies. |
+| `mcp_servers` | Tools | MCP servers need attention | now | now, daily, off |  | `mcp_servers.manage` | A shared connection signed out, or a changed tool waits for review. |
+| `connection_expired` | Tools | Your connection expired | now | now, daily, off |  | `tools.use` | A server signed your own connection out. |
+| `portal_clients` | Tools | New client on a portal | daily | now, daily, off |  | `tools.manage` | Someone connected a new client to a project's MCP portal. |
+| `org_security` | Organization | Security settings changed | now | now, daily, off |  | `security.sso.manage`, `platform_keys.view`, `usage.share.manage` | Someone else changed sign-in rules, single sign-on or platform keys, or shared usage through a link. |
+| `org_ownership` | Organization | Ownership and deletion | now |  | ✓ | `org.ownership.transfer` | An organization changes owners, is scheduled for deletion or is restored. |
+| `org_members` | Organization | Member changes | daily | now, daily, off |  | `members.invite` | People join or leave an organization. |
+| `invite_accepted` | Organization | Your invitation was accepted | now | now, daily, off |  | `members.invite` | Someone you invited joined. |
+| `webhooks` | Organization | Webhooks need attention | now | now, daily, off |  | `webhooks.manage` | A webhook failed 20 times in a row and was turned off. |
+| `provider_keys` | Organization | Provider keys need attention | now | now, daily, off |  | `provider_credentials.replace` | A provider rejects a key again and again, or an account signed out. |
+| `platform_key_expiry` | Organization | A platform key expires | now | now, daily, off |  | `platform_keys.create` | A platform key of an organization expires soon. |
+| `sign_in_required` | Organization | A sign-in rule affects you | now | now, daily, off |  |  | An organization starts requiring two-factor authentication or single sign-on of you. |
+| `model_changes` | Organization | Model changes | daily | now, daily, off |  | `models.manage` | A model a project uses is delisted or changes its price. |
+| `cost_report` | Organization | Monthly cost report | now | now, off |  | `costs.org.view` | On the 1st: last month's cost by project and model. |
+| `instance_updates` | Instance | Updates | now | now, daily, off |  | `instance.updates.manage` | A new version is out, or an update finished or was rolled back. |
+| `instance_people` | Instance | New organizations and people | daily | now, daily, off |  | `instance.users.view` | Someone signed up or created an organization. |
+| `instance_settings` | Instance | Instance settings changed | now | now, daily, off |  | `instance.settings.manage` | Another admin changed the instance's settings, sign-in or agent policy. |

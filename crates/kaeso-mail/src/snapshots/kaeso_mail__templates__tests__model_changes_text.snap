@@ -1,0 +1,24 @@
+---
+source: crates/kaeso-mail/src/templates.rs
+expression: "format!(\"Subject: {}\\n\\n{}\", r.subject, r.text)"
+---
+Subject: [Checkout] gpt-4o is delisted
+
+gpt-4o is delisted
+
+Acme / Checkout
+
+OpenAI delisted gpt-4o; requests to it from Checkout may fail.
+
+Project: Checkout
+Provider: OpenAI
+Model: gpt-4o
+
+Open models:
+https://kaeso.example.com/orgs/org_1
+
+-- 
+Sent by Kaeso at kaeso.example.com.
+You get this email because you hold the right “Manage models”.
+Choose your emails: https://kaeso.example.com/settings/account/notifications
+Unsubscribe: https://kaeso.example.com/unsubscribe#token=usr_1.org_members.tag

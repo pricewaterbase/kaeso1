@@ -1,0 +1,52 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT k.id, k.models_restricted, ma.catalogue_model_id AS \"model?\" FROM api_keys k LEFT JOIN model_access ma ON ma.api_key_id = k.id AND k.models_restricted WHERE k.project_id = $1 AND k.archived_at IS NULL",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "api_keys",
+            "name": "id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "models_restricted",
+        "type_info": "Bool",
+        "origin": {
+          "Table": {
+            "table": "api_keys",
+            "name": "models_restricted"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "model?",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "model_access",
+            "name": "catalogue_model_id"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      true
+    ]
+  },
+  "hash": "f1efcf201bf99e948aedec551fffe5f3e2bb87802344de96b25e59e872b5ae49"
+}

@@ -1,0 +1,86 @@
+---
+title: Nutzung ablesen und teilen
+description: Lesen Sie Anfragen, Token und Kosten in Übersichten und Analysen, und teilen Sie schreibgeschützte Links mit Personen ohne Konto.
+order: 23
+---
+
+Lesen Sie, was die Organisation und ihre Projekte nutzen, und teilen Sie es mit Personen ohne Konto.
+
+## Nutzung ablesen
+
+Die **Übersicht** der Organisation ist ihre Startseite. Sie beginnt mit dem Release, das Kaeso ausführt (eine Vorabversion als eine schmale Zeile), und zeigt dann Anfragen, Token, Cache-Treffer und fehlgeschlagene Anfragen der letzten 7, 14 oder 30 Tage, mit dem Recht auf Kosten auch die Ausgaben des Monats nach Projekt. Ein Projekt hat eine Farbe in seiner Kachel, in der Seitenleiste und in jedem Diagramm; ein Projekt mit Bild nimmt die Farbe, die dem Bild am nächsten ist. Darunter stehen die Projekte mit ihren Anfragen der letzten 14 Tage, die Mitglieder, Anbieterschlüssel, MCP-Server, die letzten Änderungen und die neuesten Modelle im Katalog. Jede Summe öffnet **Analysen** bei dieser Kennzahl.
+
+**Analysen** zeigt Anfragen, Token, Kosten, Fehler und Tool-Aufrufe für einen Zeitraum Ihrer Wahl, von heute bis zur gesamten Laufzeit, und vergleicht jede Summe mit dem Zeitraum davor, außer für heute, das noch läuft, und die gesamte Laufzeit. Die Summen stehen oben, und die gewählte wird gegen den Zeitraum davor gezeichnet, der als gestrichelte Linie erscheint: nach Stunden für ein bis zwei Tage, wenn Anfrageprotokolle an sind, nach UTC-Tagen bis zu einem Quartal, nach Wochen bis zu zwei Jahren und darüber nach Monaten. Unter dem Diagramm stehen die fünf Projekte und Modelle mit dem größten Anteil an dieser Summe, jeweils mit Anteil und Änderung. **Zuverlässigkeit** zeigt die fehlgeschlagenen Anfragen, ihre Arten und die langsamsten Stunden. **Kosten und Effizienz**, ohne das Recht auf Kosten **Effizienz**, zeigt die Cache-Treffer und die Token pro Anfrage und mit diesem Recht die Prognose für den Monat und die Kosten nach Projekt. Die Fehlerarten und die langsamsten Stunden stammen aus den Anfrageprotokollen, für Zeiträume bis 62 Tage. Einen Tag, eine Woche oder einen Monat, der noch läuft, zeichnet sie gestrichelt oder heller, und sein Tooltip sagt „bisher“. **Projekte**, **Modelle** und **Mitglieder** schlüsseln den Zeitraum zeilenweise auf, mit Anteil, Wachstum und Rückgang, Fehlerquote, Token, Cache-Treffern und Kosten. **Aufschlüsselung** gruppiert den Zeitraum nach Projekt, Modell oder Mitglied oder **Nach zahlendem Schlüssel**: nach dem Anbieterschlüssel, mit dem jede Anfrage zuletzt gesendet wurde, und **Kein Anbieter** für Anfragen, die an keinen gingen. Für die Nutzung brauchen Sie das Recht **Gesamtnutzung ansehen**, für die Kosten **Gesamtkosten ansehen**. **Teilen** erstellt einen schreibgeschützten Link zur Seite für Personen ohne Konto ([Nutzung ablesen und teilen](share-usage.md)). Kosten stehen in der Währung der Organisation, zum EZB-Kurs des jeweiligen Tages ([Währungen](../concepts/currencies.md)).
+
+![Die Analysen eines Projekts mit den Summen des Zeitraums über einem Diagramm der Anfragen pro Tag](images/analytics.webp "Analysen: die Summen des Zeitraums, darunter die gewählte Kennzahl Tag für Tag.")
+
+Eine Aufschlüsselung mit Medienanfragen hat eine Spalte **Medien**: die erzeugten Bilder, die gesprochenen Zeichen, die Länge des erzeugten oder transkribierten Audios und die erzeugten Videos mit ihrer Länge. Eine Gruppe, deren Anfragen keinen bekannten Preis hatten, zeigt ihre Kosten als **Unbekannt**; eine, bei der nur einige keinen hatten, zeigt ihre Kosten mit der Zahl der unbekannten Anfragen.
+
+![Die Übersicht eines Projekts mit Anfragen, Token und Ausgaben der letzten 14 Tage als Liniendiagramme](images/overview.webp "Die Übersicht eines Projekts: Jede Summe öffnet die Analysen bei dieser Kennzahl.")
+
+In beiden Aufschlüsselungen sortiert der Kopf einer Zahlenspalte die Zeilen, Unbekanntes zuletzt, und **CSV herunterladen** speichert die Zeilen wie angezeigt, in ihrer Reihenfolge, mit der ID jeder Zeile neben ihrem Namen; die Datei entsteht in Ihrem Browser. In der Aufschlüsselung eines Projekts öffnet eine Zeile die Anfragen, die sie zählt, in den Anfrageprotokollen, in den UTC-Tagen des Zeitraums: ein Tag, eine Woche oder ein Monat öffnet seine eigenen Tage; ein Modell, Schlüssel, Mitglied oder eine Route öffnet ihre Anfragen, die Zeile **Playground** die des Playgrounds. Eine nicht erfasste Route öffnet nichts. Zeilen öffnen sich nur für alle, die die Anfrageprotokolle lesen dürfen.
+
+Die **Übersicht** eines Projekts zeigt seine Aktivität der letzten Tage, seine neuesten Anfragen, sobald sie eintreffen, seine Limits mit ihrem Verbrauch, seine Modelle nach Nutzung, seine Schlüssel nach letzter Verwendung, seine Mitglieder und die letzten Änderungen. Außer auf dem Smartphone nennt jede der neuesten Anfragen den Schlüssel, den Playground oder die [Quelle](../sources/index.md), von der sie kam. Seine **Analysen** zeigen dasselbe wie die der Organisation für ein Projekt, mit **Modelle**, **Schlüssel** und **Mitglieder**, dem Ausgabenbudget des Projekts neben der Prognose und der **Aufschlüsselung** nach Zeit, Modell, Schlüssel, Mitglied oder Route. Eine Zeile einer Liste öffnet die Anfrageprotokolle des Zeitraums mit diesem Modell, diesem Schlüssel oder dieser Fehlerart.
+
+Eine Route ist das Format der App, das Format, in dem Kaeso den Anbieter aufrief, und der Anbieter. Ihre Aufschlüsselung hat eine Spalte **Cache-Treffer**: den Anteil der Eingabe, der aus dem Prompt-Cache gelesen wurde. Dasselbe Modell kann über eine Route den Cache treffen und über eine andere nie, daher zeigt **Route**, wo das Caching versagt. Anfragen aus der Zeit, bevor Kaeso Routen erfasste, erscheinen als **Route nicht erfasst**.
+
+**Nach Client** teilt die Nutzung eines Projekts nach der Client-App auf, die sie gesendet hat, benannt nach dem Anfang ihres User-Agents: Codex, Claude Code, die OpenAI- und Anthropic-SDKs für Python und Node.js, das AI SDK und curl, jede andere als **Anderer Client**, und Anfragen ohne User-Agent getrennt. Es liest die Anfrageprotokolle und wird daher für Zeiträume bis 62 Tage angeboten; die Zeile eines Clients öffnet seine Anfragen.
+
+## Was Sie teilen können
+
+Ein geteilter Link zeigt die Zahlen einer Seite Personen ohne Kaeso-Konto, etwa der Buchhaltung oder einer Führungskraft. Er bleibt aktuell oder behält die Zahlen des Tages, an dem er entstand, und funktioniert nicht mehr, wenn er abläuft oder Sie ihn widerrufen.
+
+Die Schaltfläche **Teilen** steht dort, wo die jeweilige Ansicht steht:
+
+| Geteilt | Wo | Was der Link zeigt |
+| --- | --- | --- |
+| Analysen | **Analysen** der Organisation oder eines Projekts | Die Summen des Zeitraums, das Diagramm der gewählten Kennzahl gegenüber den Tagen davor und die Nutzung nach Projekt, Modell, Schlüssel, Mitglied, Route und Client |
+| Mitgliedsstatistik | Das Blatt eines Mitglieds unter **Organisationseinstellungen** → **Mitglieder** | Anfragen, Token, Kosten, Cache-Treffer und Verlauf eines Mitglieds, nach Modell und Projekt |
+| Budgetstand | **Limits** eines Projekts | Die Limits und Budgets des Projekts mit Verbrauch und Prognose |
+| Projektübersicht | **Übersicht** eines Projekts | Die letzten 30 Tage des Projekts: Anfragen, Kosten, Fehlerquote und Top-Modelle |
+
+Anfrageprotokolle werden nie geteilt: Sie können Prompts und Antworten enthalten. Auch Schlüssel, Adressen und IDs von Mitgliedern nicht.
+
+## Festlegen, was ein Link zeigt
+
+Der Dialog von **Teilen** legt fest:
+
+- **Titel**, den die Seite zeigt. Er nennt Projekt, Organisation oder Mitglied, außer Sie verbergen diesen Namen.
+- **Zahlen.** **Live** zeigt bei jedem Öffnen die letzten Tage, so viele wie der Zeitraum der Seite. **Momentaufnahme** behält die Zahlen des Zeitraums, wie sie jetzt sind.
+- **Kosten zeigen**, standardmäßig aus. Nur angeboten, wenn Sie die Kosten sehen.
+- **Verbergen** von Namen der Mitglieder, Schlüssel und Projekte. Verborgene Namen erscheinen als *Mitglied 1*, *Schlüssel 2* und so weiter, nach der Zahl der Anfragen.
+- **Wer** ihn öffnen kann: **Angemeldete Mitglieder dieser Organisation** oder **Alle mit dem Link**, wo die Organisation es erlaubt.
+- **Läuft ab** nach 1, 7, 30 oder 90 Tagen oder nie, innerhalb der längsten Gültigkeit der Organisation.
+
+Der Link wird einmal gezeigt. Kaeso behält nur seinen Hash; kopieren Sie ihn also, bevor Sie den Dialog schließen.
+
+Ein Link zeigt nie mehr, als die Person sieht, die ihn erstellt hat. Bei jedem Öffnen prüft Kaeso, ob sie noch Mitglied ist und das Recht hat, zu teilen und zu sehen, was der Link zeigt. Ein Link, dessen Ersteller die Organisation verlassen oder diese Rechte verloren hat, funktioniert nicht mehr; fehlt nur das Recht, Kosten zu sehen, zeigt er sie nicht mehr.
+
+## Die geteilte Seite
+
+Die Seite öffnet sich unter `https://kaeso.example.com/share/…` in der Sprache und im hellen oder dunklen Modus des Betrachters, auf dem Telefon oder dem Computer. Sie führt nicht in die Konsole, und Suchmaschinen werden gebeten, sie nicht zu indexieren. Chats und Beiträge zeigen ein Vorschaubild des Diagramms. Am Fuß steht ein kleines Zeichen **Erstellt mit Kaeso**, das Instanz-Admins ausschalten können.
+
+## Links verwalten
+
+**Organisationseinstellungen** → **Geteilte Links** listet die Links, die noch funktionieren, mit Zielgruppe, Ersteller, Aufrufen, letztem Öffnen und Ablauf. **Widerrufen** beendet einen Link sofort. Ohne `usage.share.manage` sehen und widerrufen Sie nur Ihre eigenen Links.
+
+Unter **Organisationseinstellungen** → **Sicherheit** legt **Geteilte Links** fest: **Geteilte Links erlauben** (**Aus**, **Nur Mitglieder** oder **Alle mit dem Link**) und die **Längste Gültigkeit**. Eine Verschärfung gilt auch für frühere Links: Mit **Aus** funktionieren sie nicht mehr, mit **Nur Mitglieder** brauchen sie die Anmeldung eines Mitglieds, die die Anmelderegeln der Organisation erfüllt, etwa Zwei-Faktor-Authentifizierung oder Single Sign-on. Instanz-Admins können geteilte Links für die ganze Installation ausschalten ([Instanzverwaltung](instance-administration.md#installationseinstellungen-ändern)).
+
+Erstellen, Öffnen und Widerrufen eines Links stehen im Audit-Log. Wer `usage.share.manage` hat, bekommt eine E-Mail, wenn jemand einen Link teilt, und die Webhooks der Organisation für **Sicherheitseinstellungen geändert** bekommen ein Ereignis `share.created` ([Webhooks](webhooks.md)).
+
+## Rechte
+
+| Recht | Erlaubt |
+| --- | --- |
+| `usage.share` | Teilen, was Sie sehen, und eigene Links widerrufen. Inhaber, Admins, Abrechnung, Entwickler und Mitglieder haben es |
+| `usage.share.manage` | Jeden Link sehen und widerrufen und die Richtlinie festlegen. Inhaber und Admins haben es |
+
+Die Analysen einer Organisation zu teilen braucht `usage.org.view`, die Analysen oder Übersicht eines Projekts `usage.view` darin und seine Budgets `limits.view`. Die Statistik anderer zu teilen braucht `usage.org.view`; Ihre eigene braucht nichts weiter. Kosten zu zeigen braucht `costs.org.view` oder `costs.view`.
+
+In der Platform API erstellt `POST /platform/v1/orgs/{org}/shared-links` einen Link, `GET` listet sie und `DELETE …/shared-links/{link}` widerruft einen ([Platform API](../api/platform-api.md)). Agenten, die mit dem MCP-Server von Kaeso verbunden sind, bekommen dasselbe als Tools ([MCP-Server](../api/mcp.md)).
+
+## Nächste Schritte
+
+- [Organisationen und Projekte](organizations-and-projects.md): Lesen Sie, was Analysen zeigen, bevor Sie sie teilen.
+- [Mitglieder und Rollen](members-and-roles.md): Geben oder nehmen Sie die Rechte zum Teilen.
+- [Webhooks](webhooks.md): Senden Sie neue geteilte Links an einen Chat oder ein Bereitschaftstool.

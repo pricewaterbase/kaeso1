@@ -1,0 +1,69 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT fetched_at, source_url, content_hash, format, data::text AS \"data!\" FROM kpmr_snapshot WHERE id = 1",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "fetched_at",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "kpmr_snapshot",
+            "name": "fetched_at"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "source_url",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "kpmr_snapshot",
+            "name": "source_url"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "content_hash",
+        "type_info": "Bytea",
+        "origin": {
+          "Table": {
+            "table": "kpmr_snapshot",
+            "name": "content_hash"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "format",
+        "type_info": "Bytea",
+        "origin": {
+          "Table": {
+            "table": "kpmr_snapshot",
+            "name": "format"
+          }
+        }
+      },
+      {
+        "ordinal": 4,
+        "name": "data!",
+        "type_info": "Text",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": []
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      true,
+      null
+    ]
+  },
+  "hash": "633c35c05f5b51d321ce5dd1591b29d1df9fb3dcb7788b3959f046d805b3dd1e"
+}

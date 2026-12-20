@@ -1,0 +1,22 @@
+---
+source: crates/kaeso-mail/src/templates.rs
+expression: "format!(\"Subject: {}\\n\\n{}\", r.subject, r.text)"
+---
+Subject: Checkout 的每月支出预算已用 80%
+
+Checkout 的每月支出预算已用 80%
+
+Checkout 的每月支出预算（50 USD）已用 80%。
+
+组织： Acme
+项目： Checkout
+适用于： 整个项目
+预算： 每月 50 USD
+已用： 40 USD（80%）
+重置时间： 2026年12月1日 00:00 UTC
+
+打开限额：
+https://kaeso.example.com/auth/magic-link#token=kGq3VbX9yZ2mN7pR4sT8uW1aC5dE6fH0jK
+
+-- 
+此邮件由 kaeso.example.com 上的 Kaeso 发送；可在账户的通知设置中关闭提醒。

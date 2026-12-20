@@ -1,0 +1,136 @@
+import { forwardRef, useId, type CSSProperties, type ReactNode } from "react";
+import { Switch as BaseSwitch } from "@base-ui/react/switch";
+import { cn } from "../../utils/cn.js";
+import { Tooltip } from "../tooltip/tooltip.js";
+import { Spinner, useDelayedLoading } from "../loader/loader.js";
+import { labelled } from "../radio/labelled.js";
+import { COMPACT_ROW_CONTROL } from "../../utils/row-control.js";
+
+export const KAESO_SWITCH_VARIANTS = {
+  size: {
+    sm: { classes: "h-16 w-28 p-3", description: "28×16, 10px thumb" },
+    md: { classes: "h-20 w-36 p-3", description: "36×20, 14px thumb (default)" },
+    lg: { classes: "h-24 w-44 p-3", description: "44×24, 18px thumb" },
+  },
+} as const;
+export const KAESO_SWITCH_DEFAULT_VARIANTS = { size: "md" } as const;
+
+const THUMB = { sm: "size-10", md: "size-14", lg: "size-18" } as const;
+
+// How far an on thumb moves: the track's inner width less the thumb. choice-thumb reads it, never Tailwind's translate-x.
+const TRAVEL = {
+  sm: { "--k-thumb-travel": "12px" },
+  md: { "--k-thumb-travel": "16px" },
+  lg: { "--k-thumb-travel": "20px" },
+} as Record<keyof typeof THUMB, CSSProperties>;
+
+const BUSY = {
+  sm: "size-10 inset-y-3 end-3 group-data-checked/sw:end-auto group-data-checked/sw:start-3",
+  md: "size-12 inset-y-4 end-4 group-data-checked/sw:end-auto group-data-checked/sw:start-4",
+  lg: "size-16 inset-y-4 end-4 group-data-checked/sw:end-auto group-data-checked/sw:start-4",
+} as const;
+
+export interface SwitchProps {
+  checked?: boolean | undefined;
+  defaultChecked?: boolean | undefined;
+  onCheckedChange?: ((checked: boolean) => void) | undefined;
+  disabled?: boolean | undefined;
+  disabledReason?: string | undefined;
+  readOnly?: boolean | undefined;
+  loading?: boolean | undefined;
+  name?: string | undefined;
+  size?: keyof typeof KAESO_SWITCH_VARIANTS.size | undefined;
+  label?: ReactNode | undefined;
+  description?: ReactNode | undefined;
+  id?: string | undefined;
+  "aria-label"?: string | undefined;
+  "aria-labelledby"?: string | undefined;
+  className?: string | undefined;
+  "data-force"?: string | undefined;
+}
+
+const SwitchControl = forwardRef<HTMLButtonElement, SwitchProps>(function Switch(
+  {
+    checked,
+    defaultChecked,
+    onCheckedChange,
+    disabled,
+    disabledReason,
+    readOnly,
+    loading,
+    name,
+    size = "md",
+    label,
+    description,
+    id,
+    className,
+    "data-force": force,
+    ...aria
+  },
+  ref,
+) {
+  const auto = useId();
+  const sid = id ?? `k-switch-${auto}`;
+  const soft = !!disabledReason && !!disabled;
+  const spinning = useDelayedLoading(!!loading);
+  const reason = soft && label ? disabledReason : undefined;
+  const named = labelled(sid, label, label ? (description ?? reason) : undefined, aria);
+  const switchEl = (
+    <BaseSwitch.Root
+      ref={ref}
+      id={sid}
+      {...(checked !== undefined ? { checked } : {})}
+      {...(defaultChecked !== undefined ? { defaultChecked } : {})}
+      {...(onCheckedChange ? { onCheckedChange: (c: boolean) => onCheckedChange(c) } : {})}
+      {...(disabled !== undefined && !soft ? { disabled } : {})}
+      {...(readOnly || loading || soft ? { readOnly: true } : {})}
+      {...(soft ? { "aria-disabled": true } : {})}
+      {...(name ? { name } : {})}
+      {...(loading ? { "aria-busy": true } : {})}
+      {...(force ? { "data-force": force } : {})}
+      {...aria}
+      {...named.aria}
+      data-choice=""
+      className={cn(
+        "group/sw relative inline-flex shrink-0 cursor-pointer items-center rounded-pill choice-track focus-ring tap-target",
+        "disabled:cursor-not-allowed disabled:opacity-40",
+        soft && "cursor-not-allowed opacity-40",
+        KAESO_SWITCH_VARIANTS.size[size].classes,
+        !label && className,
+      )}
+    >
+      <BaseSwitch.Thumb className={cn("block rounded-pill choice-thumb", THUMB[size])} style={TRAVEL[size]} />
+      {spinning && <Spinner aria-hidden className={cn("absolute text-fg-secondary group-data-checked/sw:text-on-ink", BUSY[size])} />}
+    </BaseSwitch.Root>
+  );
+  // The Tooltip stays mounted when it has nothing to say: unwrapping would remount the switch and drop its focus.
+  const control = (
+    <Tooltip content={soft ? disabledReason : ""} disabled={!soft}>
+      {switchEl}
+    </Tooltip>
+  );
+  if (!label) return control;
+  return (
+    <label
+      htmlFor={sid}
+      data-choice-row=""
+      className={cn("flex min-h-32 cursor-pointer items-center justify-between gap-16 coarse:min-h-44", disabled && "cursor-not-allowed", className)}
+    >
+      <span className="flex min-w-0 flex-col">
+        <span id={named.labelId} className={cn("text-body text-fg", disabled && "text-fg-disabled")}>
+          {label}
+        </span>
+        {(description ?? reason) && (
+          <span id={named.descriptionId} className="flex flex-col text-small text-pretty">
+            {description && <span className={disabled ? "text-fg-tertiary" : "text-fg-secondary"}>{description}</span>}
+            {reason && <span className="text-fg-secondary">{reason}</span>}
+          </span>
+        )}
+      </span>
+      {control}
+    </label>
+  );
+});
+SwitchControl.displayName = "Switch";
+
+export const Switch = Object.assign(SwitchControl, { [COMPACT_ROW_CONTROL]: true as const });

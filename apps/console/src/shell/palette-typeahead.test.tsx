@@ -1,0 +1,45 @@
+import { fireEvent, screen, waitFor } from "@testing-library/react";
+import { describe, expect, it } from "vitest";
+import { ORG, signedIn } from "~/test/fixtures";
+import { renderApp } from "~/test/render";
+
+const PLACEHOLDER = "Search pages, projects and members";
+
+describe("the command palette before it has loaded", () => {
+  it("keeps what is typed while it loads, leaves out shortcuts and starts empty the next time", async () => {
+    signedIn();
+    const { user } = await renderApp(`/orgs/${ORG}/projects`);
+    await screen.findByRole("navigation", { name: "Console" });
+    fireEvent.keyDown(window, { key: "k", metaKey: true });
+    fireEvent.keyDown(window, { key: "k" });
+    fireEvent.keyDown(window, { key: "e" });
+    fireEvent.keyDown(window, { key: "x" });
+    fireEvent.keyDown(window, { key: "Backspace" });
+    fireEvent.keyDown(window, { key: "Shift" });
+    fireEvent.keyDown(window, { key: "y", altKey: true });
+    fireEvent.keyDown(window, { key: "y", ctrlKey: true });
+    fireEvent.keyDown(window, { key: "y", metaKey: true });
+    fireEvent.keyDown(window, { key: "y" });
+    const input = await screen.findByPlaceholderText(PLACEHOLDER);
+    await waitFor(() => expect(input).toHaveValue("key"));
+    await user.keyboard("{Escape}");
+    await waitFor(() => expect(screen.queryByPlaceholderText(PLACEHOLDER)).not.toBeInTheDocument());
+    await user.keyboard("{Meta>}k{/Meta}");
+    expect(await screen.findByPlaceholderText(PLACEHOLDER)).toHaveValue("");
+  });
+
+  it("keeps what is typed before the field has focus, and goes on in the field", async () => {
+    signedIn();
+    const { user } = await renderApp(`/orgs/${ORG}/projects`);
+    await screen.findByRole("navigation", { name: "Console" });
+    await user.keyboard("{Meta>}k{/Meta}");
+    const input = await screen.findByPlaceholderText(PLACEHOLDER);
+    input.blur();
+    expect(input).not.toHaveFocus();
+    await user.keyboard("ke");
+    expect(input).toHaveValue("ke");
+    input.focus();
+    await user.keyboard("ys");
+    expect(input).toHaveValue("keys");
+  });
+});

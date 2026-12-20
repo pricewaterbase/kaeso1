@@ -1,0 +1,28 @@
+import { forwardRef, type SVGAttributes } from "react";
+import { cn } from "../../utils/cn.js";
+import { wordmark } from "./paths.js";
+
+export interface NavWordmarkProps extends Omit<SVGAttributes<SVGSVGElement>, "children"> {
+  title?: string | undefined;
+  decorative?: boolean | undefined;
+}
+
+export const NavWordmark = forwardRef<SVGSVGElement, NavWordmarkProps>(function NavWordmark({ title = "Kaeso", decorative, className, style, ...props }, ref) {
+  return (
+    <svg
+      ref={ref}
+      viewBox={wordmark.viewBox}
+      fill="currentColor"
+      xmlns="http://www.w3.org/2000/svg"
+      className={cn("block h-12 w-60 shrink-0", className)}
+      style={style}
+      {...(decorative ? { "aria-hidden": true, focusable: false } : { role: "img", "aria-label": title })}
+      {...props}
+    >
+      {wordmark.paths.map((d) => (
+        <path key={d} d={d} />
+      ))}
+    </svg>
+  );
+});
+NavWordmark.displayName = "Logo.Wordmark";

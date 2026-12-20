@@ -1,0 +1,30 @@
+---
+source: crates/kaeso-mail/src/templates.rs
+expression: "format!(\"Subject: {}\\n\\n{}\", r.subject, r.text)"
+---
+Subject: Your week in Kaeso
+
+Your week in Kaeso
+
+Here is how your projects used Kaeso, 2–8 Nov 2026.
+
+Requests: 12,480
+Tool calls: 312
+Cost: $41.20
+
+Top models: claude-haiku-4-5, gpt-4o
+
+Acme
+- Checkout: 9,120 requests, $30.10
+- Support: 960 requests, $2.50
+Globex
+- Research: 2,400 requests, $8.60
+
+Open usage:
+https://kaeso.example.com/orgs/org_1
+
+-- 
+Sent by Kaeso at kaeso.example.com.
+You get this email because you hold the right “View usage”.
+Choose your emails: https://kaeso.example.com/settings/account/notifications
+Unsubscribe: https://kaeso.example.com/unsubscribe#token=usr_1.org_members.tag

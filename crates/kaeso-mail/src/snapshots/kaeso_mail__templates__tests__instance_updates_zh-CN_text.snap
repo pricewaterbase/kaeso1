@@ -1,0 +1,32 @@
+---
+source: crates/kaeso-mail/src/templates.rs
+expression: "format!(\"Subject: {}\\n\\n{}\", r.subject, r.text)"
+---
+Subject: Kaeso 1.4.0 已发布
+
+Kaeso 1.4.0 已发布
+
+它会在下一个更新窗口内自动安装。
+
+版本： 1.4.0
+当前版本： 0.5.6
+安装方式： 自动安装，2026年11月9日 03:00 UTC
+
+更新内容
+- Cerebras is a built-in provider: add its key and call its models from any app format.
+- The gateway serves more requests per second under heavy load and spends less CPU on each.
+- Kaeso translates streamed replies with less work per chunk, 1.3 to 1.6 times faster for the common pairs.
+- Streamed tool calls keep the tool name the app defined.
+发布说明中还有 2 项更改。
+
+打开更新：
+https://kaeso.example.com/orgs/org_1
+
+阅读发布说明：
+https://github.com/logicplanes/kaeso/releases/tag/v1.4.0
+
+-- 
+此邮件由 kaeso.example.com 上的 Kaeso 发送。
+您收到此邮件，是因为您拥有“管理更新”权限。
+选择邮件： https://kaeso.example.com/settings/account/notifications
+退订： https://kaeso.example.com/unsubscribe#token=usr_1.org_members.tag

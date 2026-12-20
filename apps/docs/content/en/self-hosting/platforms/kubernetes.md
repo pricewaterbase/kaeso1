@@ -1,0 +1,216 @@
+---
+title: Kubernetes
+description: Install Kaeso on Kubernetes with its Helm chart, against PostgreSQL, ClickHouse and Valkey you bring, or bundled ones for trying it out.
+order: 11
+---
+
+The Helm chart in `deploy/helm/kaeso` runs the gateway and the console on a Kubernetes cluster. Each release publishes it next to the images as `oci://ghcr.io/logicplanes/charts/kaeso`, with the same signed provenance, and pins it to that release's images.
+
+```mermaid
+flowchart LR
+  accTitle: Kaeso on Kubernetes
+  accDescr: Apps and browsers reach the cluster's Ingress or Gateway over TLS. It sends the APIs, the MCP server and its sign-in to the gateway Deployment and every other path to the console Deployment. A migration Job runs before an install or upgrade reaches the gateways, or after it when it starts a bundled PostgreSQL or ClickHouse. The gateways use PostgreSQL, Valkey and ClickHouse, which you bring or the chart bundles, call the model providers, and Prometheus scrapes their metrics Service.
+  clients[Apps and browsers]:::outside
+  subgraph cluster [The cluster]
+    edge[Ingress or HTTPRoute<br>TLS]
+    gateway[Gateway Deployment]:::accent
+    console[Console Deployment]
+    migrate[Migration Job]
+    metrics[Metrics Service]
+  end
+  stores[(PostgreSQL, Valkey,<br>ClickHouse)]
+  providers[Model providers]:::outside
+  prometheus[Prometheus]:::outside
+  clients -- HTTPS --> edge
+  edge -- /v1, /platform, /mcp and OAuth --> gateway
+  edge -- every other path --> console
+  migrate --> stores
+  gateway --> stores
+  gateway -- HTTPS --> providers
+  prometheus --> metrics --> gateway
+```
+
+## What the chart creates
+
+| Resource | What it is |
+| --- | --- |
+| Gateway Deployment and Service | The `kaeso-gateway` image, 2 replicas, ready on `/readyz` and alive on `/healthz` at port 8080. It runs as a non-root user with a read-only root file system, no capabilities and no privilege escalation, as the Compose package runs it |
+| Metrics Service | Port 9100 alone, so no Ingress or route ever reaches the metrics. A `ServiceMonitor` for the Prometheus Operator is optional |
+| Console Deployment and Service | The `kaeso-console` image at port 3000, read-only, with scratch space for Caddy |
+| Migration Job | `kaeso-instance migrate`, as a Helm hook before an install or upgrade reaches the gateways, so they never migrate side by side, or after it when it starts a bundled PostgreSQL or ClickHouse |
+| Ingress, or HTTPRoute | The APIs to the gateway and every other path to the console, on one host |
+| PodDisruptionBudgets, HorizontalPodAutoscaler | At most one gateway and one console down at a time; scaling the gateways on CPU is optional |
+| Secret `<release>-generated` | The master keys the chart made, and the bundled stores' passwords |
+| Bundled stores | Optional single StatefulSets of PostgreSQL, ClickHouse and Valkey, each on its own, with the images the Compose package pins |
+| NetworkPolicies | Optional, one for each bundled store: only the gateway, and for PostgreSQL and ClickHouse the migration Job, reach it, and the store opens no connection |
+
+The [updater](../upgrades.md#the-updater) drives Docker and isn't part of the chart; a Helm install updates with `helm upgrade`.
+
+## Before you start
+
+- A cluster with Kubernetes 1.30 or later, and Helm 3.14 or later.
+- An ingress controller, or an implementation of the Gateway API, and a certificate for the domain, such as one cert-manager makes.
+- PostgreSQL, Valkey or Redis with `maxmemory-policy noeviction`, and ClickHouse when you keep [request logs](../installation.md#choose-how-to-keep-request-logs). Production clusters use managed services or operators; the bundled stores are for trying Kaeso out.
+- An SMTP server ([email](../email.md)).
+
+## Install
+
+1. Put each store's connection URL in a Secret. The gateway reads them from there, never from the chart's values.
+
+   ```bash
+   kubectl create namespace kaeso
+   kubectl --namespace kaeso create secret generic kaeso-stores \
+     --from-literal=postgres='postgres://kaeso:<password>@postgres.example.com:5432/kaeso' \
+     --from-literal=clickhouse='https://kaeso:<password>@clickhouse.example.com:8443' \
+     --from-literal=valkey='rediss://:<password>@valkey.example.com:6380'
+   kubectl --namespace kaeso create secret generic kaeso-smtp --from-literal=password='<password>'
+   ```
+
+2. Write the values:
+
+   ```yaml
+   publicUrl: https://kaeso.example.com
+   postgres: { existingSecret: kaeso-stores, key: postgres }
+   clickhouse: { existingSecret: kaeso-stores, key: clickhouse }
+   valkey: { existingSecret: kaeso-stores, key: valkey }
+   mail:
+     smtp:
+       host: smtp.example.com
+       user: kaeso@example.com
+       from: Kaeso <kaeso@example.com>
+       password: { existingSecret: kaeso-smtp, key: password }
+   ingress:
+     className: nginx
+     tls:
+       certManager: { issuer: letsencrypt }
+   ```
+
+3. Install the chart:
+
+   ```bash
+   helm install kaeso oci://ghcr.io/logicplanes/charts/kaeso --version {{version}} \
+     --namespace kaeso --values values.yaml --wait
+   ```
+
+4. Print the one-time setup link and open it. Helm prints these commands too.
+
+   ```bash
+   kubectl --namespace kaeso exec deployment/kaeso-gateway -- kaeso-instance setup-link
+   ```
+
+`helm show values oci://ghcr.io/logicplanes/charts/kaeso` lists every value with what it does. The chart checks values against its schema, so a misspelled one fails the install instead of being ignored.
+
+### Try Kaeso out
+
+`--set bundled.enabled=true` runs one copy each of PostgreSQL, ClickHouse and Valkey in the release, with passwords the chart makes. They have no replicas and no backups. With them and `mail.transport=log`, Kaeso needs nothing outside the cluster but the Ingress that reaches `publicUrl`.
+
+The bundled PostgreSQL and ClickHouse run as root with the capabilities the Compose package gives them, so a namespace that enforces the restricted Pod Security Standard refuses each of them unless it makes an exception. The bundled Valkey runs as its image's own user and passes the standard, as the rest of the chart does. Bundling fewer stores means fewer exceptions.
+
+`networkPolicy.enabled: true` gives each bundled store a NetworkPolicy. PostgreSQL and ClickHouse take connections on their own port only from the gateway and the migration Job, Valkey only from the gateway, so no other pod in the cluster reaches them, in this namespace or another. No store opens a connection itself. List more peers that may reach the stores, such as a backup job, in `networkPolicy.storeClients`. The policies need a network plugin that enforces them, and they leave stores of your own, the gateway and the console as they are.
+
+### Bundle some stores
+
+`bundled.postgres.enabled`, `bundled.clickhouse.enabled` and `bundled.valkey.enabled` bundle one store each. A store whose own switch is unset follows `bundled.enabled`, so `bundled.enabled: true` still bundles all three, and `bundled.clickhouse.enabled: false` beside it bundles the other two. Every store the chart doesn't bundle takes its URL from `<store>.existingSecret`, as in step 2. ClickHouse may have neither, and then Kaeso keeps no request logs. A store that is both bundled and given a Secret fails the install with a message that names both values.
+
+Your own PostgreSQL and Valkey, such as managed services, with a bundled ClickHouse for the request logs:
+
+```yaml title="values.yaml"
+bundled:
+  clickhouse:
+    enabled: true
+postgres: { existingSecret: kaeso-stores, key: postgres }
+valkey: { existingSecret: kaeso-stores, key: valkey }
+```
+
+Your own PostgreSQL and Valkey and no ClickHouse, so no request logs:
+
+```yaml title="values.yaml"
+postgres: { existingSecret: kaeso-stores, key: postgres }
+valkey: { existingSecret: kaeso-stores, key: valkey }
+```
+
+An upgrade that switches one bundled store to your own leaves the other stores, their data and their passwords as they were. It removes the switched store's StatefulSet but keeps its volume, and `<release>-generated` keeps its password, so bundling it again finds its data. The chart doesn't move data: copy it into your own store first ([backups](../backups.md)).
+
+An install or upgrade that starts a bundled PostgreSQL or ClickHouse, for the first time or again, runs the migration Job after the gateways change, because the store starts with the release. The new gateways migrate it as they start. Make such an upgrade on its own, not together with a new Kaeso version.
+
+## Master keys
+
+The master keys encrypt provider keys and other secrets at rest ([backups and master keys](../backups.md)). Without `masterKeys.existingSecret`, the chart makes one on the first install, keeps it in `<release>-generated` on every upgrade, and leaves that Secret behind on `helm uninstall`. Copy it into a password manager:
+
+```bash
+kubectl --namespace kaeso get secret kaeso-generated -o jsonpath='{.data.master-keys}' | base64 -d
+```
+
+A tool that renders the chart without the cluster, such as Argo CD, can't see the key it made last time. Give it a Secret of your own instead, with `master-key generate`'s output under `masterKeys.key`:
+
+```bash
+kubectl --namespace kaeso create secret generic kaeso-master-keys \
+  --from-literal=master-keys="$(docker run --rm --log-driver none ghcr.io/logicplanes/kaeso-gateway:{{version}} master-key generate)"
+```
+
+The gateway reads the keys as the file `KAESO_MASTER_KEYS_FILE` names, never from an environment variable.
+
+## Routing and long streams
+
+The Ingress sends `/v1`, `/v1beta`, `/v2`, `/platform`, `/mcp`, `/oauth`, `/ingest`, `/.well-known/oauth-authorization-server` and `/.well-known/oauth-protected-resource` to the gateway and every other path to the console, as Caddy does in the Compose package. TLS comes from `ingress.tls.secretName`, or from the cert-manager issuer in `ingress.tls.certManager.issuer`.
+
+Streams can stay silent for minutes, and image and audio uploads run to 64 MiB. With an `ingress.className` that contains `nginx`, the chart sets ingress-nginx's timeouts from `ingress.streamTimeoutSeconds`, raises its body limit to 64 MiB and turns its buffering off. Other controllers take the same in their own annotations, under `ingress.annotations` ([long streams](../domains-and-tls.md#long-streams)).
+
+For the Gateway API, set `httpRoute.enabled` and `httpRoute.parentRefs` to your Gateway, and `ingress.enabled` to false. `httpRoute.timeouts`, such as `{ request: "0s" }`, turns the route's timeout off where your implementation supports it.
+
+## Settings
+
+The chart sets what Kubernetes decides, and you set the rest:
+
+- `gateway.env` takes [settings](../configuration.md#settings) as variables, such as `KAESO_CORS_ALLOWED_ORIGINS`; `gateway.extraEnv` and `gateway.extraEnvFrom` take them in Kubernetes' own form, such as from a Secret.
+- `gateway.config` takes settings in the configuration file's form, such as `{ upstream: { request_timeout: 900s } }`. The chart renders it to a TOML file and restarts the gateways when it changes.
+- `gateway.trustedProxies` names the networks whose `X-Forwarded-For` the gateway believes. Its default covers the private ranges most pod networks use; name your ingress controller's pod network to be exact.
+- `searchEngines: true` lets search engines and AI crawlers index the sign-in page ([search engines](../domains-and-tls.md#search-engines)). The chart passes it to the gateway and the console, and refuses `KAESO_SEARCH_ENGINES` in `gateway.env` and `search_engines` in `gateway.config`, which would reach the gateway alone.
+- `serviceAccount.annotations` gives the pods a cloud identity, such as `eks.amazonaws.com/role-arn`.
+
+The chart sets `KAESO_UPDATES_INSTALLED_WITH` to `helm`, so the console's **Updates** page shows `helm upgrade` instead of the installer.
+
+## Scale
+
+`gateway.replicaCount` sets the number of gateways, or `gateway.autoscaling.enabled` scales them between `minReplicas` and `maxReplicas` on CPU. Rollouts start a new gateway before an old one stops. A stopping gateway keeps taking connections for `gateway.preStopSeconds` while the Service drops it, then finishes its streams within `gateway.terminationGracePeriodSeconds`, 75 seconds ([scaling](../scaling.md)).
+
+## Usage spool
+
+Each gateway journals the usage it hasn't written to PostgreSQL yet in its [usage spool](../configuration.md#usage-spool), mounted at `/var/lib/kaeso/spool`, so a gateway container the kernel stops for running out of memory loses at most its last 50 milliseconds of usage. By default that is an `emptyDir`, which outlives a gateway container that restarts in its pod but not a pod a rollout replaces. To keep it across rollouts, create a ReadWriteMany PersistentVolumeClaim for every gateway to mount and name it:
+
+```yaml title="values.yaml"
+gateway:
+  usageSpool:
+    existingClaim: kaeso-usage-spool
+```
+
+## Metrics
+
+The gateway serves Prometheus metrics on port 9100 of the Service `<release>-gateway-metrics`. With the Prometheus Operator, `gateway.metrics.serviceMonitor.enabled` creates a `ServiceMonitor`, labelled with `gateway.metrics.serviceMonitor.labels` for the Prometheus that should find it ([health and metrics](../monitoring.md)).
+
+## Upgrade
+
+1. Read the release notes and [back up](../backups.md) the stores.
+2. Upgrade:
+
+   ```bash
+   helm upgrade kaeso oci://ghcr.io/logicplanes/charts/kaeso --version <version> \
+     --namespace kaeso --reset-then-reuse-values --wait
+   ```
+
+The migration Job runs first, once, unless the upgrade starts a bundled store ([bundle some stores](#bundle-some-stores)); the gateways roll over to the new release after it succeeded, and an upgrade whose migration fails changes nothing. A release whose notes ask for steps by hand, or a new major version, can also ask that no old gateway runs while it migrates: then scale the gateways to 0 with `kubectl --namespace kaeso scale deployment/kaeso-gateway --replicas 0` before you upgrade. The console's **Updates** page says when a release asks for that ([upgrades](../upgrades.md)).
+
+## Uninstall
+
+`helm uninstall kaeso --namespace kaeso` removes the workloads. It keeps the Secret `<release>-generated` with the master keys, and the bundled stores' volumes, so installing again in the namespace finds both.
+
+## What was validated
+
+CI renders the chart with its default values, its bundled values and every mix of bundled stores and stores of your own, and checks the manifests against Kubernetes' schemas. On a kind cluster it installs the chart with the bundled stores and the images of the change, opens the setup link, sends a request to a mock provider and finds it in the request log, then upgrades while requests keep running and checks that none failed. With NetworkPolicies on, it checks that a pod with the gateway's labels reaches each bundled store and one with the migration's reaches PostgreSQL and ClickHouse, while a pod without those labels, or with them in another namespace, reaches none. It then switches Valkey to one of its own and checks that the other stores kept their data and passwords, and turns the bundled ClickHouse off and on again and finds the earlier requests in it. A second install bundles only Valkey, with its NetworkPolicy, in a namespace that enforces the restricted Pod Security Standard, and serves a request with PostgreSQL and ClickHouse of its own (`e2e/kubernetes`). The chart has not been installed on a managed cluster such as EKS, GKE or AKS.
+
+## Next steps
+
+- [Upgrades](../upgrades.md): Read what a release changes before you upgrade.
+- [Scaling](../scaling.md): Choose the number of gateways.
+- [Health and metrics](../monitoring.md): Watch the gateways.
+- [Backups and master keys](../backups.md): Keep the master keys and the stores safe.

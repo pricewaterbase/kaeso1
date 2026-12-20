@@ -1,0 +1,281 @@
+import { screen, waitFor, within } from "@testing-library/react";
+import { describe, expect, it } from "vitest";
+import { signedIn } from "~/test/fixtures";
+import { projectData, projectPath } from "~/test/fixtures/project";
+import { SESSION, clientGroup, logEntry, logRow, logsData } from "~/test/fixtures/project-logs";
+import { apiError, on, requests } from "~/test/network";
+import { renderApp } from "~/test/render";
+import { agentLabel, agentRows, promptRows, requestClassLabel, shortId } from "./client-sessions";
+
+const PROMPT = "0d6a9f6e-5b7f-4a0e-9a3c-6f1e2b8d4c21";
+const AGENT = "agent-7c2e";
+const LOGS = "orgs/:org/projects/:project/logs";
+const SESSIONS = "orgs/:org/projects/:project/logs/sessions";
+const lastQuery = (path: string) => Object.fromEntries(requests("GET", path).at(-1)?.query ?? []);
+const sessionQueries = () => requests("GET", SESSIONS).map((r) => Object.fromEntries(r.query));
+
+const session = { id: SESSION, prompt_id: PROMPT, agent_id: null, parent_agent_id: null, agent_type: null, request_class: "main" };
+const subagent = { ...session, agent_id: AGENT, agent_type: "Explore", request_class: "subagent" };
+
+describe("client sessions", () => {
+  it("names ids, agents and request kinds as people read them", () => {
+    expect(shortId(SESSION)).toBe("1f0c6a44");
+    expect(shortId("ac7d8409609d74763")).toBe("ac7d8409");
+    expect(shortId("team:reviewer@alpha")).toBe("team:reviewer@alpha");
+    expect(shortId("x".repeat(40))).toBe(`${"x".repeat(23)}…`);
+    expect(agentLabel(null, null)).toBe("Main agent");
+    expect(agentLabel(AGENT, "Explore")).toBe("Explore · agent-7c2e");
+    expect(agentLabel(AGENT, null)).toBe("agent-7c2e");
+    expect(requestClassLabel("compaction")).toBe("Compaction");
+    expect(requestClassLabel("auxiliary")).toBe("Side request");
+    expect(requestClassLabel("planning")).toBe("planning");
+  });
+
+  it("sums up a session in numbers and lays its prompts, then its agents, on one time axis, each a click from its requests", async () => {
+    signedIn();
+    projectData();
+    logsData({
+      rows: [logRow({ client_session: session }), logRow({ id: "req_0002", client_session: subagent })],
+      sessions: {
+        session: [clientGroup({ failed: 0 })],
+        prompt: [
+          clientGroup({ id: PROMPT, requests: 9, cost: "1.2", converted_cost: "1.2", request_classes: ["zeta", "subagent", "alpha", "main"] }),
+          clientGroup({
+            id: null,
+            requests: 3,
+            failed: 1,
+            cost: "0.084",
+            converted_cost: "0.084",
+            first_at: "2026-10-15T11:40:00Z",
+            ended_at: "2026-10-15T11:40:04Z",
+            request_classes: ["compaction", "auxiliary"],
+          }),
+        ],
+        agent: [
+          clientGroup({ id: null, requests: 8, cost: "0.9", converted_cost: "0.9" }),
+          clientGroup({
+            id: AGENT,
+            agent_type: "Explore",
+            requests: 4,
+            cost: "0.384",
+            converted_cost: "0.384",
+            cost_unknown: 1,
+            first_at: "2026-10-15T11:21:00Z",
+            ended_at: "2026-10-15T11:30:00Z",
+            models: ["claude-haiku-4-5"],
+          }),
+          clientGroup({ id: "agent-41b9", agent_type: "general-purpose", parent_agent_id: AGENT, requests: 2, request_classes: ["subagent"] }),
+        ],
+      },
+    });
+    const { user, router } = await renderApp(projectPath(`logs?client_session=${SESSION}`));
+
+    await waitFor(() => expect(lastQuery(LOGS)).toMatchObject({ client_session: SESSION }));
+    expect(await screen.findByText("Claude Code session 1f0c6a44")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /Claude Code session 1f0c6a44.*\$1\.28/ })).toBeInTheDocument();
+    const stats = await screen.findByRole("list", { name: "The session in numbers" });
+    await waitFor(() => expect(within(stats).getAllByRole("listitem")[0]).toHaveTextContent("$1.28"));
+    const [spent, requests, tokens, time] = within(stats).getAllByRole("listitem") as [HTMLElement, HTMLElement, HTMLElement, HTMLElement];
+    expect(spent).toHaveTextContent(/Cost.*\$1\.28/);
+    await waitFor(() => expect(requests).toHaveTextContent(/Requests.*12.*1 prompt · 3 agents/));
+    expect(tokens).toHaveTextContent(/Tokens.*272\.6K.*93% of input read from the cache/);
+    expect(time).toHaveTextContent(/Time.*38 min 42 s.*Started 15 Oct 2026/);
+    expect(sessionQueries()).toContainEqual(expect.objectContaining({ client_session: SESSION, by: "prompt", sort: "started" }));
+    expect(sessionQueries()).toContainEqual(expect.objectContaining({ client_session: SESSION, by: "agent", sort: "started" }));
+
+    const prompts = await screen.findByRole("group", { name: "By prompt" });
+    await waitFor(() => expect(within(prompts).getAllByRole("listitem")).toHaveLength(2));
+    const [first, untied] = within(prompts).getAllByRole("button") as [HTMLElement, HTMLElement];
+    expect(first).toHaveTextContent(/Prompt 1.*9 requests.*Started after 0 s.*93%.*\$1\.20/);
+    expect(untied).toHaveTextContent(/Without a prompt.*1 failed.*3 requests · 272\.6K tokens · Compaction, Side request.*Started after 20 min.*took 4 s.*7%/);
+    expect(first).toHaveAttribute("aria-pressed", "false");
+    await user.click(first);
+    await waitFor(() => expect(router.state.location.search).toEqual({ client_session: SESSION, client_prompt: PROMPT }));
+    await waitFor(() => expect(lastQuery(LOGS)).toMatchObject({ client_session: SESSION, client_prompt: PROMPT }));
+    expect(sessionQueries().every((q) => q.client_prompt === undefined)).toBe(true);
+    await waitFor(() => expect(within(screen.getByRole("group", { name: "By prompt" })).getAllByRole("button")[0]).toHaveAttribute("aria-pressed", "true"));
+    await user.click(within(screen.getByRole("group", { name: "By prompt" })).getAllByRole("button")[0] as HTMLElement);
+    await waitFor(() => expect(router.state.location.search).toEqual({ client_session: SESSION }));
+
+    await user.click(screen.getByRole("radio", { name: "By agent" }));
+    const agents = await screen.findByRole("group", { name: "By agent" });
+    await waitFor(() => expect(within(agents).getAllByRole("listitem")).toHaveLength(3));
+    const [main, explore, nested] = within(agents).getAllByRole("button") as [HTMLElement, HTMLElement, HTMLElement];
+    expect(main).toHaveTextContent(/Main agent.*8 requests.*claude-opus-4-1 · Claude Code/);
+    expect(explore).toHaveTextContent(
+      /Explore.*4 requests · 272\.6K tokens · claude-haiku-4-5 · agent-7c2e.*Started after 1 min.*took 9 min.*At least \$0\.384/,
+    );
+    expect(nested).toHaveTextContent(/general-purpose.*2 requests · 272\.6K tokens · claude-opus-4-1 · agent-41b9/);
+    await user.click(explore);
+    await waitFor(() => expect(router.state.location.search).toEqual({ client_session: SESSION, client_agent: AGENT }));
+    await user.click(within(screen.getByRole("group", { name: "By agent" })).getAllByRole("button")[1] as HTMLElement);
+    await waitFor(() => expect(router.state.location.search).toEqual({ client_session: SESSION }));
+
+    await user.click(screen.getByRole("radio", { name: "By prompt" }));
+    expect(await screen.findByRole("group", { name: "By prompt" })).toBeInTheDocument();
+  });
+
+  it("opens on the agents when the address names one", async () => {
+    signedIn();
+    projectData();
+    logsData({
+      rows: [logRow({ client_session: subagent })],
+      sessions: { session: [clientGroup()], agent: [clientGroup({ id: AGENT, agent_type: "Explore" })] },
+    });
+    await renderApp(projectPath(`logs?client_session=${SESSION}&client_agent=${AGENT}`));
+    const agents = await screen.findByRole("group", { name: "By agent" });
+    await waitFor(() => expect(within(agents).getByRole("button")).toHaveAttribute("aria-pressed", "true"));
+    expect(screen.getByRole("radio", { name: "By agent" })).toBeChecked();
+  });
+
+  it("nests every agent under the one that started it, the main agent first, and keeps one whose parent is gone", () => {
+    const rows = agentRows(
+      [
+        clientGroup({ id: "b", agent_type: "Plan", first_at: "2026-10-15T11:30:00Z" }),
+        clientGroup({ id: null }),
+        clientGroup({ id: "a", agent_type: "Explore" }),
+        clientGroup({ id: "c", parent_agent_id: "a" }),
+        clientGroup({ id: "d", parent_agent_id: "gone" }),
+        clientGroup({ id: "e", parent_agent_id: "e" }),
+      ],
+      2.568,
+    );
+    expect(rows.map((r) => [r.id, r.label, r.depth])).toEqual([
+      ["", "Main agent", 0],
+      ["b", "Plan", 1],
+      ["a", "Explore", 1],
+      ["c", "c", 2],
+      ["d", "d", 1],
+      ["e", "e", 1],
+    ]);
+    expect(rows[0]?.share).toBe(0.5);
+    expect(agentRows([clientGroup({ id: "a" }), clientGroup({ id: "c", parent_agent_id: "a" })], 0).map((r) => [r.id, r.depth, r.share])).toEqual([
+      ["a", 0, undefined],
+      ["c", 1, undefined],
+    ]);
+  });
+
+  it("numbers prompts in the order they were typed and puts the requests of no prompt last, faint and unnumbered", () => {
+    const rows = promptRows([clientGroup({ id: "p1" }), clientGroup({ id: null, request_classes: [] }), clientGroup({ id: "p2" })], 1.284);
+    expect(rows.map((r) => [r.id, r.label, r.detail, r.quiet])).toEqual([
+      ["p1", "Prompt 1", "12 requests · 272.6K tokens", false],
+      ["p2", "Prompt 2", "12 requests · 272.6K tokens", false],
+      ["", "Without a prompt", "12 requests · 272.6K tokens", true],
+    ]);
+    expect(rows[0]?.start).toBe(Date.parse("2026-10-15T11:20:00Z"));
+    expect(rows[0]?.end).toBe(Date.parse("2026-10-15T11:58:42Z"));
+  });
+
+  it("names the coding tool of a session's agents, such as OpenCode or Codex", () => {
+    const rows = agentRows(
+      [clientGroup({ id: null, clients: ["opencode"] }), clientGroup({ id: "thread-2", agent_type: "explorer", clients: ["codex"] })],
+      1.284,
+    );
+    expect(rows.map((r) => r.detail)).toEqual([
+      "12 requests · 272.6K tokens · claude-opus-4-1 · OpenCode",
+      "12 requests · 272.6K tokens · claude-opus-4-1 · thread-2 · Codex",
+    ]);
+    const two = agentRows([clientGroup({ id: null, clients: ["claude-code", "codex"] })], 1.284);
+    expect(two[0]?.detail).toBe("12 requests · 272.6K tokens · claude-opus-4-1 · Claude Code and Codex");
+    const unknown = agentRows([clientGroup({ id: null, clients: [] })], 1.284);
+    expect(unknown[0]?.detail).toBe("12 requests · 272.6K tokens · claude-opus-4-1");
+  });
+
+  it("says when a session's breakdown couldn't load, and keeps the list of its requests", async () => {
+    signedIn();
+    projectData();
+    logsData({ rows: [logRow({ client_session: session })] });
+    on("GET", SESSIONS, () => apiError(500, "internal_error", "The gateway hit an error."));
+    await renderApp(projectPath(`logs?client_session=${SESSION}`));
+    expect(await screen.findByText("The session's breakdown couldn't load.")).toBeInTheDocument();
+    expect(screen.getByText("Session 1f0c6a44")).toBeInTheDocument();
+    expect(await screen.findAllByRole("row", { name: /200 OK/ })).not.toHaveLength(0);
+  });
+
+  it("filters by session from the requests shown, and offers its prompts and agents once one is chosen", async () => {
+    signedIn();
+    projectData();
+    const compaction = { ...session, prompt_id: null, request_class: "compaction" };
+    logsData({
+      rows: [logRow({ client_session: session }), logRow({ id: "req_0002", client_session: subagent }), logRow({ id: "req_0003", client_session: compaction })],
+    });
+    const { user, router } = await renderApp(projectPath("logs"));
+    await screen.findAllByRole("row", { name: /200 OK/ });
+    await user.click(screen.getByRole("button", { name: "Add filter" }));
+    expect(screen.queryByRole("menuitem", { name: "Agent" })).not.toBeInTheDocument();
+    await user.click(await screen.findByRole("menuitem", { name: "Session" }));
+    await user.click(await screen.findByRole("menuitemradio", { name: "1f0c6a44" }));
+    await waitFor(() => expect(router.state.location.search).toEqual({ client_session: SESSION }));
+
+    await user.click(screen.getByRole("button", { name: "Add filter" }));
+    await user.click(await screen.findByRole("menuitem", { name: "User prompt" }));
+    const prompts = await screen.findAllByRole("menuitemradio");
+    expect(prompts).toHaveLength(1);
+    expect(prompts[0]).toHaveTextContent("0d6a9f6e");
+    await user.keyboard("{Escape}{Escape}");
+
+    await user.click(screen.getByRole("button", { name: "Add filter" }));
+    await user.click(await screen.findByRole("menuitem", { name: "Agent" }));
+    await user.click(await screen.findByRole("menuitemradio", { name: "Explore · agent-7c2e" }));
+    await waitFor(() => expect(router.state.location.search).toEqual({ client_session: SESSION, client_agent: AGENT }));
+
+    await user.click(screen.getByRole("button", { name: "Add filter" }));
+    await user.click(await screen.findByRole("menuitem", { name: "Request kind" }));
+    await user.click(await screen.findByRole("menuitemradio", { name: "Compaction" }));
+    await waitFor(() => expect(lastQuery(LOGS)).toMatchObject({ client_session: SESSION, client_agent: AGENT, client_request_class: "compaction" }));
+
+    const toolbar = screen.getByRole("toolbar", { name: "Filter requests" });
+    await user.click(within(toolbar).getByRole("button", { name: "Remove the Session filter" }));
+    await waitFor(() => expect(router.state.location.search).toEqual({ client_request_class: "compaction" }));
+  });
+
+  it("keeps a request kind from the address that Claude Code doesn't name, as it came", async () => {
+    signedIn();
+    projectData();
+    logsData({ rows: [logRow({ client_session: { ...session, request_class: "planning" } })] });
+    await renderApp(projectPath("logs?client_request_class=planning"));
+    await waitFor(() => expect(lastQuery(LOGS)).toMatchObject({ client_request_class: "planning" }));
+    const toolbar = screen.getByRole("toolbar", { name: "Filter requests" });
+    expect(within(toolbar).getByRole("group", { name: "Filter: Request kind" })).toHaveTextContent("planning");
+  });
+
+  it("names the main agent of a request that names only its session, and an agent without a type by its id", async () => {
+    signedIn();
+    projectData();
+    const bare = { id: SESSION, prompt_id: null, agent_id: null, parent_agent_id: null, agent_type: null, request_class: null };
+    const untyped = { ...bare, agent_id: AGENT };
+    logsData({
+      rows: [logRow({ client_session: bare }), logRow({ id: "req_0002", client_session: untyped })],
+      entries: [logEntry({ client_session: bare }), logEntry({ id: "req_0002", client_session: untyped })],
+    });
+    const { user } = await renderApp(projectPath("logs?log=req_0001"));
+    const sheet = await screen.findByRole("dialog");
+    expect(await within(sheet).findByText(SESSION)).toBeInTheDocument();
+    expect(within(sheet).getByText("Main agent")).toBeInTheDocument();
+    for (const label of ["User prompt", "Request kind", "Started by"]) expect(within(sheet).queryByText(label)).not.toBeInTheDocument();
+    await user.keyboard("j");
+    const next = await screen.findByRole("dialog");
+    expect(await within(next).findByRole("button", { name: "Show only this agent's requests" })).toBeInTheDocument();
+    expect(within(next).getAllByText(AGENT).length).toBeGreaterThan(0);
+    expect(within(next).queryByText("Main agent")).not.toBeInTheDocument();
+  });
+
+  it("shows a request's session, prompt and agent, each narrowing the list to the requests it shares", async () => {
+    signedIn();
+    projectData();
+    const nested = { ...subagent, parent_agent_id: "agent-41b9" };
+    logsData({ rows: [logRow({ client_session: nested })], entries: [logEntry({ client_session: nested })] });
+    const { user, router } = await renderApp(projectPath("logs?log=req_0001"));
+    const sheet = await screen.findByRole("dialog");
+    expect(await within(sheet).findByText(SESSION)).toBeInTheDocument();
+    expect(within(sheet).getByText(PROMPT)).toBeInTheDocument();
+    expect(within(sheet).getByText("Explore")).toBeInTheDocument();
+    expect(within(sheet).getByText("Subagent")).toBeInTheDocument();
+    expect(within(sheet).getByText("agent-41b9")).toBeInTheDocument();
+    await user.click(within(sheet).getByRole("button", { name: "Show only this agent's requests" }));
+    await waitFor(() => expect(router.state.location.search).toMatchObject({ client_session: SESSION, client_agent: AGENT }));
+    await user.click(within(sheet).getByRole("button", { name: "Show only the requests of this user prompt" }));
+    await waitFor(() => expect(router.state.location.search).toMatchObject({ client_session: SESSION, client_prompt: PROMPT }));
+    expect(router.state.location.search).not.toHaveProperty("client_agent");
+  });
+});

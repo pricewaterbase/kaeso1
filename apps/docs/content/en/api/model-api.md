@@ -1,0 +1,327 @@
+---
+title: Model API
+description: The endpoints apps call, how they authenticate and how they name models.
+order: 1
+---
+
+Apps call the model API with the official OpenAI and Anthropic SDKs, or with Google's Gen AI SDK: point the SDK at your install and pass a Kaeso API key. Kaeso translates each request into the format of the model's provider and the reply back, streams included.
+
+With the OpenAI SDK, this Chat Completions request is served by Claude:
+
+```bash tab="curl"
+curl https://kaeso.example.com/v1/chat/completions \
+  -H "Authorization: Bearer $KAESO_API_KEY" \
+  -H "content-type: application/json" \
+  -d '{
+    "model": "claude-haiku-4-5",
+    "messages": [
+      {"role": "user", "content": "Write a haiku about gateways."}
+    ]
+  }'
+```
+
+```python tab="Python"
+import os
+from openai import OpenAI
+
+client = OpenAI(
+    base_url="https://kaeso.example.com/v1",
+    api_key=os.environ["KAESO_API_KEY"],
+)
+
+completion = client.chat.completions.create(
+    model="claude-haiku-4-5",
+    messages=[{"role": "user", "content": "Write a haiku about gateways."}],
+)
+print(completion.choices[0].message.content)
+```
+
+```ts tab="TypeScript"
+import OpenAI from "openai";
+
+const client = new OpenAI({
+  baseURL: "https://kaeso.example.com/v1",
+  apiKey: process.env.KAESO_API_KEY,
+});
+
+const completion = await client.chat.completions.create({
+  model: "claude-haiku-4-5",
+  messages: [{ role: "user", content: "Write a haiku about gateways." }],
+});
+console.log(completion.choices[0].message.content);
+```
+
+With the Anthropic SDK, the same request in the Messages format:
+
+```bash tab="curl"
+curl https://kaeso.example.com/v1/messages \
+  -H "x-api-key: $KAESO_API_KEY" \
+  -H "anthropic-version: 2023-06-01" \
+  -H "content-type: application/json" \
+  -d '{
+    "model": "claude-haiku-4-5",
+    "max_tokens": 200,
+    "messages": [
+      {"role": "user", "content": "Write a haiku about gateways."}
+    ]
+  }'
+```
+
+```python tab="Python"
+import os
+from anthropic import Anthropic
+
+client = Anthropic(
+    base_url="https://kaeso.example.com",
+    api_key=os.environ["KAESO_API_KEY"],
+)
+
+message = client.messages.create(
+    model="claude-haiku-4-5",
+    max_tokens=200,
+    messages=[{"role": "user", "content": "Write a haiku about gateways."}],
+)
+print(message.content[0].text)
+```
+
+```ts tab="TypeScript"
+import Anthropic from "@anthropic-ai/sdk";
+
+const client = new Anthropic({
+  baseURL: "https://kaeso.example.com",
+  apiKey: process.env.KAESO_API_KEY,
+});
+
+const message = await client.messages.create({
+  model: "claude-haiku-4-5",
+  max_tokens: 200,
+  messages: [{ role: "user", content: "Write a haiku about gateways." }],
+});
+for (const block of message.content) {
+  if (block.type === "text") console.log(block.text);
+}
+```
+
+With Google's Gen AI SDK (`google-genai`), the same request in the Gemini format:
+
+```bash tab="curl"
+curl https://kaeso.example.com/v1beta/models/claude-haiku-4-5:generateContent \
+  -H "x-goog-api-key: $KAESO_API_KEY" \
+  -H "content-type: application/json" \
+  -d '{
+    "contents": [
+      {"role": "user", "parts": [{"text": "Write a haiku about gateways."}]}
+    ]
+  }'
+```
+
+```python tab="Python"
+import os
+from google import genai
+
+client = genai.Client(
+    api_key=os.environ["KAESO_API_KEY"],
+    http_options={"base_url": "https://kaeso.example.com"},
+)
+
+response = client.models.generate_content(
+    model="claude-haiku-4-5",
+    contents="Write a haiku about gateways.",
+)
+print(response.text)
+```
+
+```ts tab="TypeScript"
+import { GoogleGenAI } from "@google/genai";
+
+const ai = new GoogleGenAI({
+  apiKey: process.env.KAESO_API_KEY,
+  httpOptions: { baseUrl: "https://kaeso.example.com" },
+});
+
+const response = await ai.models.generateContent({
+  model: "claude-haiku-4-5",
+  contents: "Write a haiku about gateways.",
+});
+console.log(response.text);
+```
+
+| SDK | Base URL | Sends the key as |
+| --- | --- | --- |
+| OpenAI | `https://kaeso.example.com/v1` | `Authorization: Bearer` |
+| Anthropic | `https://kaeso.example.com` | `x-api-key` |
+| Google Gen AI (`google-genai`) | `https://kaeso.example.com` | `x-goog-api-key` |
+
+Any format reaches any generation model in the project's catalogue, so a Gemini app can call Claude and an OpenAI app a Gemini model. [Calling models](../get-started/calling-models.md) shows streaming and more of each SDK.
+
+## Endpoints
+
+| Method and path | Format |
+| --- | --- |
+| `POST /v1/chat/completions` | OpenAI Chat Completions |
+| `POST /v1/responses` | OpenAI Responses |
+| `POST /v1/responses/input_tokens` | OpenAI Responses, counting input tokens |
+| `GET /v1/responses/{response_id}`, `DELETE /v1/responses/{response_id}` | OpenAI Responses, a response the provider keeps for the project ([stored responses](../console/organizations-and-projects.md#stored-responses)) |
+| `POST /v1/embeddings` | OpenAI Embeddings |
+| `POST /v1/rerank`, `POST /v2/rerank` | Cohere Rerank ([Rerank API](rerank.md)) |
+| `POST /v1/feedback` | Kaeso's own: a feedback score for a logged request ([feedback scores](replies.md#feedback-scores)) |
+| `POST /v1/images/generations`, `POST /v1/images/edits`, `POST /v1/images/variations` | OpenAI Images ([Images API](images.md)) |
+| `POST /v1/audio/speech` | OpenAI Speech ([Audio API](audio.md)) |
+| `POST /v1/audio/transcriptions`, `POST /v1/audio/translations` | OpenAI Transcriptions ([Audio API](audio.md)) |
+| `GET /v1/realtime`, a WebSocket | OpenAI Realtime ([realtime sessions](realtime.md)) |
+| `POST /v1/videos`, `GET /v1/videos`, `GET /v1/videos/{video_id}`, `DELETE /v1/videos/{video_id}`, `GET /v1/videos/{video_id}/content`, `POST /v1/videos/{video_id}/remix` | OpenAI Videos ([Videos API](videos.md)) |
+| `POST /v1/files`, `GET /v1/files/{file_id}`, `DELETE /v1/files/{file_id}`, `GET /v1/files/{file_id}/content`, `POST /v1/batches`, `GET /v1/batches`, `GET /v1/batches/{batch_id}`, `POST /v1/batches/{batch_id}/cancel` | OpenAI Batch and Files ([Batches API](batches.md)) |
+| `POST /v1/messages/batches`, `GET /v1/messages/batches`, `GET /v1/messages/batches/{message_batch_id}`, `POST /v1/messages/batches/{message_batch_id}/cancel`, `DELETE /v1/messages/batches/{message_batch_id}`, `GET /v1/messages/batches/{message_batch_id}/results` | Anthropic Message Batches ([Message Batches API](message-batches.md)) |
+| `POST /v1/decisions` | OpenAI Decisions, or Gemini Decisions with Gemini's key ([Decisions API](decisions.md)) |
+| `POST /v1/systemone` | System One ([Decisions API](decisions.md)) |
+| `POST /v1/text-to-speech/{voice_id}`, `/v1/text-to-dialogue`, `/v1/sound-generation`, `/v1/music`, `/v1/voice-changer/{voice_id}`, `/v1/speech-to-text`, `/v1/flows/image`, `GET /v1/voices`, `/v2/voices` | ElevenLabs ([ElevenLabs API](elevenlabs.md)) |
+| `POST /v1/messages` | Anthropic Messages |
+| `POST /v1/messages/count_tokens` | Anthropic Messages, counting tokens |
+| `GET /v1/models` | The models the key may call ([listing models](#listing-models)) |
+| `GET /v1/models/{model}` | One of them |
+| `POST /v1beta/models/{model}:generateContent` | Gemini |
+| `POST /v1beta/models/{model}:streamGenerateContent?alt=sse` | Gemini, streamed |
+| `POST /v1beta/models/{model}:countTokens` | Gemini, counting tokens |
+| `POST /v1beta/models/{model}:embedContent` | Gemini embeddings |
+| `POST /v1beta/models/{model}:batchEmbedContents` | Gemini embeddings, several inputs |
+| `GET /v1beta/models` | The models the key may call, in the Gemini format |
+| `GET /v1beta/models/{model}` | One of them, in the Gemini format |
+| `POST /v1beta/decisions` | Gemini Decisions ([Decisions API](decisions.md)) |
+
+Kaeso serves Gemini's paths under `/v1` too, as Google does: `google-genai` 3 and later call `/v1` by default, earlier releases `/v1beta`. `POST /v1/models/{model}:{method}` is always Gemini. `GET /v1/models`, `GET /v1/models/{model}` and `POST /v1/decisions` answer in the Gemini format when the request carries Gemini's key, `x-goog-api-key` or `?key=`, and no `Authorization` header. In a Gemini path, `{model}` is any [model name](#model-names), such as `claude-haiku-4-5`.
+
+`/v1/embeddings`, `:embedContent` and `:batchEmbedContents` serve only embeddings models, which only some [providers](../concepts/provider-apis.md) offer, and embeddings models serve no other endpoint. Kaeso answers 400 to a request that mixes them. Likewise, `/v1/decisions`, `/v1/systemone` and `/v1beta/decisions` serve only decision models, and a model that only makes decisions serves no other endpoint ([Decisions API](decisions.md)). `/v1/rerank` serves only rerank models, and they serve no other endpoint ([Rerank API](rerank.md)). A transcription model serves only the transcription endpoints: `/v1/audio/transcriptions`, `/v1/audio/translations`, and ElevenLabs' `/v1/speech-to-text` and its realtime WebSocket `/v1/speech-to-text/realtime`. A request with audio also reaches some of them when both the app and Kaeso use Chat Completions or Gemini, within the limits the [Audio API](audio.md#transcription-and-translation) names.
+
+Any other path under `/v1` gets 404, and a known path called with the wrong method gets 405. Both errors are in the Anthropic format when the request has an `anthropic-version` header, in ElevenLabs' format when it has an `xi-api-key` header, in the Gemini format when it has Gemini's key, and in the OpenAI format otherwise.
+
+Under `/v1beta`, and for Gemini calls under `/v1`, every error is in the Gemini format. Other methods, such as `batchGenerateContent`, and other paths, such as files or cached contents, get 404. A known path called with the wrong method gets 405. A call takes only the query parameters `key` and `alt`, and any other gets 400.
+
+### Listing models
+
+`GET /v1/models` chooses its format the same way: Anthropic's with an `anthropic-version` header, ElevenLabs' with an `xi-api-key` header ([ElevenLabs API](elevenlabs.md#endpoints)), Gemini's with Gemini's key and no `Authorization` header. `GET /v1beta/models` always answers in the Gemini format and names each model `models/<name>`. The list holds the catalogue's models that the key may call, followed by the project's aliases that point at them. Each model is listed by its own id, or as `provider/model` when its own id doesn't lead to it, for example when another provider serves the same id ([model names](#model-names)). The list leaves out a model that the provider doesn't serve to the project's provider key ([availability](../console/models-and-aliases.md#availability)). It also leaves out a retired model, unless the project answers its requests with the replacement and the key may call that ([after the shutdown](../concepts/model-lifecycle.md#after-the-shutdown)). Such a model is listed with the details of its replacement, which answers and bills its requests. A coding tool's model picker then offers only models that answer.
+
+| | OpenAI format | Anthropic format | Gemini format |
+| --- | --- | --- | --- |
+| Paging | None; one answer holds every model | `limit` (1 to 1000, default 20), `after_id` or `before_id` | `pageSize` (default 50), and `pageToken` with the `nextPageToken` of the page before |
+| Deprecated models | Not marked | `lifecycle: "deprecated"`, as KPMR marks them | Not marked |
+| What a model is | `name`, `context_length`, `top_provider.max_completion_tokens`, `architecture`, `supported_parameters` and `pricing`, as OpenRouter's list names them | `display_name`, `max_input_tokens`, `max_tokens` | `displayName`, `inputTokenLimit`, `outputTokenLimit` |
+
+In the OpenAI format, each model describes itself in the fields of [OpenRouter's model list](https://openrouter.ai/docs/api-reference/models/get-models), which chat apps and coding tools read to name models, size their context and tell chat models from image or voice models:
+
+```json
+{"id": "grok-4.7", "object": "model", "created": 1789948800, "owned_by": "xai", "shutdown_date": null,
+ "name": "Grok 4.7", "context_length": 500000,
+ "architecture": {"modality": "text+image+pdf->text", "input_modalities": ["text", "image", "pdf"], "output_modalities": ["text"]},
+ "pricing": {"prompt": "0.000002", "completion": "0.000006", "input_cache_read": "0.0000005"},
+ "top_provider": {"context_length": 500000, "max_completion_tokens": 500000},
+ "supported_parameters": ["tools", "tool_choice", "reasoning", "reasoning_effort", "response_format", "structured_outputs", "temperature"]}
+```
+
+The values come from the project's catalogue, overrides included; an alias shows those of the model it lists. `pricing` holds the base prices Kaeso costs a request at, in USD per token: `prompt`, `completion`, `input_cache_read`, `input_cache_write` and `internal_reasoning`. Prices for long prompts and prices per image, second or character aren't listed. `supported_parameters` names the request fields the catalogue says the model takes:
+
+- `tools` and `tool_choice`;
+- `reasoning` for a model that reasons, and `reasoning_effort` when it has effort levels;
+- `response_format` and `structured_outputs` (JSON Schema output);
+- `temperature`.
+
+A model that makes no content lists what it makes as its output modality, in OpenRouter's words, as its model list with `?output_modalities=all` writes them: `embeddings`, `rerank` or `decisions`. A field the catalogue doesn't know is left out.
+
+`GET /v1/models/{model}` and `GET /v1beta/models/{model}` take any [model name](#model-names). They answer 404 when the model isn't in the catalogue, the key may not use it, or the provider doesn't serve it, and 410 for a retired model nothing answers in its place, as a request would.
+
+## Keys
+
+Send an API key with inference access in one of these headers, on any endpoint:
+
+```text
+Authorization: Bearer sk-kso-…
+x-api-key: sk-kso-…
+x-goog-api-key: sk-kso-…
+xi-api-key: sk-kso-…
+```
+
+When a request sends several, `x-api-key` wins, then `x-goog-api-key`, then `xi-api-key`, then `Authorization`. On Gemini's paths, under `/v1beta` and `/v1`, the key can also come in the query, as `?key=sk-kso-…`, as in Google's REST examples. Kaeso uses it only when no header carries a key, and the query key never reaches the logs or the provider. The key decides the project. It acts with the rights and model access of its member or service account, which needs the right `api.request`.
+
+Kaeso refuses keys with platform access only, and organization platform keys (`sk-kso-org-…`), with 403: they never call models. [API keys](../console/api-keys.md) explains how to create and limit keys.
+
+A project can also take access tokens from its organization's OIDC provider, so each person's requests count as theirs. Send the token in `Authorization: Bearer <token>` and the project ID in `x-kaeso-project`. Tokens call model lists, Chat Completions, embeddings, images and the Responses API, which keeps nothing at the provider for them: leave `store` out or set it to false. [Count each person's chats as theirs](../get-started/coding-tools.md#count-each-persons-chats-as-theirs) sets this up for Open WebUI.
+
+## Model names
+
+A request names a model in one of three forms. Kaeso looks in the project's catalogue in this order:
+
+| Form | Example |
+| --- | --- |
+| An alias of the project | `fast` |
+| The provider and the model | `anthropic/claude-haiku-4-5` |
+| The model's own id | `claude-haiku-4-5` |
+
+A name that matches none of them exactly is spelled out as an alias's name, so `Opus 5.5` reaches the alias `opus-5.5` ([names as apps show them](../console/aliases.md#names-as-apps-show-them)).
+
+Kaeso answers 404 for a model outside the catalogue and for one the key or its member may not use. Both get the same message, so a key can't learn which other models the project has. When several providers in the project serve the same model id, the plain id gets 400 with a message that names the providers; send `provider/model` instead. A name that two aliases spell alike gets 404 with the aliases it could mean. [Models and aliases](../console/models-and-aliases.md) explains the catalogue.
+
+## Request bodies
+
+Kaeso reads a request body sent with `Content-Encoding: gzip`, `x-gzip` or `zstd`, as some SDKs send larger bodies. It decodes the body before it checks and translates it, so the provider gets the request uncompressed, and a request log that keeps content shows the decoded body. The body limit counts the decoded size, so a body that decodes to more gets 413 ([body limits](../self-hosting/configuration.md#request-and-response-bodies)).
+
+A body takes one encoding. Any other, such as `br`, and two at once, such as `gzip, zstd`, get 415 in the app's format. A body that doesn't decode gets 400.
+
+A body over the limit gets 413 in the app's format. Before it answers, Kaeso reads the rest of a body it refused, such as for a key that isn't valid or a method the path doesn't take, up to 1 GiB and within the body read deadline ([`server.body_read_deadline`](../self-hosting/configuration.md#listening)). A proxy in front of Kaeso, such as Traefik, then passes the answer on instead of answering 502 itself. A body that declares more than 1 GiB isn't read, and a client that sends `Expect: 100-continue` and waits gets a refusal before it sends the body.
+
+## Streaming
+
+Ask for a stream as the format does, with `"stream": true`. The reply is a server-sent event stream in the app's format.
+
+A Gemini app calls `:streamGenerateContent?alt=sse` instead, as `google-genai` does. Kaeso streams Gemini replies only as server-sent events, so a stream without `alt=sse` gets 400.
+
+- **Keepalives.** After 15 seconds without output, Kaeso writes a keepalive that the SDKs ignore: an SSE comment line in the OpenAI formats, a `ping` event in the Anthropic format, and a blank line in the Gemini format, because `google-genai` reads every other line as JSON. `KAESO_STREAMS_KEEPALIVE_INTERVAL` changes the interval or turns these off ([streams to apps](../self-hosting/configuration.md#streams-to-apps)). Kaeso also writes one, whatever the interval, while the provider streams something the app's format can't show, such as Claude's thinking for an OpenAI Chat app, once 1,024 bytes of it have built up.
+- **Failures.** Kaeso starts the stream at the provider's first output, or when the first keepalive is due. When the provider's stream fails before that, the app gets the error with its status, such as 429, as for a request that isn't streamed. A stream can't change its status once it has started: when the provider fails later, or ends the stream before the reply is complete, the stream ends with an error event in the app's format.
+- **Disconnects.** When the app disconnects before the stream's last event, Kaeso stops the provider's request at once and charges what was used. A request Kaeso hadn't sent yet costs nothing. Once it is sent, the provider may already be reading the prompt, and Anthropic bills a call its client leaves part way. Kaeso then charges the input the provider reported, or an estimate of it. Input that the same key sent the same model within the last five minutes is estimated as a cache read, since the provider reads it from its prompt cache. A stream whose last event reached the app counts as finished, even when the app disconnects right after it.
+
+## Realtime sessions
+
+Kaeso serves OpenAI's Realtime API over a WebSocket at `GET /v1/realtime`. [Realtime sessions](realtime.md) shows how to connect, how a session counts against limits and costs, and what isn't served.
+
+## Keeping content out of the log
+
+A project that logs content can keep one request's content out of the [request log](../console/request-logs.md) with the header `kaeso-log-content: off`, such as a prompt with a customer's payment details. The log still holds the request's metadata, such as the model, tokens, cost, status, timing and key, but not what the app sent or got back, nor its media. The header only turns content off, never on, and any other value answers 400. It doesn't keep the reply out of the [response cache](#response-cache); add `Cache-Control: no-store` for that.
+
+## Timeouts
+
+A request can shorten how long Kaeso waits for the provider with the header `kaeso-timeout`, in seconds from 1 to 3600, such as `kaeso-timeout: 20` for an app that waits 20 seconds at most. It lowers the wait for the first byte, and for a reply that isn't streamed the wait for the whole reply, below the install's and the model's, but never raises them; a stream's idle timeout stays. Behind an [alias route](../concepts/alias-routes.md), it applies to every step the request reaches: a step that runs out fails as `unavailable` with 504, so a route that falls back on `unavailable` moves on and answers in time. Another value answers 400. The SDKs' own `timeout` closes the connection instead, so the app never gets the fallback's answer.
+
+An app can tag a request with the header `kaeso-tags`, a comma-separated list such as `kaeso-tags: checkout,eval-42`, to tell its traffic apart below the key: one feature from another, or an evaluation run from production. A request takes up to 10 tags, each 1 to 64 lowercase letters, digits, `.`, `_`, `:` and `-`; anything else is refused with status 400 in the app's format, naming the header, so a tag is never dropped silently. The [request log](../console/request-logs.md) keeps the tags with the request's metadata, its `tag` filter finds the requests with one, and the export has them. Anyone who may see the log's metadata sees the tags, so don't put personal data in them.
+
+An app names a prompt of the project's library with the headers `kaeso-prompt` and `kaeso-prompt-variables`, or in a Responses request's `prompt` field, and Kaeso fills it in ([prompts in requests](prompts.md)).
+
+## Reasoning across tool calls
+
+Chat Completions has no field for a model's reasoning, and the Gemini format has none for another provider's reasoning. When a Chat Completions or Gemini app calls a model served through another format, Kaeso keeps the model's reasoning before each tool call. It adds the reasoning back on the app's next turn ([format translation](../concepts/format-translation.md#chat-completions)). Gemini's own thought signatures go back and forth unchanged when a Gemini app calls a Gemini model.
+
+## Response cache
+
+A project can answer a repeated identical request from a stored reply ([response cache](../console/response-cache.md)). Send `Cache-Control: no-cache` to ask the provider again and store the new reply, `Cache-Control: no-store` to skip the cache for that request, `Cache-Control: max-age=60` to take only a reply stored in the last minute, or `Cache-Control: only-if-cached` to answer from the cache or with 504, never calling the provider.
+
+## Costs, headers and feedback
+
+Replies carry Kaeso's own headers, such as `kaeso-request-id`, and their cost in the usage. Apps score a reply with `POST /v1/feedback`. [Costs, headers and feedback](replies.md) covers all three.
+
+## Calling from a browser
+
+A browser lets a web page call another origin only when that origin answers with CORS headers. Kaeso sends none until `KAESO_CORS_ALLOWED_ORIGINS` lists the origins of your web apps, such as `https://app.example.com,http://localhost:5173` ([browser apps](../self-hosting/configuration.md#browser-apps)). The rules then apply to `/v1`, `/v1beta` and `/v2` only:
+
+- **Exact origins.** Scheme, host and port must match: `https://app.example.com` admits neither `http://app.example.com` nor `https://www.app.example.com`. Kaeso refuses `*` at startup, because it would let every website send requests with the keys its visitors hold.
+- **Preflights.** An `OPTIONS` request with `Origin` and `Access-Control-Request-Method` from a listed origin gets 204 without a key. The answer carries `Access-Control-Allow-Origin` with that origin, `Access-Control-Allow-Methods: GET, POST, DELETE` and `Access-Control-Max-Age: 7200`. `Access-Control-Allow-Headers` lists those of the requested headers that the official SDKs send: `authorization`, `x-api-key`, `content-type`, `accept`, `user-agent`, `anthropic-version`, `anthropic-beta`, `anthropic-dangerous-direct-browser-access`, `openai-organization`, `openai-project`, `openai-beta`, `idempotency-key`, `x-goog-api-key`, `x-goog-api-client`, `xi-api-key` and `x-stainless-…`, and `cache-control`, which the [response cache](#response-cache) reads, `kaeso-timeout` ([timeouts](#timeouts)), `kaeso-log-content` ([keeping content out of the log](#keeping-content-out-of-the-log)), `kaeso-tags`, `kaeso-prompt` and `kaeso-prompt-variables` ([prompts in requests](prompts.md)), `traceparent` and `tracestate` ([traces](../self-hosting/monitoring.md#traces)), and the names in `KAESO_CORS_ALLOWED_HEADERS` ([configuration](../self-hosting/configuration.md#browser-apps)). A preflight isn't a model request: it isn't logged, charged or counted against limits.
+- **Answers.** Every answer to a listed origin, errors included, carries `Access-Control-Allow-Origin` with that origin and `Access-Control-Expose-Headers: kaeso-request-id, kaeso-upstream-request-id, kaeso-cost, kaeso-provider, kaeso-model, kaeso-left-out, kaeso-adapted, kaeso-route, kaeso-limits, kaeso-cache, kaeso-guardrails, server-timing, age, retry-after, retry-after-ms, x-should-retry`, so the app can read those headers.
+- **Other origins** get no CORS headers, so the browser blocks the call, and their preflights get an empty 204. Every answer on `/v1`, `/v1beta` and `/v2` carries `Vary: Origin`, so caches keep the answers apart.
+- **No cookies.** Kaeso never sends `Access-Control-Allow-Credentials`, since keys travel in headers. The Platform API, the health checks and the metrics never answer cross-origin requests.
+
+The OpenAI and Anthropic SDKs refuse to run in a browser unless the app passes `dangerouslyAllowBrowser: true`.
+
+> [!WARNING]
+> Everyone who uses a page can read the key it holds. Give a browser app its own key with inference access only, a short expiry, only the models it needs and tight limits. Or have your own backend hand out short-lived keys ([API keys](../console/api-keys.md)).
+
+## What Kaeso doesn't do
+
+- **Retries.** Kaeso sends a request to its model again only where the project or an alias step asks for it, after a dropped connection, a 5xx or an overloaded provider, and only before any reply has reached the app ([alias routes](../concepts/alias-routes.md#fallbacks)). Otherwise it sends each request once; the SDKs retry on their own where the error allows it.
+- **Stored state.** Kaeso keeps no conversations itself, with one exception: what a model writes before a tool call. For a Chat Completions or Gemini app served in another format, that's the reasoning. For an OpenAI Responses app that leaves `store` on, it's the reasoning, and the text right before the call where the project allows responses stored at the provider. The gateway keeps these in Valkey for `continuity.reasoning_ttl`, an hour by default, encrypted under the instance's master key, and gives them back only to requests with the same API key. `0s` turns it all off, and turning off **Allow responses stored at the provider** stops keeping the text ([format translation](../concepts/format-translation.md#responses-apps-that-keep-store-on)). With a guardrail that restores masked values in the reply, the kept text holds those values, which the provider never saw. `store: true` and `previous_response_id` work only where a project allows responses stored at the provider, for models the provider keeps responses of ([stored responses](../console/organizations-and-projects.md#stored-responses)); elsewhere Kaeso refuses them, and it refuses `conversation` and `background: true` everywhere. It refuses Anthropic's message threads (`thread`) too, with the code Anthropic sends for a thread it can't serve, `thread_unsupported_request`. The Anthropic SDKs' tool runners then go on without a thread. Otherwise send the whole conversation each time.
+- **Silent changes.** Kaeso refuses a field it can't carry to the model's provider, with an error that names it, and never drops it. In Chat Completions, Messages and Embeddings, a field whose name starts with `header:` or contains a `.` gets 400, because Kaeso can't carry that name; Responses keeps such fields in the body. [Format translation](../concepts/format-translation.md) lists what crosses between formats.

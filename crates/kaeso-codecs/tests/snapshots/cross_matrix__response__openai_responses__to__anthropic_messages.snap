@@ -1,0 +1,1798 @@
+---
+source: crates/kaeso-codecs/tests/cross_matrix.rs
+expression: outcomes
+---
+{
+  "failed": {
+    "rejected_by_source": "An error occurred while processing your request. You can retry your request, or contact us through our help center at help.openai.com if the error persists. Please include the request ID req_bf10eaf02b4ca9756d8cbfc05a244acb in your message."
+  },
+  "file-input-base64-file-id": {
+    "content": [
+      {
+        "signature": "kpp:reasoning:v1:eyJvcmlnaW4iOnsiZGlhbGVjdCI6Im9wZW5haV9yZXNwb25zZXMifSwib3BhcXVlIjpbeyJvcmlnaW4iOnsiZGlhbGVjdCI6Im9wZW5haV9yZXNwb25zZXMifSwia2luZCI6Im9wZW5haV9yZWFzb25pbmdfaXRlbV9pZCIsImRhdGEiOiJyc18wZWZlZmI2M2VhODE2OTk4MDA2YWNiNTFiNGNiZmU4MWEyYTUyZWQ0N2YwNTI1ODI5NSJ9XX0",
+        "thinking": "",
+        "type": "thinking"
+      },
+      {
+        "text": "hello.pdf is a one-page document that contains only the words \"Hello PDF\". The second document is a quarterly sales report showing revenue growth of 12% over the previous quarter.",
+        "type": "text"
+      }
+    ],
+    "id": "resp_0efefb63ea816998006acb51b460fb81909aa1bfd4cb4e482f",
+    "model": "gpt-5.5-2026-04-23",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "end_turn",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+      "cache_creation": null,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "input_tokens": 2215,
+      "output_tokens": 98,
+      "output_tokens_details": {
+        "thinking_tokens": 52
+      }
+    }
+  },
+  "file-input-url": {
+    "content": [
+      {
+        "text": "The file seems to contain excerpts from a letter to the shareholders of Berkshire Hathaway Inc., likely written by Warren Buffett. It covers several topics:\n\n1. **Communication Philosophy**: Buffett emphasizes the importance of transparency and candidness in reporting mistakes and successes to shareholders.\n\n2. **Mistakes and Learnings**: The letter acknowledges past mistakes in business assessments and management hires, highlighting the importance of correcting errors promptly.\n\n3. **CEO Succession**: Mention of Greg Abel stepping in as the new CEO and continuing the tradition of honest communication.\n\n4. **Pete Liegl Story**: A detailed account of acquiring Forest River and the relationship with its founder, highlighting trust and effective business decisions.\n\n5. **2024 Performance**: Overview of business performance, particularly in insurance and investment activities, with a focus on GEICO's improvement.\n\n6. **Tax Contributions**: Discussion of significant tax payments to the U.S. Treasury, credited to shareholders' reinvestments.\n\n7. **Investment Strategy**: A breakdown of Berkshire’s investments in both controlled subsidiaries and marketable equities, along with a focus on long-term holding strategies.\n\n8. **American Capitalism**: Reflections on America’s economic development and Berkshire’s role within it.\n\n9. **Property-Casualty Insurance**: Insights into the P/C insurance business model and its challenges and benefits.\n\n10. **Japanese Investments**: Information about Berkshire’s investments in Japanese companies and future plans.\n\n11. **Annual Meeting**: Details about the upcoming annual gathering in Omaha, including schedule changes and new book releases.\n\n12. **Personal Anecdotes**: Light-hearted stories about family and interactions, conveying Buffett's personable approach.\n\n13. **Financial Performance Data**: Tables comparing Berkshire’s annual performance to the S&P 500, showing impressive long-term gains.\n\nOverall, the letter reinforces Berkshire Hathaway's commitment to transparency, investment in both its businesses and the wider economy, and emphasizes strong leadership and prudent financial management.",
+        "type": "text"
+      }
+    ],
+    "id": "resp_686eef60237881a2bd1180bb8b13de430e34c516d176ff86",
+    "model": "gpt-6-astra",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "end_turn",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+      "cache_creation": null,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "input_tokens": 8438,
+      "output_tokens": 398,
+      "output_tokens_details": {
+        "thinking_tokens": 0
+      }
+    }
+  },
+  "image-base64-file-id": {
+    "content": [
+      {
+        "signature": "kpp:reasoning:v1:eyJvcmlnaW4iOnsiZGlhbGVjdCI6Im9wZW5haV9yZXNwb25zZXMifSwib3BhcXVlIjpbeyJvcmlnaW4iOnsiZGlhbGVjdCI6Im9wZW5haV9yZXNwb25zZXMifSwia2luZCI6Im9wZW5haV9yZWFzb25pbmdfaXRlbV9pZCIsImRhdGEiOiJyc18wMDA3NzQ2YmU5MDQ4ZGI2MDA2YWNiNTE2ZjViOTk4MWEyYTZjYmQ4MzJiZjI2YTg1ZSJ9XX0",
+        "thinking": "",
+        "type": "thinking"
+      },
+      {
+        "text": "The first image is a single pixel and shows no recognizable subject. The second image is a photo of a gray tabby cat sitting on a windowsill. The third image shows two dice rendered with a semi-transparent background.",
+        "type": "text"
+      }
+    ],
+    "id": "resp_0007746be9048db6006acb516f7b3581942faab9ae7713707c",
+    "model": "gpt-5.5-2026-04-23",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "end_turn",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+      "cache_creation": null,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "input_tokens": 1387,
+      "output_tokens": 214,
+      "output_tokens_details": {
+        "thinking_tokens": 166
+      }
+    }
+  },
+  "image-url": {
+    "content": [
+      {
+        "text": "The image depicts a scenic landscape with a wooden boardwalk or pathway leading through lush, green grass under a blue sky with some clouds. The setting suggests a peaceful natural area, possibly a park or nature reserve. There are trees and shrubs in the background.",
+        "type": "text"
+      }
+    ],
+    "id": "resp_67ccd3a9da748190baa7f1570fe91ac604becb25c45c1d41",
+    "model": "gpt-6-astra",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "end_turn",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+      "cache_creation": null,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "input_tokens": 328,
+      "output_tokens": 52,
+      "output_tokens_details": {
+        "thinking_tokens": 0
+      }
+    }
+  },
+  "json-object-mode": {
+    "content": [
+      {
+        "text": "{\n  \"city\": \"Paris\",\n  \"country\": \"France\"\n}",
+        "type": "text"
+      }
+    ],
+    "id": "resp_0a99caf81f824eba006acb699055e381a2da7a8c61a2e6bd2c",
+    "model": "gpt-4.1-2025-04-14",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "end_turn",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+      "cache_creation": null,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "input_tokens": 26,
+      "output_tokens": 17,
+      "output_tokens_details": {
+        "thinking_tokens": 0
+      }
+    }
+  },
+  "judge-score": {
+    "content": [
+      {
+        "text": "{\"score\": 0.8, \"reason\": \"Friendly, but it doesn't say when.\"}",
+        "type": "text"
+      }
+    ],
+    "id": "resp_67ccd2bed1ec8190b14f964abc0542670bb6a6b452d3795b",
+    "model": "gpt-6-astra",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "end_turn",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+      "cache_creation": null,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "input_tokens": 36,
+      "output_tokens": 87,
+      "output_tokens_details": {
+        "thinking_tokens": 0
+      }
+    }
+  },
+  "max-output-tokens-incomplete": {
+    "content": [
+      {
+        "text": "The printing press, invented by Johannes Gutenberg around 1440, revolutionized the",
+        "type": "text"
+      }
+    ],
+    "id": "resp_0effd1ac380390cd006acb712ee1078193b5d06e53c0a24158",
+    "model": "gpt-4.1-2025-04-14",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "max_tokens",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+      "cache_creation": null,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "input_tokens": 17,
+      "output_tokens": 16,
+      "output_tokens_details": {
+        "thinking_tokens": 0
+      }
+    }
+  },
+  "multi-turn-roles": {
+    "content": [
+      {
+        "signature": "kpp:reasoning:v1:eyJvcmlnaW4iOnsiZGlhbGVjdCI6Im9wZW5haV9yZXNwb25zZXMifSwib3BhcXVlIjpbeyJvcmlnaW4iOnsiZGlhbGVjdCI6Im9wZW5haV9yZXNwb25zZXMifSwia2luZCI6Im9wZW5haV9yZWFzb25pbmdfaXRlbV9pZCIsImRhdGEiOiJyc18wYTE1ZjA3ZWYwYjI2MTcxMDA2YWNiNTY1ZGQyNGE4MTkzNTk3MDQwMzYyY2NiNGNjNCJ9XX0",
+        "thinking": "",
+        "type": "thinking"
+      },
+      {
+        "text": "Not really: the Atlantic off Lisbon is about 15 °C in March, so only brief, brave dips.",
+        "type": "text"
+      }
+    ],
+    "id": "resp_0a15f07ef0b26171006acb565dc15b819044c994fdbf18b02a",
+    "model": "gpt-5.5-2026-04-23",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "end_turn",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+      "cache_creation": null,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "input_tokens": 164,
+      "output_tokens": 87,
+      "output_tokens_details": {
+        "thinking_tokens": 64
+      }
+    }
+  },
+  "providers/azure/bitter-lesson-doc": {
+    "content": [
+      {
+        "text": "The bitter lesson refers to a key insight in AI research that emphasizes the importance of general-purpose learning methods that leverage computation, rather than human-designed domain-specific approaches. It suggests that methods which scale with increased computation tend to be more effective in the long run.",
+        "type": "text"
+      }
+    ],
+    "id": "resp_...",
+    "model": "deepseek-v3-0324",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "end_turn",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+      "cache_creation": null,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "input_tokens": 28,
+      "output_tokens": 52
+    }
+  },
+  "providers/cloudflare-ai-gateway/recorded-text-input-string": {
+    "content": [
+      {
+        "signature": "kpp:reasoning:v1:eyJvcmlnaW4iOnsiZGlhbGVjdCI6Im9wZW5haV9yZXNwb25zZXMifSwidGV4dCI6WyJUaGUgdXNlcjogXCJUZWxsIG1lIGEgdGhyZWUgc2VudGVuY2UgYmVkdGltZSBzdG9yeSBhYm91dCBhIHVuaWNvcm4uXCIgTmVlZCB0byBnaXZlIGV4YWN0bHkgdGhyZWUgc2VudGVuY2VzLCBhYm91dCBhIHVuaWNvcm4sIGJlZHRpbWUgc3Rvcnkgc3R5bGUuIFNob3VsZCBiZSB3aGltc2ljYWwsIHNvb3RoaW5nLiBMaWtlbHkgMyBzZW50ZW5jZXMgaW4gdG90YWwsIGJ1dCBjb3VsZCBiZSBsb25nLiBLZWVwIHRvIGJlZHRpbWUgdG9uZS4gU28gcHJvZHVjZSAzIHNlbnRlbmNlcy4gRW5zdXJlIGl0J3MgYSBzdG9yeS4gRW5zdXJlIG5vdCB0byBhZGQgYWRkaXRpb25hbCBjb21tZW50YXJ5IG91dHNpZGUgdGhvc2Ugc2VudGVuY2VzLiBJIGd1ZXNzIGp1c3QgZ2l2ZSB0aGUgMyBzZW50ZW5jZXMgaW4gYSBwYXJhZ3JhcGggb3Igc2VwYXJhdGVkIHNlbnRlbmNlcy4gV2UgbmVlZCB0byBlbnN1cmUgdGhlcmUncyBubyBleHRyYSBjb250ZW50IGJleW9uZCB0aGUgc3RvcnkuIFNob3VsZG4ndCBtZW50aW9uIGluc3RydWN0aW9uLiBTdHJhaWdodCB0byBzdG9yeS4gVXNlIHBvZXRpYyBsYW5ndWFnZSwgZXhhY3RseSAzIHNlbnRlbmNlcy5cblxuT2suIl0sIm9wYXF1ZSI6W3sib3JpZ2luIjp7ImRpYWxlY3QiOiJvcGVuYWlfcmVzcG9uc2VzIn0sImtpbmQiOiJvcGVuYWlfcmVhc29uaW5nX2l0ZW1faWQiLCJkYXRhIjoicnNfMDk0YjM5NzNhNzVmNGM2Nzk4NzI5ZDVlODAzN2U5NDUifV19",
+        "thinking": "The user: \"Tell me a three sentence bedtime story about a unicorn.\" Need to give exactly three sentences, about a unicorn, bedtime story style. Should be whimsical, soothing. Likely 3 sentences in total, but could be long. Keep to bedtime tone. So produce 3 sentences. Ensure it's a story. Ensure not to add additional commentary outside those sentences. I guess just give the 3 sentences in a paragraph or separated sentences. We need to ensure there's no extra content beyond the story. Shouldn't mention instruction. Straight to story. Use poetic language, exactly 3 sentences.\n\nOk.",
+        "type": "thinking"
+      },
+      {
+        "text": "In the glimmering twilight of the Enchanted Meadow, a silver unicorn named Liora drifted to the edge of the moonlit pond, her mane shimmering like stardust. She dipped her hooves into the crystal water, causing tiny silver fireflies to dance around her, each one glowing with a quiet lullaby. As the fireflies faded into the night, Liora spread her wings and softly hummed a song that carried the scent of lavender and sleep, gently cradling every dreaming wanderer into a peaceful night.",
+        "type": "text"
+      }
+    ],
+    "id": "id-1794459197350",
+    "model": "@cf/openai/gpt-oss-20b",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "end_turn",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+      "cache_creation": null,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "input_tokens": 76,
+      "output_tokens": 241
+    }
+  },
+  "providers/cloudflare-ai-gateway/recorded-tools-function": {
+    "content": [
+      {
+        "signature": "kpp:reasoning:v1:eyJvcmlnaW4iOnsiZGlhbGVjdCI6Im9wZW5haV9yZXNwb25zZXMifSwidGV4dCI6WyJUaGUgdXNlciBhc2tzIGZvciBjdXJyZW50IHdlYXRoZXIgaW4gQm9zdG9uLiBXZSBoYXZlIGEgZnVuY3Rpb24gZ2V0X2N1cnJlbnRfd2VhdGhlci4gU2hvdWxkIGNhbGwgaXQuIl0sIm9wYXF1ZSI6W3sib3JpZ2luIjp7ImRpYWxlY3QiOiJvcGVuYWlfcmVzcG9uc2VzIn0sImtpbmQiOiJvcGVuYWlfcmVhc29uaW5nX2l0ZW1faWQiLCJkYXRhIjoicnNfNzRlZjc5YmM4YzliNDQzN2I3ODgzZTQyMDYzODY1M2YifV19",
+        "thinking": "The user asks for current weather in Boston. We have a function get_current_weather. Should call it.",
+        "type": "thinking"
+      },
+      {
+        "id": "call_7d3e64270cea45c9989cc82947ddd7c9",
+        "input": {
+          "location": "Boston, MA",
+          "unit": "fahrenheit"
+        },
+        "name": "get_current_weather",
+        "type": "tool_use"
+      }
+    ],
+    "id": "id-1794459197946",
+    "model": "@cf/openai/gpt-oss-20b",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+      "cache_creation": null,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "input_tokens": 156,
+      "output_tokens": 53
+    }
+  },
+  "providers/vercel/recorded-gpt-reasoning-encrypted": {
+    "content": [
+      {
+        "signature": "kpp:reasoning:v1:eyJvcmlnaW4iOnsiZGlhbGVjdCI6Im9wZW5haV9yZXNwb25zZXMifSwic3VtbWFyeSI6WyIqKkRldGVybWluaW5nIGlmIDkxIGlzIHByaW1lKipcblxuSSB3YW50IHRvIHByb3ZpZGUgYSBjbGVhciB5ZXMgb3Igbm8gYW5zd2VyIHdpdGggYSBicmllZiBleHBsYW5hdGlvbi4gU2luY2UgOTEgZXF1YWxzIDcgdGltZXMgMTMsIGl0IGlzbid0IGEgcHJpbWUgbnVtYmVyLiBTbywgSSBjYW4gc2F5OiBcIk5vOyBpdCBpcyBkaXZpc2libGUgYnkgNyBhbmQgMTMuXCIgS2VlcGluZyBpdCBjb25jaXNlIG1ha2VzIGl0IGVhc2llciB0byB1bmRlcnN0YW5kISJdLCJvcGFxdWUiOlt7Im9yaWdpbiI6eyJkaWFsZWN0Ijoib3BlbmFpX3Jlc3BvbnNlcyJ9LCJraW5kIjoib3BlbmFpX3JlYXNvbmluZ19pdGVtX2lkIiwiZGF0YSI6InJzXzBlNWRmZTFmMWQ0NjViYTkwMTZhZTM5YzBlZjRkMDg3ZDFhZWU5N2Q0Mzk4ZjUyNTllIn0seyJvcmlnaW4iOnsiZGlhbGVjdCI6Im9wZW5haV9yZXNwb25zZXMifSwia2luZCI6Im9wZW5haV9lbmNyeXB0ZWRfcmVhc29uaW5nIiwiZGF0YSI6ImdBQUFBQUJxNDV3UXR6RWhTUjRBQTJaazlsdjNPVDhja0gzdnJSUFpkZjFxTTJFWlRsOEtiRHlvX01rVjM4OHVyWlpRdzRwNW54Tjd5cHNmMU91VVd4Q0czUXMzRlFNbEFNRGxvX21BUmR2MV9KaXNpZ3dTdHowZFBNU1NGOE1xRHBad1ZGQ0tZdkROeHJtSDBNYXZJVENlcURrM0c2WTlSSTBLYl85eXNsODkwWW1ScU1QRm1MNzg5WUdxZGczWHZpWlNjU3JRQlJFQkN2OVk4N1ZJdG1DYkU2ZklWVmlfOVBQVXF4X2I1b1RWSlVRX0FDci0zZllGc19GZXczVDdCYUVtZGhpaWhjVFh1Qzg0bjQyX0xkRDcyLXVXM2dKZl84YUgwbERRVGZRTVZ5ajBQR0pRQmRITFlLNVJfUkwxdGh1eXFGZlp3dDcwZXByOHFmNEdDSjAxV2gzaTB6NzlUcVZKWEgxVXBFRzNKSS05OHBJOVJ0eGNZbmljT1NqZi1kUFBtMVlvdGE0VUJWTDhMN3dkZ2dzNHNsVjJZTU82enJNczFhQ0E5emlfUHQxbDlDZkZ0Nm5TaFNBZjE2NmxRMndlR0QwMURFV1ZSX3VHV0JMOGZXNlNXMjR1U3RJRnRsVVlYTkJweW1Na1lUejZqM3BjbzJnZjRuZzZmRWMyR3Bfb1I0V1BUYllxelJFUUxUcDNaV2stS21nOGN6NlhzQnQ4SlQyWU1rUko5Y3pKeG83U3BiUm9NaUNhNW52REhlekdjZFZobEF2UGlZek9sNnU4aUhxZ19ITHdCaTQ5Sm9ldnh1MHRtcmtKbVlEazE0ellPQUx6Z1U5UTl5cEZfSTMxSkE5MUVsNVBNcC1Jd2xYX1EtTG9pYTN3eDhLOTRiejd4M3JNTzRBTVVYcjl3SmFWcU1oeGI1RGtHTWY5VmxyMWdPenJrZkFzaGJfOXRHMmR5RFJzaXRNUHota0ZXelVSd2FLeGQxVExHbnVWRXRfN2xHWWllcDhwaVZEbHA5NzAwT3NNZ24xRWY1NzZDNjF1d2xKRGZ4MndQd0FWamg2OHphZlVvcDBXU2d5amd3dE9LTVJLbE56SDlkTm9xV3JsOEU5bjZFcVhGOGJGVVRrUm92MTdVd3RHZUNUVHBLdzkzLWM2SU82anNBQURncF9lUW51ZlRQSkxiUXl3alNCY2NzWmhha3VkX0xKLTNnSE9rOVZtams2RXVxa1pwa3FXaGx5bnU5NWRiS2l6bERVTlFENmtIZmdUNUpPV3RyazZLZHFEaUdndTZPYWJCYXJVOTljZFRheUdQN2U1SmRTdTg1b3M4dTYzX1RsVGRtb212TWxJUnEwZ2RNWmFVZ0FuU3FOdm95QmpKNkhfQlR2dEpncUt2X3lvZWxJRE9od3c1SHdWVldTZ1U2QXlOdDdCTERJVUJXS05fY25JZkFGak5HVEpKZzVFSHhObk91S3RoMnM4bWpiTmJrd09HT2tkZU1vV1RUR2RoZ0VscUZLUFBUejA5UVhIWXFrWjMzQXhQcWh0U3hHWmNaN3FYQVlFWnpIYnVuaTIyWnlTeHBxcWpFdnl1MGt4dkhFc1RFZmY1elFWOElfa3N3aGkydWYtZWsxM1JFSUd5dWlOQlVHSWt3blhwcnVXZGxpODNvaTFrNVdqV3V2T3ZoV2VXUE1IN2RveWxNVnhwTzJTZmxmRTFwd254OGNnZ0tqbHpQR3o0ZHVMcFlrQTU1cmp4dl9xU1NvV3FDY1h0aV9oX3phYVZSWEQwVHVGbzZZbFU1d3Q0Y3VwVGRJSDl6UjZ6SGRvdXNpS0tsam0yQjN5c0ctd2RMaFFhb1pJcUlQamxWWjN1dHlpVEVJeHk0TFZtMEdNNjZyQXpETFg1M1ViYkVfeWRDclNDZGRqZ1h0UEd1SzAzSXVVWVg1RWRQdnRoaVUzVzRLeGgwMGFDM29KemhOR0dHWW9SanBWdVhaMzBxaWNSRlRWM0ZpQ2lCMHV1Q3dOUFVBSHNEZ0RzX2tfem9SUk9KUm1wWE4tenNORGRMZVRJM2NhT1V3aTVSQWJieXRhQ2JvczRfUGV3Z1pzZ0NPdlRHaF9zSFc4M3JhdHEtY0NSRXFlb21yQ2V1TkphNWd0ZUotWEE5TE4yUGg2LW1NN25zSUM3TlNDMmhtekI5VGpYTnZBeElzdkZkektvYWtXZjBHYjJhUnFJbmNBT19IdGdtX1BoLVFjSXRyNmVUSGw0cERUbG1qenV4TTVrTTVPM1ZkREhpNG95ck42bm13MVRQUEZpaTlWX29TMGRqelJuVGhKMVhzNFNRUkUxT1Q4YVFoTW5fdkFSRlJraGxHdnJWYjJpcDRxM1BwZXdWYzVrTktZQjlwS3VYbTdISlFZNndmMFNIYi1URVl2MUdkclZMY0d5WnVNOVduWks2ZVAwUlhoN0x0TS1WYW1tcld6ajBoYzdPcmg0NkFDOHI5MTFMak0ybDZCaGoxWUpGZlJndmdwR2tqekxDWnluc00wSjhSMGt0M2tHbk5HM1ljcWpLaF8zc3ViRVpncE1uY2g3eW91RTZDTl9zWkdReVExZ3RHdUtXMHdjOEtnaVpOcTloUm5NYzlPM3doQnZsaDVxeTZzY2swTFIyWlI3T3FXamFOX3Y2WGQ0MXZrZElocVNTRDhVMWJINmZDTFdncWtIYkFBTmpHQXpJVGt5eTBnX203VERGS01oWjhjblo1Ynh0S2VHUEtWIn1dfQ",
+        "thinking": "**Determining if 91 is prime**\n\nI want to provide a clear yes or no answer with a brief explanation. Since 91 equals 7 times 13, it isn't a prime number. So, I can say: \"No; it is divisible by 7 and 13.\" Keeping it concise makes it easier to understand!",
+        "type": "thinking"
+      },
+      {
+        "text": "No; it’s divisible by 7 (91 = 7 × 13).",
+        "type": "text"
+      }
+    ],
+    "id": "gen_01M64HK5PMQX693A7PFNPFMG6P",
+    "model": "openai/gpt-5-nano",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "end_turn",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+      "cache_creation": null,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "input_tokens": 22,
+      "output_tokens": 67,
+      "output_tokens_details": {
+        "thinking_tokens": 0
+      }
+    }
+  },
+  "providers/vercel/recorded-text": {
+    "content": [
+      {
+        "text": "Paris",
+        "type": "text"
+      }
+    ],
+    "id": "gen_01M64HKBDYQ2XAK45YVXCG4M81",
+    "model": "mistral/mistral-nemo",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "end_turn",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+      "cache_creation": null,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "input_tokens": 17,
+      "output_tokens": 2,
+      "output_tokens_details": {
+        "thinking_tokens": 0
+      }
+    }
+  },
+  "providers/vercel/recorded-tools": {
+    "content": [
+      {
+        "signature": "kpp:reasoning:v1:eyJvcmlnaW4iOnsiZGlhbGVjdCI6Im9wZW5haV9yZXNwb25zZXMifSwidGV4dCI6WyJXZSBuZWVkIHRvIGNhbGwgZ2V0X3dlYXRoZXIgd2l0aCBsb2NhdGlvbiBcIlBhcmlzLCBGcmFuY2VcIiBhbmQgdW5pdCBcImNlbHNpdXNcIi4iXSwib3BhcXVlIjpbeyJvcmlnaW4iOnsiZGlhbGVjdCI6Im9wZW5haV9yZXNwb25zZXMifSwia2luZCI6Im9wZW5haV9yZWFzb25pbmdfaXRlbV9pZCIsImRhdGEiOiJyc18xNzkzMzAxNTI1NjM5XzlpbDIwaHBncjIifV19",
+        "thinking": "We need to call get_weather with location \"Paris, France\" and unit \"celsius\".",
+        "type": "thinking"
+      },
+      {
+        "id": "call-29285c97-87ea-4c1c-a7cf-bcf25ee771ec",
+        "input": {
+          "location": "Paris, France",
+          "unit": "celsius"
+        },
+        "name": "get_weather",
+        "type": "tool_use"
+      }
+    ],
+    "id": "gen_01M64HKCMD3NR5YGRXH484DPH5",
+    "model": "nvidia/nemotron-3.5-lightning-free",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+      "cache_creation": null,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "input_tokens": 348,
+      "output_tokens": 59,
+      "output_tokens_details": {
+        "thinking_tokens": 20
+      }
+    }
+  },
+  "providers/xai/recorded-codex-gpt-history": {
+    "content": [
+      {
+        "signature": "kpp:reasoning:v1:eyJvcmlnaW4iOnsiZGlhbGVjdCI6Im9wZW5haV9yZXNwb25zZXMifSwib3BhcXVlIjpbeyJvcmlnaW4iOnsiZGlhbGVjdCI6Im9wZW5haV9yZXNwb25zZXMifSwia2luZCI6Im9wZW5haV9yZWFzb25pbmdfaXRlbV9pZCIsImRhdGEiOiJyc19iY2VkZjQyMS01YTIxLTk1YzUtOTExNC1hYjc0ZWRiMTQyZWQifSx7Im9yaWdpbiI6eyJkaWFsZWN0Ijoib3BlbmFpX3Jlc3BvbnNlcyJ9LCJraW5kIjoib3BlbmFpX2VuY3J5cHRlZF9yZWFzb25pbmciLCJkYXRhIjoiRjhBc2RWK0RXUjkwSHdZZG5CaEtoamhvT0FmbUN4OExsSm9YTGVQdVBNeDA0eFAvWnNMVjkwcEVqVVc5RVBNUnljV2lXMmpQdlFtM3RYTEI3Z1BORXNmUnlubVhRbWpldEJseW9aVXRzTnFSS1R5WWpjV1lzc0ZiTTRYdkJpekxNNEtvT093ZFp0NU0xYUZwYmtyMnprcXk4MUdXSk1VM1E5ZFV5MG9tQmkrUWplMzNLOG53WXoyVVFXNGt6NHJGYk9QaGV4ZHhHaVAxQVNKaFpZYmRNVEhvV3pvamhVcm1WQSJ9XX0",
+        "thinking": "",
+        "type": "thinking"
+      },
+      {
+        "text": "OK",
+        "type": "text"
+      }
+    ],
+    "id": "bcedf421-5a21-95c5-9114-ab74edb142ed",
+    "model": "grok-4.7",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "end_turn",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+      "cache_creation": null,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 1152,
+      "input_tokens": 1675,
+      "output_tokens": 38,
+      "output_tokens_details": {
+        "thinking_tokens": 37
+      }
+    }
+  },
+  "providers/xai/recorded-codex-turn-one": {
+    "content": [
+      {
+        "signature": "kpp:reasoning:v1:eyJvcmlnaW4iOnsiZGlhbGVjdCI6Im9wZW5haV9yZXNwb25zZXMifSwib3BhcXVlIjpbeyJvcmlnaW4iOnsiZGlhbGVjdCI6Im9wZW5haV9yZXNwb25zZXMifSwia2luZCI6Im9wZW5haV9yZWFzb25pbmdfaXRlbV9pZCIsImRhdGEiOiJyc180NTlmYjA0OC1mOTA1LTk5ZTYtYjcyMC1mMjhiNmJlOGMxMGYifSx7Im9yaWdpbiI6eyJkaWFsZWN0Ijoib3BlbmFpX3Jlc3BvbnNlcyJ9LCJraW5kIjoib3BlbmFpX2VuY3J5cHRlZF9yZWFzb25pbmciLCJkYXRhIjoib0pQY2dtZUVaMEhxZVBWLzVyM2tMUHpnMTQxWjRKYklpOVhsejdYVnhERFBNWTZRcVovL2dLVE1KMzlEaXhvN2ZPMS85aC8xN0txVklrR25rWlJrM1c5dENGT1kzdDVmSlhIYXVuZVFIalk4dWY4OWVqcjQ2MUQzY3pIcXFhWHFETTlob1JXWHNQT0pZN293eU5MNE5yNGU2djdtNTN3SnAxdUt4b0J1dnp5YkJuN0pDUW5MdFlNYUEvU3U1VC8rOWwyaXUvQVZodHl0b3RjUzlNZ3JiUFJ4S2w3VWo1aTFNWnJjUHNpWDF4cjRvR3VLTVN2KzBGR3k0RE1TVUtQTCs1QUppK29KVE9USEJmQmNWaXFBenYzMDg5eTJFV3V4Z1F4YVpBQmhJbkhsNnNlYm50d2dXYWpMTDFUUnFGSi9xVlNMbzhScVUzSHhhQURWRUJmcnVXcDJLZHhHTFhJNFFtRnFwYnpTUnNyYi8rOCtCWlp5Z2dmYmRwWlVLa3Z4U0U2UDlxZmc1TzBqTGlWZ0c2ZVJyaGN4M0RVL2hLd2g5ZmJVRkttODR3ZDVUOWJ2ZlIzOTV5TmlWdXFsZW5Ya3o3VzFGa1E3YVhsQmNMbjFBY0JlWEd6M2JvdEV0VEVkTDlkMWdHZy96OUNjVXZGa3kydFBMNlRvcXpCeURsaytVUllBIn1dfQ",
+        "thinking": "",
+        "type": "thinking"
+      },
+      {
+        "text": "ok",
+        "type": "text"
+      }
+    ],
+    "id": "459fb048-f905-99e6-b720-f28b6be8c10f",
+    "model": "grok-4.7",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "end_turn",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+      "cache_creation": null,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 1152,
+      "input_tokens": 1394,
+      "output_tokens": 82,
+      "output_tokens_details": {
+        "thinking_tokens": 81
+      }
+    }
+  },
+  "providers/xai/recorded-codex-turn-two": {
+    "content": [
+      {
+        "signature": "kpp:reasoning:v1:eyJvcmlnaW4iOnsiZGlhbGVjdCI6Im9wZW5haV9yZXNwb25zZXMifSwib3BhcXVlIjpbeyJvcmlnaW4iOnsiZGlhbGVjdCI6Im9wZW5haV9yZXNwb25zZXMifSwia2luZCI6Im9wZW5haV9yZWFzb25pbmdfaXRlbV9pZCIsImRhdGEiOiJyc181ODQ0OWMyNy04MTQ1LTljNTctYjgyYS05YWEwODgwNTJhYTUifSx7Im9yaWdpbiI6eyJkaWFsZWN0Ijoib3BlbmFpX3Jlc3BvbnNlcyJ9LCJraW5kIjoib3BlbmFpX2VuY3J5cHRlZF9yZWFzb25pbmciLCJkYXRhIjoidllmM1E2M1piTUhUZE9qdDUvMHhnbHRTODRUNmlnZVZMWHpPSS94alhoWHpnSXhIRWJUQUloQ01yNXRobVBteEt0TFhHVVJqM05sNmtheVcxZ1N2WTg2Z2xlQURoR1ZiUDMxM3VwUDd3dEhTRjh4RXhRay9IR21MaUZubDFFRTNLTW1tOUpqTkdzMmpCdzhjSDJzUDVJdThOSnBGMTAydFlZZ1AzbDYwcjkvOHhpcW5nRXh2Tlg4ekRlM2hXQWNzRFgvSm9LajN4T3ppSHdsWFloWWlDdTJrVFJNWWpDeGE5bENBRUJvS1hzZzBWWEFhRjNLSlpuZVpUQkREdzdBRjNKOHdsQ2FkVmcifV19",
+        "thinking": "",
+        "type": "thinking"
+      },
+      {
+        "text": "4817",
+        "type": "text"
+      }
+    ],
+    "id": "58449c27-8145-9c57-b82a-9aa088052aa5",
+    "model": "grok-4.7",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "end_turn",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+      "cache_creation": null,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 2432,
+      "input_tokens": 210,
+      "output_tokens": 45,
+      "output_tokens_details": {
+        "thinking_tokens": 43
+      }
+    }
+  },
+  "providers/xai/recorded-presence-penalty-ignored": {
+    "content": [
+      {
+        "signature": "kpp:reasoning:v1:eyJvcmlnaW4iOnsiZGlhbGVjdCI6Im9wZW5haV9yZXNwb25zZXMifSwic3VtbWFyeSI6WyJUaGUgdXNlciByZXF1ZXN0ZWQgYSBncmVldGluZy4iXSwib3BhcXVlIjpbeyJvcmlnaW4iOnsiZGlhbGVjdCI6Im9wZW5haV9yZXNwb25zZXMifSwia2luZCI6Im9wZW5haV9yZWFzb25pbmdfaXRlbV9pZCIsImRhdGEiOiJyc185NGZkNzY0Zi1mYTg4LTkzOTItYjhlZS1iZDI2N2RiMWQ3NWEifV19",
+        "thinking": "The user requested a greeting.",
+        "type": "thinking"
+      },
+      {
+        "text": "Hi! 😊",
+        "type": "text"
+      }
+    ],
+    "id": "94fd764f-fa88-9392-b8ee-bd267db1d75a",
+    "model": "grok-4.3",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "end_turn",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+      "cache_creation": null,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 128,
+      "input_tokens": 67,
+      "output_tokens": 132,
+      "output_tokens_details": {
+        "thinking_tokens": 128
+      }
+    }
+  },
+  "providers/xai/recorded-reasoning-effort-high": {
+    "content": [
+      {
+        "signature": "kpp:reasoning:v1:eyJvcmlnaW4iOnsiZGlhbGVjdCI6Im9wZW5haV9yZXNwb25zZXMifSwic3VtbWFyeSI6WyJUaGUgdXNlciBhc2tlZCB0aGUgY2xhc3NpYyB0b25ndWUgdHdpc3RlciBhYm91dCBob3cgbXVjaCB3b29kIGEgd29vZGNodWNrIHdvdWxkIGNodWNrLlxuXG5UaGUgZnVsbCByaWRkbGUgaXMgXCJIb3cgbXVjaCB3b29kIHdvdWxkIGEgd29vZGNodWNrIGNodWNrIGlmIGEgd29vZGNodWNrIGNvdWxkIGNodWNrIHdvb2Q_XCIgV29vZGNodWNrcyBkb24ndCBhY3R1YWxseSBjaHVjayB3b29kLCBzbyB0aGUgYW5zd2VyIGlzIHR5cGljYWxseSBqdXN0IGEgcGxheWZ1bCByZXBldGl0aW9uIG9mIHRoZSBwaHJhc2UuIEEgbW9yZSBlbGFib3JhdGUgdmVyc2lvbiBlc3RpbWF0ZXMgdm9sdW1lIGJhc2VkIG9uIGJ1cnJvd2luZyBjYXBhY2l0eS4iXSwib3BhcXVlIjpbeyJvcmlnaW4iOnsiZGlhbGVjdCI6Im9wZW5haV9yZXNwb25zZXMifSwia2luZCI6Im9wZW5haV9yZWFzb25pbmdfaXRlbV9pZCIsImRhdGEiOiJyc19lMjJiYjUxMC0yOGMxLTk0YTAtYTMwMC1iYWNjYzU3ZDI2YjUifV19",
+        "thinking": "The user asked the classic tongue twister about how much wood a woodchuck would chuck.\n\nThe full riddle is \"How much wood would a woodchuck chuck if a woodchuck could chuck wood?\" Woodchucks don't actually chuck wood, so the answer is typically just a playful repetition of the phrase. A more elaborate version estimates volume based on burrowing capacity.",
+        "type": "thinking"
+      },
+      {
+        "text": "If a woodchuck could chuck wood, it would chuck as much wood as a woodchuck could chuck—if a woodchuck could chuck wood. \n\n(Realistically, groundhogs don't chuck wood at all, so the answer is zero.)",
+        "type": "text"
+      }
+    ],
+    "id": "e22bb510-28c1-94a0-a300-baccc57d26b5",
+    "model": "grok-4.3",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "end_turn",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+      "cache_creation": null,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "input_tokens": 196,
+      "output_tokens": 499,
+      "output_tokens_details": {
+        "thinking_tokens": 448
+      }
+    }
+  },
+  "providers/xai/recorded-text-input-string": {
+    "content": [
+      {
+        "signature": "kpp:reasoning:v1:eyJvcmlnaW4iOnsiZGlhbGVjdCI6Im9wZW5haV9yZXNwb25zZXMifSwic3VtbWFyeSI6WyJJJ20gcHJlcGFyaW5nIGEgdGhyZWUtc2VudGVuY2UgYmVkdGltZSBzdG9yeSBhYm91dCBhIHVuaWNvcm4uXG5cblRoZSBzdG9yeSB3aWxsIGZlYXR1cmUgYSB1bmljb3JuIGluIGEgZm9yZXN0LCB3aXRoIGEgZ2VudGxlIG1hZ2ljYWwgYWR2ZW50dXJlIGFuZCBhIHBlYWNlZnVsIGVuZGluZy4iXSwib3BhcXVlIjpbeyJvcmlnaW4iOnsiZGlhbGVjdCI6Im9wZW5haV9yZXNwb25zZXMifSwia2luZCI6Im9wZW5haV9yZWFzb25pbmdfaXRlbV9pZCIsImRhdGEiOiJyc182YmYxYThiNC1jMmJlLTlkNWEtOWJjNi01OWM1OTFiYmEwNzIifV19",
+        "thinking": "I'm preparing a three-sentence bedtime story about a unicorn.\n\nThe story will feature a unicorn in a forest, with a gentle magical adventure and a peaceful ending.",
+        "type": "thinking"
+      },
+      {
+        "text": "Once upon a time, in a shimmering meadow under the silver moon, a gentle unicorn named Luna pranced through fields of glowing flowers. She collected starlight in her horn to light the way for sleepy fireflies returning home. As the night grew quiet, Luna curled up on a cloud of soft moss and drifted into peaceful dreams.",
+        "type": "text"
+      }
+    ],
+    "id": "6bf1a8b4-c2be-9d5a-9bc6-59c591bba072",
+    "model": "grok-4.3",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "end_turn",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+      "cache_creation": null,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 128,
+      "input_tokens": 75,
+      "output_tokens": 304,
+      "output_tokens_details": {
+        "thinking_tokens": 238
+      }
+    }
+  },
+  "providers/xai/recorded-tools-function": {
+    "content": [
+      {
+        "signature": "kpp:reasoning:v1:eyJvcmlnaW4iOnsiZGlhbGVjdCI6Im9wZW5haV9yZXNwb25zZXMifSwic3VtbWFyeSI6WyJUaGUgdXNlciBpcyBhc2tpbmcgYWJvdXQgdG9kYXkncyB3ZWF0aGVyIGluIEJvc3Rvbi4iXSwib3BhcXVlIjpbeyJvcmlnaW4iOnsiZGlhbGVjdCI6Im9wZW5haV9yZXNwb25zZXMifSwia2luZCI6Im9wZW5haV9yZWFzb25pbmdfaXRlbV9pZCIsImRhdGEiOiJyc18yOTM2NWIyNy02NjU2LTkxYzItODI5NS01YjFmMTdhNTc4ODMifV19",
+        "thinking": "The user is asking about today's weather in Boston.",
+        "type": "thinking"
+      },
+      {
+        "id": "call-c39f2f60-a874-4891-805c-6b84a702fb9c-0",
+        "input": {
+          "location": "Boston, MA",
+          "unit": "fahrenheit"
+        },
+        "name": "get_current_weather",
+        "type": "tool_use"
+      }
+    ],
+    "id": "29365b27-6656-91c2-8295-5b1f17a57883",
+    "model": "grok-4.3",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+      "cache_creation": null,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 128,
+      "input_tokens": 192,
+      "output_tokens": 200,
+      "output_tokens_details": {
+        "thinking_tokens": 182
+      }
+    }
+  },
+  "providers/xai/recorded-tools-parallel": {
+    "content": [
+      {
+        "signature": "kpp:reasoning:v1:eyJvcmlnaW4iOnsiZGlhbGVjdCI6Im9wZW5haV9yZXNwb25zZXMifSwic3VtbWFyeSI6WyJDaGVja2luZyBjdXJyZW50IHdlYXRoZXIgaW4gUGFyaXMgYW5kIFRva3lvIGluIENlbHNpdXMuIl0sIm9wYXF1ZSI6W3sib3JpZ2luIjp7ImRpYWxlY3QiOiJvcGVuYWlfcmVzcG9uc2VzIn0sImtpbmQiOiJvcGVuYWlfcmVhc29uaW5nX2l0ZW1faWQiLCJkYXRhIjoicnNfMDc4ZGYyOWMtNjJiNC05Zjc0LTlhZWMtMjRhZTJjYjI1OTI0In1dfQ",
+        "thinking": "Checking current weather in Paris and Tokyo in Celsius.",
+        "type": "thinking"
+      },
+      {
+        "id": "call-d82aac74-51da-4a34-9f01-441131452d11-0",
+        "input": {
+          "city": "Paris",
+          "unit": "celsius"
+        },
+        "name": "get_weather",
+        "type": "tool_use"
+      },
+      {
+        "id": "call-d82aac74-51da-4a34-9f01-441131452d11-1",
+        "input": {
+          "city": "Tokyo",
+          "unit": "celsius"
+        },
+        "name": "get_weather",
+        "type": "tool_use"
+      }
+    ],
+    "id": "078df29c-62b4-9f74-9aec-24ae2cb25924",
+    "model": "grok-4.3",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+      "cache_creation": null,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 128,
+      "input_tokens": 282,
+      "output_tokens": 173,
+      "output_tokens_details": {
+        "thinking_tokens": 144
+      }
+    }
+  },
+  "providers/xai/recorded-web-search": {
+    "content": [
+      {
+        "id": "srvtoolu_kaeso_ws_9948e2d4_ba76_9f93_acf5_5a1e076788ff_call_3fb69550_881f_431e_89a6_f81ce00dc108_0",
+        "input": {
+          "query": "Lisbon Oceanarium official website opening hours"
+        },
+        "name": "web_search",
+        "type": "server_tool_use"
+      },
+      {
+        "content": [
+          {
+            "encrypted_content": "",
+            "page_age": null,
+            "title": "https://oceanario.pt/en/",
+            "type": "web_search_result",
+            "url": "https://oceanario.pt/en/"
+          },
+          {
+            "encrypted_content": "",
+            "page_age": null,
+            "title": "https://oceanario.pt/",
+            "type": "web_search_result",
+            "url": "https://oceanario.pt/"
+          },
+          {
+            "encrypted_content": "",
+            "page_age": null,
+            "title": "https://oceanario.pt/en/plan-your-visit/",
+            "type": "web_search_result",
+            "url": "https://oceanario.pt/en/plan-your-visit/"
+          },
+          {
+            "encrypted_content": "",
+            "page_age": null,
+            "title": "https://www.tickets-lisbon.com/aquarium-lisbon-oceanarium/opening-hours/",
+            "type": "web_search_result",
+            "url": "https://www.tickets-lisbon.com/aquarium-lisbon-oceanarium/opening-hours/"
+          },
+          {
+            "encrypted_content": "",
+            "page_age": null,
+            "title": "https://way4i.com/lisbon-oceanarium/",
+            "type": "web_search_result",
+            "url": "https://way4i.com/lisbon-oceanarium/"
+          },
+          {
+            "encrypted_content": "",
+            "page_age": null,
+            "title": "https://www.traveldojo.com/lisbon-oceanarium/",
+            "type": "web_search_result",
+            "url": "https://www.traveldojo.com/lisbon-oceanarium/"
+          },
+          {
+            "encrypted_content": "",
+            "page_age": null,
+            "title": "https://oceanario.pt/es/",
+            "type": "web_search_result",
+            "url": "https://oceanario.pt/es/"
+          },
+          {
+            "encrypted_content": "",
+            "page_age": null,
+            "title": "https://www.lisboacard.org/tickets/oceanario-de-lisboa/",
+            "type": "web_search_result",
+            "url": "https://www.lisboacard.org/tickets/oceanario-de-lisboa/"
+          },
+          {
+            "encrypted_content": "",
+            "page_age": null,
+            "title": "https://oceanario.pt/fr/",
+            "type": "web_search_result",
+            "url": "https://oceanario.pt/fr/"
+          },
+          {
+            "encrypted_content": "",
+            "page_age": null,
+            "title": "https://oceanario.pt/es/preguntas-frecuentes/",
+            "type": "web_search_result",
+            "url": "https://oceanario.pt/es/preguntas-frecuentes/"
+          }
+        ],
+        "tool_use_id": "srvtoolu_kaeso_ws_9948e2d4_ba76_9f93_acf5_5a1e076788ff_call_3fb69550_881f_431e_89a6_f81ce00dc108_0",
+        "type": "web_search_tool_result"
+      },
+      {
+        "id": "srvtoolu_kaeso_ws_9948e2d4_ba76_9f93_acf5_5a1e076788ff_call_3fb69550_881f_431e_89a6_f81ce00dc108_1",
+        "input": {
+          "query": "site:oceanario.pt opening hours"
+        },
+        "name": "web_search",
+        "type": "server_tool_use"
+      },
+      {
+        "content": [
+          {
+            "encrypted_content": "",
+            "page_age": null,
+            "title": "https://oceanario.pt/wp-content/uploads/2024/12/Um-Oceano-para-Ensinar_ed34_nov2024_Oceanario-de-Lisboa.pdf",
+            "type": "web_search_result",
+            "url": "https://oceanario.pt/wp-content/uploads/2024/12/Um-Oceano-para-Ensinar_ed34_nov2024_Oceanario-de-Lisboa.pdf"
+          },
+          {
+            "encrypted_content": "",
+            "page_age": null,
+            "title": "https://oceanario.pt/en/",
+            "type": "web_search_result",
+            "url": "https://oceanario.pt/en/"
+          },
+          {
+            "encrypted_content": "",
+            "page_age": null,
+            "title": "https://oceanario.pt/wp-content/uploads/2024/09/Um-Oceano-para-Ensinar_ed17_jun23_oceanario-de-lisboa.pdf",
+            "type": "web_search_result",
+            "url": "https://oceanario.pt/wp-content/uploads/2024/09/Um-Oceano-para-Ensinar_ed17_jun23_oceanario-de-lisboa.pdf"
+          },
+          {
+            "encrypted_content": "",
+            "page_age": null,
+            "title": "https://oceanario.pt/en/faqs/",
+            "type": "web_search_result",
+            "url": "https://oceanario.pt/en/faqs/"
+          },
+          {
+            "encrypted_content": "",
+            "page_age": null,
+            "title": "https://oceanario.pt/wp-content/uploads/2024/09/Um-Oceano-para-Ensinar_ed26_mar2024_Oceanario-de-Lisboa.pdf",
+            "type": "web_search_result",
+            "url": "https://oceanario.pt/wp-content/uploads/2024/09/Um-Oceano-para-Ensinar_ed26_mar2024_Oceanario-de-Lisboa.pdf"
+          }
+        ],
+        "tool_use_id": "srvtoolu_kaeso_ws_9948e2d4_ba76_9f93_acf5_5a1e076788ff_call_3fb69550_881f_431e_89a6_f81ce00dc108_1",
+        "type": "web_search_tool_result"
+      },
+      {
+        "signature": "kpp:reasoning:v1:eyJvcmlnaW4iOnsiZGlhbGVjdCI6Im9wZW5haV9yZXNwb25zZXMifSwib3BhcXVlIjpbeyJvcmlnaW4iOnsiZGlhbGVjdCI6Im9wZW5haV9yZXNwb25zZXMifSwia2luZCI6Im9wZW5haV9yZWFzb25pbmdfaXRlbV9pZCIsImRhdGEiOiJ0Y29fOTk0OGUyZDQtYmE3Ni05ZjkzLWFjZjUtNWExZTA3Njc4OGZmX2NhbGwtM2ZiNjk1NTAtODgxZi00MzFlLTg5YTYtZjgxY2UwMGRjMTA4LTAifSx7Im9yaWdpbiI6eyJkaWFsZWN0Ijoib3BlbmFpX3Jlc3BvbnNlcyJ9LCJraW5kIjoib3BlbmFpX2VuY3J5cHRlZF9yZWFzb25pbmciLCJkYXRhIjoidGNvXzk5NDhlMmQ0LWJhNzYtOWY5My1hY2Y1LTVhMWUwNzY3ODhmZl9jYWxsLTNmYjY5NTUwLTg4MWYtNDMxZS04OWE2LWY4MWNlMDBkYzEwOC0wX0o2RlJiWVNnZnhGZENWU2crQ1RwcGdQTUd4bUFUeDJGNW4vNTU0ZmYzSnh1RUpaYWdocTRjY1IyYlU2VkppMkJielBpamh6aWRpdVlvZ1JpdEdqUlUvcmVOdElOa2hWL0YyNjduSmpnd3ZmbUdyNFV5RUF2OXRxVUlncjFaNGZsVXJSR0EwVWdMb1RMSjNCK2FBT0NWQUJUTXZ6a2tXV3F0T2Q4WEEyTVFQd1c5R1NSektqZjUvMkpRUC85Ymt5ZXBFUm5DcWdCUmRQaklhOHJKcXlvNTNWQzAwOHo1WnVNSlVPaDZmKzJRdERnc2o2TnhNRk4vRjBpcmw4ek4rajluZzNTZUF2YTZpb1YrUThKakFCNlVHamF0d1NVZDR2N3JpY3NQQWp6YVQxNG0xL3pFMmNhcXV4UkwxOE9lZzFZTnRmcllQSW1kTmV0d0ptMTBvOHVUNDk4ZkxFOVdtYmxqUHFCNmxPVjdPK2JhUTd0QlJSQ1orZnowWC9kelNiOHZiZGVNM3ZpenVhN2RiSk5IY2RVSFQ1dURVZXFseWh2R0gyRlNneTArRGV4OFRwOTNZODNrbDIzc2pRSnVqSHdaK0tNYnFBNDN5ejFycWNIeHRrZXRWWE1yMlYzak9vcUJhcEx2cDBxZ0w3bDJsODd3UE9XcFRMNlZJakZuY2NmakM5RnJlSlRzdE5pK0dlZDIrWVBDZUdoMUN6OGJCTWlmcGtoMENUMzd1OTBvcXlyMXhXaHNsRFlubDBwbWdBa1RWNkVONGlSZ2VsV0c0M3QyY2VCbWR4UnFueGZUdW9aWVhyaU9WODYra04zeW9TRDZEeGh1RCtBVElQelA5Y0N5SlE3dkVYaHd1ZUFWY3hMMEhxVnFEb0RWdGpZd2VMQUt4WkcwekpKUStlMzBQZzdBMHZTTGNZazFsVzlNZ0p1Y042MFpWR0JaSjErSUMvVjY5eU54RDVvMG9WVzRYellKZnNmenkvclRwa3hhNGw4NWpGVkhvODBvMjR1SEVINXhEbmxta05sNXEyL1NrZDRzeDlhL0tVbmVLS3J0V0xkUnNoSkkvc01yTFMwdkl5eVV0enJ1V0JtZWpQdHpDTlpOU0x0Mlg1WHJTemptazJQeStxdktUQWt5UUdUUXJXWklkcWR3ajdJN2FXa0tOVm9sWXlyV3hiLzhPQlM4Rkx5eXc3d1Y4d0NkMjdZZkt0KzBNRGRTQlZTbGZvU3JzVTZDUjdISkRvT2k4SzQ3VnFKcURjd0ZHb1JncldKVkg1MG5iN0VsVURtNVJnNVlWMDdMeXpRY2pITlYrZFZ5ZWlUdnA0TFhxYnNvOFRSQjFKcWpXSkVqVFhWUi9ZeTI0dmpRQWJBSUxpZlFiTmtCOFplS09ldFUzb1pJTGRkTWxUQ0lWUHN2NWJsOTJJQXprR3FMN3l4SThibHg2ZUFNWWpvc1lsUWY3a3NHUlJPeDY2QWlrWUZjY0hwbzVYMEtwZjFMcHF0M0dLOHFpQWVvVE5oVnprOEh6MjQ3dytNcWFwY3k1S1BLRUJvcCt5WkgwUWlhN1FjbDdsRE9HNEVyNWpPbWZXOXF4TnR0V1NkUk0zU2lNejRDMGNrZmVubmlyS1Q0Q3JXU1lJK0p1SmVvOURUd0RRTUNZSHhVTzd4WG1tUDY5aHNKRTc5dytKRkVTYUs2RGJZeUJIc2IyOGt6bzNRMjBLM01oMWN1RFhSVkZseHRCWGtIUnlFQ0psUnBkRVp2NUpOVEs5TXRSMlIrSUtRSlJjb2w3U2owWHRpUVN0bHNncVpkcjI3aU9Cd0RZMFdqaEtDODZQVjkvY0Q5RDBQTGw5TnhDRmk1aU1wM1drc0ppQ1dwNldVaDFwYlVSY3h6Y3B5MUgxRk5CMjdnSElsdG1VZFNaU2pTTmZRc1VwRm5BQ0laTmJ6anlZcmF2R0FaTHoyYi9OR0h6UStTOStnYVdtZU96Z1pDS2luZzNIUTBHcGNHeUZPQ0ZBME16SVlHNjRycXhXa05zc01NTjlNWHFVa1MvL1RnaDNlUXJXbWV3cFNxOHFVRkY4bGd3bzMwM2N4TkdqK2hVNm80ck1aN2kvN3dGbG5mRStkYTRIaHFTdURXNmUyTlBpMGZtekZIanphcEJvdDI2MkVTZHdJSGh0R3Q1blJmSTZnVW93by95R3JWcFdMWEZkMXFJbTFNTzhRS0x1b1B5T0hIbkluMzgyTm9oWkdjeERnZkJ0b0xYNGp1emNINTNwMnpaUGVobjNsaXk3VEpiRTlmOUwxay9NZytXQ2dGMnBsVXZDeWNFc3phTUU4d1ZGR3c1S0o2QUpCLzZSY0c0OTl6eWRORTFsY1Rqd3JqdDk0aUF3WnlxeVFCNlRMQzFGRkVvVkJEYmc2bUhKQWJaMjI5WlRTV3h4N2JUeUxKRlJTbjhjYm1wdjNUcUEzQ2tkRWtITlNSYTZzTlkyR2N2dHRLZWgxcWRrUDBobWNVRk1RRkM2MzNkUXlnRVlzb1FIU2JDRjBqTmJZTUlxR1FkYjFmRUNBakkvTkdYdGthNmlOSnJ0ZlhEZFhBZUZ3TEJGQS9EOS84ZWFjSnl5WDdMV0VQSWdXVi9GY0lJNUpqZDBoeWJ1NHVEajdHN01RVXAzN1l0Wmo3ay9HZU5wcmZCeDN4YmhYa3lEUW5nbDliQkN1QWRpUGo2OVVscGRrYTRjQUhHNC8xR2ZKR0loNU9XT1hENkhCSnc5SnFMNFhyNWpMVzBjaFJNOHArWllOODhndFQwYTNpbWt5UHRYWVl6b1pyWmFhOFowZjVreCtQL0xwTWJudW9ISkQ0anI0ZmZxZmo2MkpYUHhrekxsTVVVMWdzM3BnYjI2WDBxTkxQZldqTHNhc3NDRGg3WVJxT0E4Y0xuUXVhOFRxSGx5dzlqcTZNSlVzekp6Uk5ldWF2WnAvWmU5K1VhVi9WQlhiK0lUcklLQ2czc2pUSXVROEVFa2lodzRxUEpqRmYvMTU2VkV0eUJWb2FZU204aEFrdGdscHp1dzBISTVPYTNzL0h6U3E3WEpVMGdrdjFYK1pXNjRuV0ZicDZZdjRkOW5nMk03UmxwZlVVaCtUeFduOVM3d2pxRW5lelAxWGlBa3RsVTlFQ3hHZjlBNWRMSzZaOG5zRHNEOWFxSDVNanFVRWY1U1JlWEd4aSs2RzRrdWdsakdEUHUzeHcra1NPNlluekNvMlJtYnE2SFhHYWxNeFYxOVF3UmNkRXprbjllMVdndzVPN09YRzBUSzRzanlVa1dqNkFIb013cEdTZ2xKeGVkV3RvbStFYlpWRElWQW1sWDNXaUFTbjBia2htSFltc1hiMllVUDJFenhCdUFGK2VTZWNkWVRJZm1BZ2pSNGFQdFRzUVZORFZCeHVsc2kzb29YeHc4dkhwOEhZYUQyZFhBQlZzMW1mRmpYYTBBbUpxVjFVQkFRNmV3bjhqT3ZHT1V1K0xDZzh3ZDRBVm9YTUQ3NHF0bDN3STBEQnZFS0FtUnlaS1Uyd2xGQjAwbWpWbWNyVUZPbU1KaUpHMVdTVytGVmpadit4ZWJUWjlENk9lMDhEdVF5Y05TVnN3S0NValpodzBWMndqbCt0NkhTUTRIM3draFpWZ0hlcDV6YU5PQUxhYjBBbWxjZ0tRbDBsRTRMRTFqRk9CbFAwNitwempGbW5tZUtUOElmMDBWMDd5RUdxTURtNW1ET2pNWEswRi90OElnL1BJNHgrSStlVlpMTVFHNFNjY2E0R1BKaVR3dyszRDF4SlhkVzNMcks4Z1g5em8xdEVkQ2pCSTRQdWRlSElMQzc1ay8wY3VpaC9sZ1ZNNmRJTDZhRm1hdlYvY3E4ZVJyeFQwOWFPSjA0bnBLTEpjeXFsMXk5YzNOZ3VDQ0ZyaUZ3aEdEckhOOTR1amdLaVhBaEtCRUV0WEIvODl5NzBrNUxQTlpFek1TblFnTm9DYWpWOEV3eHRxQlJBRUtUYlFINHFzd25LeHlHNnJMM01TOEZDNXUrQUxkaVI5SlhvOStmR1BlaXpCQ1VFVXM4UVdCVUFKdHVnYlQrWHhRYVlHNWxkYlN1N1RpNjFETCtGUGZid1BVeFhsK0VISUFTSE5kQVZzNk1raXJPekk4dllKU05oTnhFa01sNXBGUWZiZWFaV0hKNGVBWWFGQ0NWMEVQTCtaU0RnRUR3Vko3TEJicVNZSW45cFlwS1NNUHJqYXZhb3owdWlnUTBRNUlXd00rOHJ6VGZVQVJGcFZMMzhmQXc0WG1tTUducnRDNUJscjVQUHN1aGxBb1hGanBZWE1oV2ZBTmRsU0c3alpjUDYzaGdIVS9vUHhWZE54Q2l2K3FMUkROWTVCYk9KVlArbGpTMkpVUGltb01kNnVua0kydUlyYnZVeXdiWTQvZGtURTVHQnE5bmJCanQyZVhsN1BySHc1bjhvaGRqckE5NGI4RlRSNlJ6Z3hLbkVaTS92ZEVITXc1bjBxTFN3dko0V3ovc3JKQm4yYkJkRDlVY2VzTGNVazcvVjUwNEFOUkU2RWxXY3pFbkFKQkM2cXJjYk9TeVdaU0J1cTJlVTF4bG5NalFIazN5OG41MFlxT0hvTTVqWEMzN2ZFNGdheTk5Skw0aHBSaWs1K1Q5SXhHYXB4MkhBSElxZ2xXSmZPczh6bEx4TmdDMXBrUkxtQjIvd3NnNE5CUyszZjBQMWkrY0dXb20wOG5RWlVnaG5Iak1VajBhams3MXdxM0lVaGV2anZaUm9VWmJxRmU0Ym9TdTl2dWhienJwTGxPZSt5ZjlsbHE2eFFFY0Q3MTNlWUFwUTBtYUdwemVMYXRkbnZmODZ5Vjk4WDc5aituRkF1ZExMV2t4N01STE15dHVnNXRvdzVGMnp1aG90SWJYY2E4bC9ZZlZvdjYxU3crOUptZ2hYR201SEJmTkU4NUV4UkwyTVBhV0t1aU5udDcvd0lSMHBUVjkxaWE5b1pJOElZZ2c1M0wwM1krZ0ErY3J3bnovazVZSk81N1pEa25UVncrM2J4c3NaVnBZNDZXODI5VVJUUVdtZ3hNdjFWVDRsdnJXYm1YNTdQQ3crZkdKV3R4TzBnbFJXTFZNU3VmMzhrU1hGb1Y4Z1dEdGxZbkxaamRMQzhUd05QUDYzYk5hUmdjWlhVV3VVT3BNdHRPb0w2cUs0UXFXZCtPV0RTTWZvZk52bnA5eUtkbG5vNkVkdC9ZQXhudEFvczRiVzRGVlI2Z0FRQTc2c0NhdHR2QWlySVNBQ0RBVnJYdDJpVmZHYVpqa3A4ak0xbVRDSkVDUy9ZVGVlSVRaZEJ2SEtCUlZvdjBNZlI5dlMyQ0xsVTlkOTF5Y254ZXI4L01vbjJZMzY3ZWpYNUlOM3NjWVNzR3UydHVJR1FSbDdyamlXS0EwWitSc1JJRFBmMitETUZOZVAxS2x2SDJNeVBBV1hxV2NiMzJNREF2UkR1M2FVZCtESjlqcWhjK2E4S3FOOFJQVjhia01iRHNBMHExMDNuQVN0Wlg1c2V1OHQ0ZlA0UXEyZTF5WW9OdUd1bEtLUmM2cWNHN09uZ096Z0RTWG55c2dGcS9JektpZVRwVWs4UFhZTVZyRXBpNkcxZ0g2UlNpRzh5ZndOaWtHSEpEOEZJdzh2dnZyWXdvZUE2K25iUUhvUVZKSnpOSEVJTjhhQ0ZRb1dZa01KbUVzVlJTTndRMWMwN1cvS2xQZ0tZTEUrbWwrTi9QWVdOcnNCOElITXlLVnk4KzBIVFR5bHRKcTRLNUp0TkcvWTdXMmllNG5pSzVTZDhGdzl0ZjYyMEtGRVBJbGZKZFVkaGM0bDJRaWxSWGRLc3BaQWRCV0pxbnZHc05LZ243dmJoVmh0Y2g4SjZMM0I5b1BNWFJIYlVweEp0SmxFdk5ySS9HUURZY0tiMUdCUCtOQ0pFanBFakswWFVCQWozcU1CZEhvT09qR3Z3SklPYU1vRGhpY0syY2NsUTJkVVFsVVF6VGhIUUZiNGNZTzlDc2xsL2R0dDh6Slc1SzJtOHJ2TEhJQzVmVzNuQmdzS1hXa25tSHBCNHBLdEYxbTFCRjBQdmFCVXZpQnRLMWFjNFNxRlNKTk5Vc3FPM3lOOVBIeFpNZzdjS0k5V0NJY2ptSEdqcEFkbGhuR3ZaalByNEU5UzR0VXl5UHRuejJxd0tnbEdSeTZjL2hadTZVbHdrV1doOVYxeEgxaEdJaE1hekc2MStpZ1BLQUJxZHJTMk1HVDBCZ0R1ckdVSTNkbHhvNE1zaDJLWnZGYmhkZ09RNWtUalB2dHdFZzBrYXlna05NUjljYnZURjdhMEw3N0V4MkNLZ1lKZzlyM2E3VUlyOEpOMHdjaHB5aVJXN3duVzVFU0NYVEhtK1hiWDFwdUFJQVNXKy96c2E4RXpGUkZPcjFLUDd0Ti9LcU9FOU9lN2VNK2Z0ekpYb2Q3UjROZk01Wk9OeVlEWG83WG9HZG9Ud0dLSTdCQlMxNjdpOVZEWjJIaWt6UGVsNnVKZG1YOE5NUDJrM3RpSzBwTGQzL0g1V1ZsOVh5ZmtjVzVSeDYrZDFMVGI2Njl2RndOMEZNRkhNOFhXQ1NxNHdhL1U2RXlTTS9sS2xmNGM4TUNjVmtwRldBaDhsR29rdXJUT0oyZm13ZlBuSXVjN3h2YXVnUFVHYW5QYktQbjFhZnhFNjA2b3BabGtNcHhINEl5MGdqdi92ekdxL01PNXlKWXU2ZEVXUWxDTEtUM0NVLzJOMFRIVmF6Q2EvbmdwMlBqRzd6RVRhcGRBNHRvcUtzUzliTUlWMG1DUlJSUGsxaEVPRDFmZGFnSjZEMU5yaE51S21vNVdIR09PbG5FMXBSa3UvdDA4T3NFRHpkc3Z4eTRQcnZySUhUVXRrclpWSzV0L2Rvbzg5eCtGVHhZN2FIU0lmUTZ6WmxFTU1KN29tVTNmQkNLeVUrUWgza0grdWNCMTJkWlh1aHBMZVJzaXV0ODRYNEFkSGd1V3JJMVNyRDMwTWY1a3FXTW9XYUJGSFdETnYrZGdFYjZnRk1oZFdmNHltWnBUcmFNNVpyZVpmK3M2U1d1b2hYTVNQN3p1NWdtVjBBYXpmTUFRTkdRaHdWaUloNlNiU1FZd0dhRHZZcER4Ty9YWHl5UjNYNUMrUUhUUU1qbzR3bGw3RWo1dmFwdXJoM1M0cXFyaWp4R3BWQWRtUHJWYzBxOHVWM1ZHWnpldWFGdlR4ZWhVdmxXUEZQQVhoZ2dtOEFsVUZiN2hUTEVmdUZUaFVyMUo4b2k3SHY5S3BPY3FqSHlWVmdBS1F5OVg4R2lWL0ZMNm9scUxQR2FpbUVQL3llZ0NPTit3Q2lWM3VSeHZDb2p3ZzZvTjc0eGtuMmRJa0FPanRROGJDY2RsZ2UxamUzeGc3dVJCVE9PTDMxNWJkVi9ZaG1UNDdtS0hEczMzNm9WVk1zbE15bWxiZzkzanhWOE9uOFVYK3RGZmJ3bWVNK1ovQmJXbzkxUVg4aWxaMUVIT0Y0dTE4aU1heUlCTUNteGtjeXZ5VVVYUy93ZTd4NkcyMWRpREd2T3BOLzJCNXpIUFdUbFBqWVhDQllHWitoOCtkYlB3cWU0b0p4SGNPZXgzT0Zjb3NxNUtmUHcxT0NQc0dSUXAwN1NINUNxbDJqanFkMWo4RER6M0pJcWQwVmNkWG9CZmtBdG5BeTJNampRTXpHUHV4VE80Si96ZFRMWmNmVjZ1NFRpUDBIOTNXSEJhdUpWTWNON0VBSXpGZHZzZ1dBT25id1M1b3lEUktHeDlwbUlxUTNMMFF4cUVqL3NOaUVDWCtLK0FGWWFYeWl0U1JaM1NEdXZ3dEtXMDJ4Rzh6bnRhMitTcEM1d2hPcjBLYktUR2lXRVBTRmgwTDU4TTBUVkZkclVhVGt3TTB6ZWFnM3F3US8xWUJ0L010WlFwY3QwV0hqQ0ZWWFR5UUFUKzVsSDhMdUZJNmhBeEtxOEFreWYzNHl4QTB4NTVuUDRtdU54c0lOUEViTUM5Z0tlVDFXVGxXb1p1WXNmN3VQU0RLMmV6UmZhQ0l0V0lDMjhORGliS2t3d255WTBGcG4xaW8rTW53OVR2NHpzU0FBVkx3M2tEa2FKS2RvaHZCRTBLTmFTU21zNkJtYXpTUDBHOG5sc3Y2UjFHSlZYSUNjbm1nRExRek9pQzdYMG55ZWhkVnFuZjVVYjN3SXNZZXBySXl5L0ZzeXpCZXQwSXcxbWJKaUJTa2hoK2FSaSs2U2ZtTUFwSHNWV05zK0s5Uk8rZy83MjJXZFFPU0dBaGRWUnkwQnRZQXF4Z3RCY2s0bkJHOHpFYXJINnRDQnNidFNaQTloUHlUWWtxdmxLVlFicE02V281UVBNUUdCYUg5THRCbTVKK1FERHFreXA5WWhJU2dDRVZEdEtKYzM2UkJiMzg2bUdJV1R4Sno1a0YxNm8rdEUrRms1Y052VEJRUXFiWFFDS0cwb3cvakJLZkJuUkV1SXFpZElQVklNRUI2UDBQT1ZpallWVFFueHc5Tk5GL0N6UU9hcGhHdDB2MUEybmhaQ2ZjZXc2TjVNbmdIcHZPcm5JTm1KOU9NcDRVZ0U5RVQ5MUppM1pucTQxdktzR0xWaFgyUm1LSXZjdy80NGd5WDM4dVhqcDh5Z0FMTGhScG5JZENiOU9TOUFtaGJBM0FMNUVmRlEwMUc0UERiODhPeVlkcmIzU3R2VlZodXVzRU03bjZ0d2xIc3FQaTlEVmRGTVdrVnRDSGhsMFV2dEdydHp6aVQ4K3J5c0xnVWNXSFUzbGs3bFlwcTJONm90ZDd5UmtraDBoVHJOa2NmbitzTHNkc3d6SSsrMUZVdzJtckRiYmtLdmw5U094dG1DUXRtb0NaT2lOVVoyblNneFdpMENZbkZGUWFOUGV4T0tERmRKblZ0dzJPaCtOOVBmV2o1UWg1QjRsL2FkZUZqUWRodkUyeUN5SUJ0bDV5cU03eGtJODFqLytQZnB5VTlWTXdCZDhBN0tOUWNOREpCb2Mra2hiRDkvSm5hVk0yb29vMnVmamk1bkNlblMvQk5BU3VKeGFOWHhCQmJuSXU3NmpNc2hCbklnWWU4VWFLZzRaZFNXVFl3ZWw4WlR6VFZMQ1ROYUFXell1bFJhVmdDN1l6RytDMEc5VmpJaFpIV2dxU1oyT3lkcmI4UzZMQU1nYkhIcEY3dU5JWHdKUStaK0N0Rzlvc1FkQ2t6YUpiMlVPOXVBUk02cjdIWEhsL3pFU01VNXlCcEY0UmFJTEc1ZUhrQk1MVTVhNldZbkhmQXlGdU85VXZkaEJidHJSWTBuV0k0QXJBNEd1bmppOG1sQXRXMDBXRmZHOWdqQzNsOXNJQXZnT2x6V1M4OFpUdUVZczlqa3dUK2RpYnk2d05kQ3RpejZvTDY2M09ra1VJczNYS2RIUGh0K3BLUzNTaWNPUGNXVkxZSnZQenc2clpPbDB6dW1Ud3J4TnVOa0wrQm5kNGFnU21WVUNlbnNidUNwMHFBTFZRRis3Tkgrc1cralViUWVneS80V3VVRnM5TmdsOFlaVGpOUTdDNGYwbzI3cmpmU0hEb3FKSm02T0V0OVlPUFF0dmdNa0VjWDM1bml0dmdEcm9nMjVkckxrQlQ5RUl6Sk94YjlBUUp4aGVwOXZ3OTcrUGwvYWJoMTBNSThKYnMzOEZXelZHRjF3dlRxNVFhc0FPczFhMnFRM05HRGNLSlQzNGN6QmtiK3pFcktPOTBKc0hlVERsZURGNklZeUFraUZUc1JCQmlFOTlzVDNEbHFhUkx5NUw0a0ZPaXNFcUF4Y0dwb3BtL0Z1WVVlSmpCKzlwdVN0d2xMOE9kU2NybDM2NGdGb0NZWXdLbFlRUmpWQ0twdVl5aFdyUlZUMXpiVi9lQ0VjRmxJTUlGbUV1OGo0cTlCSkE4dkJGRm5EdWlSSS94aVlIaU9Fc1ZRQUsrZ0hIUC9hUkxFSlB1R3NKOGVmazQ0b3pyU0VWRzBGcmdaWlZXTVcyRDhrWU5EazNpRmpXamx0VkRCWkI5VDltZUpaM29IM3B0K3dQek5ic05jQ2JRZ2JidTgzMFBRSW44UE5jNEFUcERwdkVhNVhQZUdQTFUyaXZNOEVjdUZFOXg0alV6dmtIZm5qeGZ1NzFBSE5uUVhNYUwyTUZtcElBVTluZTRrVmNkS0h0c3pXaEVnZzlxMTYzL1pPaHhxZjF6RkF0WHhaeEVTY1dHaHZxNklSQkJOSmVhdmxJN1pkTHRkWjRIQjBGdmQ1VG1tSGxiak1BWUtUUzR6T3FxUlNOZUh5OVpUcmk5QkhSMTJyWDgyYjI3SXZJWjJINEtDWEZ5REh3N3EvUjBVbldneEVNWU9kVVhNc2UzR0hXT3N2SFQ4RFhFVEYrOC91THc1RFNLaGx3Y00yY3dmMUowbFJNenRpck9WTnd4OUF6SzdwL1JqZVdoTnc5WjBJQldwWHowaERxZUxtTjY5SXZ2MTNTZGhFcVZVY0JqMGlhTm4zTldQbjYyaTBPTFBRQlByQUVDYXh0TlhLVWlVVmhrbGZ1ZzZkV2FPRFlnUVNmcGgrZ2xTVGFJa0lxVTUvNW1ob01HZGE4QUVpVDJtK1JJeXFFd0dtNVc4T1JCQ3oxU0lPSnAxSzBQWU9EcnVhWksxSDdPV0VaaUlvSHZtS1QwSXVEZzNPTndGQ0U0bVQ0c003LzBPSlhNSkFLdWROWk0vcEtscDROUklxZzdHeVA4R2pwcExnSlZDU1M4V2EvQnlBUkxpOTg5Yjk5QWtUQXdLenFHRVdSdlVhdk1NNjQvWFpyWXNsaFd1QkwwRVlOS3FPYTI4eUtONUJxdmNJc2U3bXN4a3hMVVFQN1QzQW5uL3dFK2xRZDMvYmJKY29XcVoreDNKTGErV25kOEl6Q003Z0QyeDdlSWtaVFd5T0oxOFpvRUtTakFUT1piT0JXdGRMOHR0QlZ6U2dZQ0puSGNPNWU5UElTQmwxSHMramNUUG5BeFpuNTBkVENMZ1dZZ3RuUjA5cXNJVjU3clZaRmpSdWttaDc4N3dwcFVJbmVOZ21Fb1JaTVdDR2JMMTN0ZnhwdjRWd1dtRXQwNENqa0c5czdFK1d6eFpqWXo4d2xCbU1JaXJXS1dkOFRyc0NQN0Q2ZHAzb3h5MVMzV1ROY3dHQTAxNlhyQmliOWMvZ29MajhoL1plZ1pzZzBmRTBIeVphak0xTlhFdUFqYmpUdVh2SmJ6dTZkSExBbHprdjVCMi90bjZnVzA2NXRLZS84YWdFU2s5L0NjUWtNakNXWTkwMElxbjBFZmwzZ3R1NXA2cktkaVdwSS9yUmN0eXFnR2NUMUpYZ0dhL2g1bytvZmRIOEE5dThBWVpmMjI5b1htTFRFSXFOM0VEWWdzdElYbW9FWm5FVHlOMTFGcVYwVmhQdkVsbU5xODdlU0pTemttdGt2NEh2TzFaMEEyL1lDVW9tVHFFa1ZIQVdlVUx1akJNUjRkQlJIK1d3OFNpQjZNOUJyc1NSQk5kTkliUDFsYm1ZT0plRmtEZk9KMlcrc2JDeFE5ZzhZODFiU2tLTy8xTE40NDJGSEx5eUhJOGszSk0yb0U4V1lndEo2dnNLSGFCSGxDZ1EvZ0hPdmtNanNYeVFUc2FDNG53YnJtRWxFeTlMTWFMYXo2SE5pS3dySnVtbW5iMVhwYkVHWWZEVXhxV3FBcFpldjBHbUVXNkthNmxZQ2o1cXJmWVhvZVFEVGJZOHlPOE16cE44VXFwUWdQeVQ3Z0dHbVltRlVRcjR2dlNBOURHNENjdFlac0d4NWFPSW8wQTJZZGdZa0o5TFFHVjNaSXk4MmQrdVE3dnMyS0VlQ01iYW9NZzVCcjF0OUFSSXRpVHRKYitBY285VjlzcnQ2SjhleU1ybnM5RXVMSTh5dENYdFZNRk9kY3A0cnNDai8wMllKS3BTdDV3NkY0ZTVLdjlsTTM5a1psaWk5RHppQmoxTDY2N0cyQ1hZejFlVVMzYUhCVEJTd0ZTZCs1NG9aYVRkWEY0cHBLSHVTNXZlNnlQcFRDZ1BXN0hCLysvYmZMWndVb052aTN2dUlvSjdqelQwM05rTmxkc0JYbU9ubzhIQUllY0dFNytKeG03emFCZGpiTG5rUmF0VG5QU1RMWFFTUUlWb0JMMThDZ2VjN1RleDRrKzVVamVzelNGNDdiaGc4WFdOdEp1Unl4RWY1eEUxY3RjV3RHamF1ejNnQ0k1eFFhNU9iTlgwSW9lSWNKejZXREg0c1lKTkFOQ1ZrTExPcDF1N3BlcUZFRVQ1eTBxNVBjYWptU2RqMjUvRCtNdDF3ZTRWeGR5VkhNWG5nVmJXZS9FR2NpZUV3elY1Ykh6NXNKaGVqUm1XeER3QzVwZmxVMzNCMldZRmdGM3ZPa0lDa2RHNWlEcnYyTkdLK2xSdFhRcXRkQ2s3YVBuSWhpQ2RtNlB6MHh6anpWcGVpR095OFBIanlZNmZXSy9kNU94d1YwNkoxZEdoTHAvYmhYL1NDME5oVEZlZkRGTFp4bGNkZGtsWWo2Nlc0YUNoamhXNUpoY1doWmJQZWswbzN6UkdYTStkeGN1Z1dJZEVqak5RT29HY0JuamQ3T2dWWDF3bklMYlB3cGNPbEprQzZJTU5UdjdwRTJOd0JEVE5UaUVKZDRodHJUc2licXg0eG9LYlNPVDNma0c3MG5BallMN3h6ZnVwV0lNMGduelNJZXRZeE1oUndiYkhkcXd2SkpmM01EeVNqVUZnYUN2UnZRb3gxQ0V0a2RROEJJV2luQ0FHRXJsZkZJdmZnR08xeS84S2RqK3hKaENOeHphTk5hMFE1UVl5RHI3UGJNcDZmVytQaFd0K2tZZ1laTmlGbWlJMTFoTUh0TU82RXhnTXNiYmJEWkk5TEE4ODhpYUl3K2R3OU95K2Y1NEE0eWFnVFFuZWpFTy82Q1VJQkFmeWRHV3V1MTZjM1cyVTAzWVNPYXFiQ3hFaGJFNXJDUVlkdStxaWlOYU9yVmJHeVcxRncyei8wdWQ3VTBxeEVvblF1bGFXb1FLY3BOd0tCWENoTlJZNzYxcG9ESmV1QUxyejB1WnhqL09uSktOZDl1RGo1Ym1jNkUwY2RBbmtySWFoT2JGT2FkeGtESllOYmRKdFJWYm5YcTNUdnFUMFpaZ0xaRmgvalQ0aGx1WVpSa3VxcC9samVkV3lNSVZlNTgwU05iYU9lcDdNUTVPY2puR1RSOFg3VGgyUXNmcERTVEVyY2l2WHZsRXhqNTlqVFdyRW9GWFB0alN0NHY5NWh3QnBKclJub2YwcFA1MmhYUkp3SDlUS2RMUWM5MlFtaHpMTi9VL2ZVS1FaZG15NDNzUU42dGtiTUIrVWl3bW9xZjZ2YmNkazVTOXF5b3F3TEZkMWgyQ2M2cmw3OWU3ZEN6UVVvOGdTVlVsZ1NKRXZNUkRLU0UramxXWFUreWRZVDlzU1FDdUFiNXF5aTVYRHVreHdGSkNpdGt5WnplWG1VaHh5blBYMm4wenFOQTN3bEN0T0VpWVB6UjlWNFV2VStBa21wWk1aby9aTUdTOUhxRXc4blBPS3NGWFI5NHlibm92OFB5S29WdGgwZFFTSEZLdjg2a1N1bXVmcHdwSkc5b2dpWFZoRjlhUXUrT1JUYzdXZGlPUE1aelBGQXpBTVJ4Qmx2Mm85ZHpuMGRweWE5MzVVQUlQRThJTnpsWU5hWnlqNS9qemZ4L2twckJKbjI4RjRTUkpOMDZkTHRwOE1nNDMvbngvZFg2NFBOSXQ0ZHdWck9vWW01Z1JEYWZZN1JVNWh4ZEkrSmRJVmdPQU5hVGJhWDZ2bFF2T0lySk1zWGN1UHZ2ZlJsUG5KQ2RNWTZ3TkltQXlaV2NwNjVXTmFkeWczbXp0V0JvTFRUUkpMNzlhS1J1Qzh6cWkrVll1QVF6bXlZV2M0SzcvNWIvdjBPSVdlVUpXUGFFSlhLQXBla1hDVDdhck9ZODZJV3NVZ3IwaC92YXhVYmh2SitiRU5tWHNnZkZlUHY4KzNMa3BlR2xjWWlLbGM1NGFRVzNIK1pwWFJBc25mTy9SbzVOSFExSTgxcnI0bXQ1Nnd6L1dsODhZcUtsQW9BeDRUOC91ZWdEenNzcVdPN2d0bUFEYWoyV2RhRHQreVdFdXpUd0x5SWFxTytxQWVJV0RKZWF4RXc3c3d0cnlzVjNaWUl2blhQeGY2UlRzOEFialJIRTlMck5NVFdZTUpla0tWUytrMlpnWkRUdm1LQjFKWU42WGlOTUVWdDZjc2NMWXlEM0M0Nkpyck5CcFYyT1FYZ0F3c0RkVzc1SFIwQUZ4aTFoUnBjY0VoTDFtSGFxQTlMNm5naGhuRHN4NTVnLzdkWG5FNE9EaDM5UXgyb3JWQ2hwdFFrbzhxZ212cTBXNUtHc1BZb1ZTeFRPVmVnVTVzZkV4bzl3Z3JwOTNUZ01QckhsSjVGYTZIWTAyWHh2cEYrYjhPZU4yQWF3ZUtpNlBkNkV6UEdnWEJJTGpEWDRqeWxwdHJwc3ZKZEs3SW51aWFzTHR6RUhYR0VMYnRteHFqU2NsUzFnRGZBMnBTRS9XTWMxRkh0R3BXS01aemx2WEtReWs1WFpYbzRzSXBsMzlBbnRCWElPQkJtMTUveUdOZ0FMbWpKY3BEMWowYnpiQkdrZ3AvVDMzanZtZEpsSnp6ZlRacTBUczh3Nk1aV1RoVXpyWUw1TVcxWjZTM2ZoZDcvSG9ZVnBuZVdKSFRtYTVwVTZPYXFhM0o0Unpub2xVVGJzQUhTeTdCbThENmZqRG1JaHpIcCtHcGkyWVBTZEVQK1pJcXNtT3E1VDdGM2h6blRMd1h4V28yRDFhTUhneTFTTDNCOUlRTHcwMXhSVEQxZG5Jendscm1JRFVqRFlmQWlsVmdiK01nYTJHWlBsZHVSRnQrRmtubWNWbHpKcFZ4dk9sTThMbk9BWXpMQ0F3cFYwUkVONVJxRnVIaHQwbTMzRjBENjhIa3hocGxXeU5VSEcvdnVJWXNNMzJBWkVzNW9meEJRQjFwdVR6Q1U2ZlovYkx3NzFYYUVUZnJrZUJGK0hDYTY3WkpqWWJ0R0gzbitZSmgwWUlxTEdLQUJobkJHd01tU2g0MDU3WmxHWDlxNXlveTBqZWNYVTA1UndVMS9WOXExbkJBd2pzVjRESDBWS3BNNmtEMWt5OFQ5NTlteitFRWt4U2tqNC9lMWtnVTZocG92UmsrVEd6VEFjdGYwZ0dVdkVoeks0Wmk2Y2JuVDlSb0cyLzBBcnFndGFrWHZOUytqb2ExSXlueEQyQUpLelVQMHlzVkNlcUdTd0JUNUMxYkNMdDFMa2pDenp2SllISm9UT1o1T3FGQU4wY1lRcC95dkk2a2c2WlJJNXVVNDJaN1NLeXU0VDZXRFJjeDdyQ2hZYVg1SGptdXd3UWJMbVJnU29QREhTZ1RkTm41M1Z3RGc2YUl6TGJIcThiQ0ZOU0w1OG9CZG12aWNXRnZCay91NmNMQXc1eExlVjlxVmljdU9RYWZRTEQwdVVwQ05QbzRzR3FqbGlVZEJnYVRnM09wSXBxNHYxZWFPSElSektZbXJnWmNmZGc5TTNVVmN6RE5EOGRLYlhMVG4ybHVCdDE1V2NDaDBkcUlmcGtQUkpzbEZvZCtTRWx3enVvcXF0SkVHamlOVDZONTFCUVMzSlRtVThSZ2U4WHhrOE1VQmhsUGQrRW9YZThmOWZHaytQNHI3VmhpU0UwaG9tQ3ZLMFdGMnRTQXNoSk9NdTF1TC80WEpUQ3YyUW9QcEpxQWFreEtGL3RFeHQ2aTZxcWhrTmxzUkZmS3dqcU1HYkJyc09JWE9ybldBa1oydUFSWWpvajZSK0xzSFRLckNsb01QU3dWSjhqUXpIclBIaE00TnpCdU9LQ3dxbUFlYUQrTlFzZjNXWlV2WFNyZDZsZWhFOGdUOCtJZE9sbGp2S0dOZXdTQTJMYURXRlpkdkZUM2ZTeE5ISTh0UHJkVGV3c0ZLMDZhSGVqUndvZ0FKOFVkQW5hYVUvdGZQWmhOWWdIM0N0ZE1nWXJiNVp5QW9BM2VIOFllbzBqQjRlRGFxSE5kVXhFWEVqN09sc1FQMEZENm81cHQ0R0VWVlU5ays5OSs3WjBaN2EyVW5LYS8vYXFzYjFXeVNtVS84U0k4MXNDRXlIVEVlNHY1OHovVTh3bHVwWXUxTmZscmFZNlhZQVJ2eTR0WEs0QXc5bjdnRHFlempSQnpXd3JUdFp2ck1SSndGMjJVS05lTnkxdjl4WkJ0amtqSHVPK3hJVjN6QkJnbjFta2lDVUE4bHBLbzZNN0ErSHJTRis5ckp0aTlaMnBRaytsSlhLaEtLcDRuWWNzcGJKS0xqdjVZV1crQ1MyQ0x2eWpHalk5OXp6dWJ2OUJ1V00rL3NmVWdSUVZHTDNtNEp5TXowL3Y4NUtVZnRqYmlQSGJtcm9YZHF3K2ZERFZUdXNVb1hDS0xHUjBtRFkzOVAwaGV3VDQrKzlHRVhGeUh0bXJ6d1hZNzRmZ2JyZzREN1NjWW1BVS8xTkZ1N1h1NktlSWJ5amZvYVE3dXlBWHJ6bXowSy83dzBITGpHMVUwT3JKci84UXkvK3FWZTNuTGtzbGdsbE1PUmpwbzF4QVRGckdZL2g0NXp0cGFtVXJKVWZLMUFuQmt2SXNDUnhnYlV6T0dsSjFuc2lNM1psYXVFSlgxZTgrTzhlbUtyTDdSbjNOYzk3R1Z4TVpxMzN2a1Y1aXlDbWI2ZkdVYk5qbnRVbHlJSFNzNUdJZitrSVNDaURCdTREMkdad3F6OXVIbnhEbHd5THI4MjRwNXhRNG5PdWxPblgzdjJCVXljZGt4M212L2g0d2lvU2hKbjZFdDlaaUY2VzJtOTlHUWhHc29WZE1JNzhWOXhKSTRBalAvN2lOOC8yN3J6SjFseDBrNWxFckkxM0xHelE4cS84Wm1HK2hyQzdCclhwRCtxZWdUZFFKeW9pVUFHblNIbC9YS0NMaVNOM001aVcyZVVkdG1LSHVXVHVXdDdnb0YxZzFCU0N6bEJTNUVlZ09TMyt6aGFaZ1dDcHdzZTZ1eU01RkdEb1hjWWJQTFZmVkRCMzRHUWZ2STlNZEdzVm9IKzJlYUVzc1IwZW8rajhqZjVEQkdiVU1zbVY0MEQ3dVRkeDBSdDhpNXc1QWJ5RnRjaUJCVU1LUGI5RWNVaHpvYmY5emtIOWhJM085dzRZYkEyMXNwSnhRbVJCRGVDaFlmSjFwSFFITmVrRGZuSjdnNVZOZ1ZNaTdhN0ZUdkoyUmNOdHlBMlJoNE1nR1R6Wld4aFRhTVlqYSt2VitXTGZneUN2djMvZVptMkkzVE5YeU56UXlEZWY5dkJ0K3NBdjdXMWd6N1c1eDlRcTQyeTUxYW04KzU0a3hnaFF4Mm5qOGtueGdLVkthT0J0aGVxOU9jQkhJb3Nhb1hvb0pDSnBLWGhNdWp1MlhBVlZUb0ZDRk5xVkVOSjNWK05CT2U0bHdlMkpLbVZUdW1xSnFIWHlVNDJmWGN3akZLT29ZWFJQdkJKZ2k2QUFxUHJDWUViK3RheVA5SUlVZngxcm1qbUhFU1pmZkNGbFpzeWYvU05uUEs3NDFPd0pPU29sbEN1ZENNWWRGeEorWVFRNTlqZFFoaHhGU2ZpNnJkQnFUdE1VY3B1cTR4eGFadWlEbVkyZGl4QzN1T202NTh5NzRncnFBRlh1Yyt6eVpGVWdQd04zVWZtU08vN1dRd2pPVXVnbndJelhnNVYvS0RGK1NQZndkNXBtZmt1alhkUEpzZkMya05aUGhKME9UNFkzMnY2dkMxbVpSUFR5L0x5endPY0Jya08xd2kvb05WNGJWUzRENkQyRGd0VEFhek5IUTZDaHdxeVdnc2M3SGxJUmNXR2RIaVdQVXBTQk1BV3BXMEgwYlBta3FtaWxPdE5LbEFzek1FOE5MYXF4d1hDclF0QzJxQmxjY2ZoSmppamNYaWg1RDAzVUY4b0RzVzg5NXNoQU4zaFpaa0prZ2JMOXdoTU5GYXpFNWZVK09RWFBKQU5NbVViUGVJN3Q2WE15V0RPYXUyTnFqQlhvb2lQYk50YURIMHhCY1JoZVRLeEkxVW16MGQwanJ2MytsTlVSa3BWU2Fwc0tlN3RIMzdmR2VIVlhSNkczR3pYekIycHhGUURjQXYzekF6Z0pzd1l1VTF2ek1TOFdvWW04RUNBT2Exek1yckRlamVjUC9nY0Q2MnFUa3Q1cUM4Z3lzT0w5bmZYMFVuTStCWHJNMURXQXBZWmJhb3NpNEpjNllmMUNkLytNd0xYM2k3UHV2eS8yWlhrcTVoOHBTMFUrTnhMMUFjVlltSllXK05tdG5xemRXdHJ4dUU3YXlKN2pKWlBGdk5vZFBISDYralFnY3JQVDMrUk9RWHlCaWIweW96elNWMlJtZ0I2TVJ6MGk5YmVxVXdhczZibng3MEFVLzdEWEZxOWpzSlNHWnVETmoxV2lVdXVRWjBucGs1N2crOHpMNnM5Z0xQSTdHUE5ETXArZkF1RExJUFhCMTFTVHpXVURQWkdOQUtWVzZoZ0FRZlc2WUQrcjJtUmcvdzMveDVXQVVPQXJlaldYVEhwdnFSd1A2bTZpVDZDWHpGOGg3VHd0RHpnUm10RlBFdFF5aXVxbXArOTJScllKT3hCb0lCSTBKYlJBcDFtMnQ2RmE1RmU1bTg1NTNOMVNLNHE0aGJYL1ZqYmVFU1ZjRFkrVnc4bEdxbmFqRGxxNFpNcEJsK1pkcDlFb1dVUllkN0J3d2RLVnQvYXl5NElIYXdUNS93ZWZHMjA5NEtucTMxeHVkdzBFc1J1MHRobXVXWmU4dFZheDVCRXJHbWZqc1ppVE9CblEyQnYzTWlIZHVnY3RWckxsTHo5UEM1RGxJdFFYYkYrbXUyMXRPa0VWZERKdzNqWVZMbGxCTEJKd2JLRUlHWGVJczRUbE5sQm92QmsycmNIcWJTakY1OUd3eGFmRmF2U1V6Y21PQ3hTVmpMRHUxRmJzVGFReTJPTlRWOUp1elhuM1NSamo3VE1DSU42b1Bwc2JzVUxHRVF4bVRJUEtkRDdINkdzbkhlaHNVZU1PNFFNcExjckRVKzRKR0ZFZmdobDE0dDRINlo0U09wSUY3aFRNaEhoM3g0b2E2ZGZzdUx3cDNIVWlWZTNSaHJHYmJOWGhaYmYzOHdwVkZ4bC9Vei9IeUhXaTh1eUJLa2k3c3pRU05NNHREbVhFNUpXUDVQdm5ua21HanNadGtjTHRUUmh4dHB5RFA5TVBnNkF2WUNNcHQycWVLQ0k3Mzlpb0EwMnljeXdZWnZtQVJWY05JSkZlaWtBck1odGQ5NUc0Z2tOMHc2SHh3bHp6OFZpTVdHVGdaVWZlRlVnVzBTQlBTUDJBY0F0TmtUTERzUG1MWkNvUGluMmNUYXJWeGhTQjBON2M5ZnBST0swVzQwdmVkZ1pveHBUZTQ2N25tQ1RTWVN0ZTVDQ3RtMjFvZzEyYytoQ1RYVy9SNTlVN0lXNktmYWRqaExFZEMvNHJqQW9GRmhRbVQ3Y3dWTG9aemRjS0ZCRllNL2xLdnVkZTVzTFhGcHliR2xBVVZ1TUFWSkhkMjMvL2NSdHZLVVg5SkwxaDdmUDdwbkFSOFdIN3AyN1dVYUlGWGg3M0lsbFdPZkZwbTZZY2tIODJYVUw2a2hPZ0hkTCs4QW5NUUtzWjJjZEhScmRQMmd3NXh4a2pZU3VNVEZpSFZYT2lidmNzYS9GNjM0MzVyRW40cURzQXVvYUlkNFY2YTV1bzY0dWdtVytrNzNsTWhKd2NJODZCUC9MSnBIS042WkVETjJHZ0FSYXhkYUEzbmZMMzR4cUxHLzhWbUFyaXhpRThua2ZVK0hQQ2xsM1pxMm1mRURlbWNPamF5YUlRUDhob3FaOVV1NTRXMEh3TGMyV25VWGlGTFkxRUZvUUJCajd2eC9VaVpuUHFhRVBHNWZEM3FidkNSQmViZFlZSW00WW13RDVTeVhKb2ZLM2JuOUpOZ1BOSW96TDMxTnA3Mi9PVUxiU2Z2K1QzSTdpTW5ROXZzbE10UktBVEh6WDhiQWxGVUlJSUdyelhFNWdNUU5FeXhPcjlBL05ySUFLdzFuYUxZM2k2ZGdNUjBuSjhVaG1nbWRMVFFjSUI5bDd6enZmMlZXaGwrbHdkRnpZMlVlV2dRMTllQWRnTnJiVkRJNU8wR1hscURUQlkyR0FPd0hwVXdSd09Mc2E4amNJZDQvNTI2VjdZaTJ5QWloeG9wRm9UdGduZ3krQjlrN2ZxejRCblBIM3VrdmMvOG81MkZ4RlVrUE0rVjVEd1ZtSldNRCs2Q0JyR1l5UDZhM25sb2lEd09lSWNzM3JibktwNEt4cE1DMzNyNzRsUm82WDIvOTd3OHAvc2xjbFRWaWtNTktSaGhsaHlvNGlRN2g2OWxscTNCSEJ1U3VmdmZYRVlPTUp1L3VZWnZSMFpnTnd4bEloQWU5UGVwclV3WWFXOU5aWVM0UUFGeUFYcDJ6ZXpCZ1c0Wjd3SDlhaFQ4aXowaE0vK0NQWk5Vc2VsRm8yQ0oyUVhNVzJ0SjhCcXNncTBBMTZmQ3lEdGl2MFh6akg3UFpZZHZJZ0NqeHF3ckp5b0ppaGZKY3Q3V1VLMmYrbEtEbEZSSlZLdzJ6MVFBQzZXYXNOZEU1TktnOHhPQWVTY202OWIvcXFadUlOc1dYaWp2QUMzVE1jVWY2VXlZWVZrZTJrRzNhb2ZLWmlkK3BtbmJrOG9zbXAyYVNkZE5sbXkwOU9SV3NCbkkxUW10WDBDNGxHMWpHYXJHdDZ2YVpVNm1xSG5oOU9IWVR1dnh4WTJpd0JxQ1BnZkJBZnovTjJjbE5CVVBzR2hTd0twb2w0TGZqWGpjT3MwRFNURmtEOUh4dHp4VUNOSlZob2doTHd5c0diV3pGeXE1bkY4eWM0NWZHRW9mbmlIWmRSYjFvclpRZkhtbEpKRlJjMURyWTNaT2RadExiK2EzV3RpUkNPaWhQV3llVTZ0S08wUUYzSjZwdFliRHFNdFZKZDMyNngwR09hNDQvVjJtb2VYb2NOOVp1NHRXN1pRTXltK2VBYjk0RDdKTGE3OGI1YmxEQ3daMjJQaCtibGQ1alNyMHY1VVRaTU1jYVNHbDgxRzlWcUhGVEVGN0VTWjBCM1RlS1h6WjZmUnJLc2xSSEZtYmNhSUEvMC9BaG1sZTIrNDJSNG5QRFlKRGI1NU5vZk9mSjBqa1JodHBSR2FYd2EyczVHK3R6TW5tWnlKUjdSam5HaTE5dUZzcGVlR2wzNjBDaHZqV09hMUdER2owQ3Z2VFg0WW16TTNOMitNQ0UvSDdYMExCMnJiT3Z6bTJ6bG8xeFU1RUdaNllrc1FiUHRjUmU1RmRKM1JDb1dWV0ZoSlAxWkJCVStQZFExRDRwQjNNb3dRK2lUVXlKQk9pcThpK2ZCY2x2bmZsVWIrTittdFdZWmlUMW9lNk12NVIySktkK09FNFBwclFZNFJLMDcyTEtPdkoxdnNmNzRrVU9ZcmVjK3R4NkVaT2FnQkx4SkE1ME1ENGt1MG1DNU1TRXpHRHo3Tkg4UEo5blZiSzVRQ3R3emhnL2ZUUkY3RGNzUVVJQmZjMVNoNXB2N1pZdDV2ZkFodGFYWi9nSGpETzRkb0pZNENJNFNNZkNaYlVkYUhSSDJhUGQwL3p2b1ZOZjRNTGU0L01jd3ZQTFJabk9pTkRxUXRpSDlhci9WZnphNWRTNE9nam1HVVh3M253UEc3MHViOGJNYmJxd3BmNXdPaHB2VmZaRXd4TGs3Sk9YSXVncnlOZGRSM1VRZ3NSQVJaQjJEaFk4T3Zqckh3b1E2V09kMVhaQ0V0UDk2WDB5WW9OblBFMDBkYmI3ait2OERGbWFJYTFmcW56MDNoREFGL1JvSlk1ZTd4SUFkTXlQRG5VWlNiVERpWmd2dDJ4UFlUS29qcElETDNralU3UGNSamlRS0tYUngxWW4raExudkFKU0ZreTU5S3dKQWVZRVFGSVlmVmFWR29DdkhDVi83UWkrWWgvaDZoenFqWkxFd2xaeitvRnBPVWFvZGFhcUhWekU3S2tqQkJFVHlXYlJITFA0RXVvbUh5dTNieFI1b2RGTjBCVktTOGxsUVd2aFMrRVlkcmdNKytXR0hPb1RkRGFYM0FaYSt0Qitsejh1Y28rSjlqejVkMjIzdEloaUpMVGhQS2I1WlRwVFhTbUJjQW1pd1dOdHNHNEh5OG5SRU1ZM2sza1ZBb3BESEpRNURrRk1ESldJd2d5dHpJaGZvSTFZbXFYNkNadldsUzhwN2lYWjNSNktoVDlKSjZzUHoxR0hGZ2twSUFKelNhOUJPeUpiMVd5TVJBMTJCbzdmRks4S25oZ28ydEt4Wk81VUVCUGk5TkFONUFBYkpXQ245UFluc2ZJeTVoSG4vV243T0w5ZGNiRUlEZThEejBXUGxtTXpSZU1wN2pzTWlpMVhOZ3VwVzR1Q1JvOGFiTk5SejlJT1YwTWNvZ2lMSEY5VjBQQmhCckcwUzNnYkRreEpoSFU2K3JxL0hHS25QU0ExcG9rQy9UTlhjUitURkl3dFJSbDRGaTUzZ1VsRlZVRzZFRVZWME5aakQ5WjZFbXlXaUptakFJUEJFcFYvZkg5dkdxRUVMOEYwckJjeWQ5cFpBbW9DeExrV0RDZDE1Y3hsS2k5QmFuMGRXN042UGkyWVVRZGtXNHQyc3NNT1FmMGkxZGpjQjJRQi9xWTNkdkk2aW01d014MzVoQUZMREFJaXNWUDlwL1FSMzhYOU1LdVJIczAyditCTDY1Q2l6Z3NRQmVTeFgybWFoSnNhb0VUeXdpRHd2MnZBRGtxTHg3VHg4Q0lwOUtwOVpQaDk4WFZza25VanhudjNYbWdFK3RobEw0RDg5UmFFUG9DdlMyajdPc1hjdStQVmgwcENESHgwcmtaMHdtUTh6UlhoMituZ21oS1pWYnBlSk1YK01razVBSmxEeVlpQlV6bURsUWJUK1NsOGM1d0ZNbGgwR1Zxa0hvQ2FlVmVucU5UT0hCU3M3aVdKNnZzWnowRWpmZnhuR2IwU2haakxHTjAvcE9DdXZxUmt5ZUFlMmpYVTNWZ0Z0VzdMa1ZFc2tXTE0xZUt4dVE4V2psVk9lNXZmT3htTnR3QW8zR3IzV0MweE40R3dDM3g1dVQ3SlRkS0V1eDJKdUM0eEhtYy9iUnR6L1NLZUx1aTE4YTE3Y3R2SStRS1lobm53d29EdEowUzlIbjN4QlF1c1B4UzNzYnZlMnBLWjY5TWVHdUlnWk80SjEwMTZSWm12UmR2akI2Rkw4S3FiWFBKVmlGK3dna1Y0ZlZjWGhVUEVURGhRakx1OHFJK3RhbjZzQWdoNlJ4NDJhYVo4NXlwNnNLbWlMaSt3NVpYUS9FRk5YNFlZWHJhR3pwcllaQTdwUkFrQm9EZWFuMWtsUitrc0NXUTVIZzQ3cnJTVVI2ZkQvSGZRY0Zsb2YwRm56VzJ2SDB1RDVTVk5lZVRTbHczVnJVQmthNW9IVExYVjNlV1hQdUwwY3dPbjdXMXBQSEkxMGpzS1JkTTJRZGJMVkYzU2VqWmRYaHlNWkFETEMvNW1ubXV4U3R6YmdRNnBkKzVhR3BrbkJwNzM0T3kxZjkydTFVVEx6WThIdUNiMFFMYTVPTVpaQUxaa1RoUGxBNis5WkYwS2ZpSFhtRUZlaVNCNW8xaVRhZ2VHNXhCRXVDeUdqWE05SWtBTUR4cUZEZVRuU1FYUVlyVWZkdW9XKzZGVE5DUjlzRE9OYVhCZ0xBSnF2azZUcnc4Q2VnNTlJZHJyOHU5bk5WbHJQbHo5dytMR1VkclljeXVJTElYbk16ZXVhMnU0b3RHcDVaL1Q5dWovLzVrbmlyWi9jMXFTMUlObmhOaTFMZ3dJa2h3R05EY0RRL3UwcEsxMDJDdlkzZFNHdVdTT2lBZDltMFZaSGwzelBiWEVxOElGbmRpS01yYVlIYStWWnZOd3NaQzhlSFljUGo4WUllSnhCTEpnWlVYUURZOTQydTRTVEpUemFIUVZtMTVTdTNFOUtmVDA2a25jR0VNMVQ4R1ZBdmhHN0c2V3JCMFFwcFlaWFVmMmU2b0lPNGYwWWJwbzZOdjI4cHh5NHJaRTM5Nzdsc0cyUmVJblVteXlpYTh4MUVVaFYveWh4NUgybGN3OTV4V20ybjBFYy8vUXVrb2czbGNqbXIxb0JESklsZlNkU1F2OHV5TWErYzNoVm9BbkZzdlZpNFFXMU1IbXl4TklDVTM4SGxWeGhuOXhSUUF2L1FkWFI2ZW5zQU1zTkE5dUlRMkRFTStlRVE0WVdVM1ovRG82T0JKYUIxMXhVZElMNDN5QUFHUkZQOEpkWUc1Vzc2ZkJQS1hRYnduVmFJdExkMmJYcmIvMEZSTmZ5ZTB5dmo5MGZxYTVpK1F5dkpqQTNvVmowVUZPTGpXeGpiNENPMmtzS25ZaHJjN3k3NDBZcUMzRm1hWnlkUXgrRkVyUHc1TTd3ck0zb29qMVV3Yk9wWklka0JieHY2M3NGN2VxZHM0c1JHV0tOUVFJR21kN0xkMlNGTWtZOHdTZVo1Y3AwcnRjMTVra1BFWlFHTldKcysyK1gwTStqdTU1QzBYZTBqKy9OQXo2S0lsbmhxMGZDak5neG5meExaYjAwSTRvazc3aVd5MW9oK1ZVanJlaHd0Q0szZ0hhZi9JU0VHLzRGaWJzSCtteWpIR3NnZFNIbVlRWGRHYjhEOGVsVm0yWXpCYmlicExrNWt2V2x4Rm9MUWxYNDlrQTYrWklGbTRnT2pmRmJrM05SSnNVa20rQlZWMkJ6Z1NicnEvYlo4ZnVKQ3gxTVkwaEZnYWpwaGN3dENJbm0rbVkyLzZuS08xcDc2bzJSQ0xYYzhCblJodjdsZCtQQkVIU3orZW1Jbnd5REovSVhVL3lZRGQzejRKR0dDZk1ZWm9lZ1cxMjF3MDJId2xNdWlnSXRBL1dTNXgwVzVJVlhSSGF0TjVHdzNaVzRzZndSVU1iN0JtakF2aHdQMmlsMkU4QUxQZlU3VDFNNHJvdU82ZzZHTGFjUFNQNXozbU45ZHNlcnlmWjhPSGlqdUtOYjd0K3FBMnVoVzFReitmUmVpYzB3UFNscnhYamQ0VlZ6UkhxZ2F3c2R5N2NieUMwREQ5N21zZW9pd1lDQytKTnZvVThHMVk0OGt6QzZTYm9UMkcyVEF6dFhQNHVQYVlLbW41Y3VHTnMzY3p4bjhWWUhUd2JBUk42MVpoWW42cHBZOEFQL0ZTa0MrMFE5OVc3MXVobThHL2tDTCt3L0FDVHBvYkVHUGJLcVNxTGJJajBJZ2pCektha2RLMG1zZERWYm53TEQvekxwQ05TaDlWbUpCQUlqZ2JYbmZLWGNpRndGN3BUUWU2cW0zc0tTRTdQNFFRa0JRbjdCRGFldHRndkwrbmhFUkRBa0Nhbk01dUNzR1dTdnAyb3dqN09BSDU1Zmp1ckxIZ3hVY2FyNzJKNUlGZFdFTWRQeWVtbS9ncUxSN010WWFIQk5ZY053cFNzRCtabXAvRTEwcHBKdFJzc1BqR3c0YzJoUVQxU2lrYzRLb0xZd3kxdVFnSlVVWWlraG94REhHa2dQQjNScnlYWU9tVWdxeGhxTzByM3F5d3dWaTlJNk9mTlR6WW5zcWJ2NFpqRkcxMjN1eFFYak1TckhrbzR0Q25Eai9qNDI3UVhzdGE4Y01waFhCSUJlVTNKaFc1VjVRaWIrMk53eHNNME85eGhHcUdOelh0WitiMCs5UE9wbnV1V0xJemgzU2RSYytSRGNjSEJmdU9UTkZOeDFjZ0lHM3BlN2Qwa0ZLYVRyU0ZrTWVRbm43YnBydW1Pa2UxbDkzdVZpemozbE4vVjI5OW96ZTdFK1B3K0lldm01MjhySDFwTzN1dUJDNmRKMk1lMDJPdjlLRXpZZC96L0kvM0dPZVVmWHFlUnZqOTdSZ3gxTXR5SnFXcTdISE1vbUc1bU54T1NuTlhYU1dibWF0c2NpUmhmS1FaMERjZmZJN1BRYjY0aFRsck9NRE9HUEY5d3JEek1FMDFSdnZzbHozRHBiWDY2VnRYS0RDYXFPWHZBSGtieENIOW1FVnNJUXl2ZjV6V1VKRkRiUTcycnU3cm9nbkx0OWQwUHB6UTd5MS9QUEM5STFIaEtlWU02dTVQTnB3MGUybjdwQ05vaDNudFRWcHU5K0VpejVVdGNOSUNrRERaUjVHYm5MdkJycUl5QXBITmhkWUFycytQVysyR0p2V0puN2JxVlVCejR0RU5nQ2dXT1FONXU0UUVoUE9VNmpteVozdms2QXF1R1lxbWhGa3N4T2NmN2hnTjFhYlZNeHhWRjRlQlB0Z21RRFpLS04zbzNZKzFGZUJ5SFRNdU91NmZkUHVvRTM1T1F5a3JHdVJLOXQ5SVQ5akozY25zODcvMDZYU3F1SWxURXdram9VNWN5L2R6UGFESWJMai9ueFh5b0VSMDZXM0JMN1ZwbTRjZ2hSVkw0c1l5em1hczVUd0pkdUpUSXFsVkdvNXhmcU5VTDA4N3AwNEkvZ0pTODd1VmtOYUZaTFpMVkp3U2Y3S24xc2xyOUREU2I2OGVlV1lDdXFtUThvYndTbjB2MUdhWDBJOSs3eGZaUXpTK1FzOFRVVm92bk5OQXlkQnhYR3BDakZvQmNzZVdSTkRnTDBmQ2RaRDBNTHFURzBOTjJGUk80aDJmbW1xZC92dW05dUx1NUlxeUN4TFRsUzF6d0R3K1lNSCtxcGFKbVZmeURnSFZGWUNROWh4bHhTWEx4OC9BYnlDUTdMTWUzdWlsK2NWcGg4VmJJajhNdUFIT1JyRjlnaUR5T0xiMXd3VG56VGdrdDlndnVUUWs2RFRubXU1dXk3NWdZQlFka1F1Yll1a1hIY0t3S0ZRSXZEeFhjQkVFTU5SaXB0VGF1bDB0L042WDNjd2wxeEhMdVZjOFV0OHg0RDNDL0pISStpY2NYbCtMNDdxRVJHT3JudTFHcnJ2S0hEYlhzRlU4elhnYUluenJaMkI4UVVvZSsxbmxUMHFHMEVFSldUdHhVbEpRWTRHOW9ReXRiVmpXazRFbzcybVdLNlFDdWlSNFJkTTNFL2R3TXQrTWhtRWdqQU5pNmhQZjhpTnBtUHRzMG5TSndnT2hJUU9NNkEwczZQR1RPMFBqT3hSWUticTB2eEhrL08vSFAyMUJUL24rcTRUQ2xkT0xDdzJTaEorOUl1T3pjdXNhUlI5YTI3K1Z0dHgvc1NHRlRkeVNBbXl6VWxremdMcTUwVStQa0l5SEo1QTZwS2w5elorR2UrL0NzRjFLOXJJb3l4OXRhei9NZ1NnOGJRcFBMVHdPNitXeUkxWmw3dUFTV04vSFdwSml2dkZVODJpTEt5UEhxSGxjMk5mM1BZNllQdnRMY2dVbUtxV0lRanVzc1NMam8xQ1RsTDNsTEdrSHRsVlRmL0VlQWptWW01NTJlYXlBb29FelROOHdycXcrQzFMMkxmWkFJeXphbitJWWtNZjRwSlpBSXBjYWdJZEFjdnErcVpCZS8vZFdGSkdYZ2xIK2NLUnFjY2svRTJKa0t6ODQvYWRQUC90VHRsMTExVlU5NXVWNU1FM2JUdEtOZnpYWTFOVHVEUWhjd0RFMzlOdXZVOTIvWnN0WFR3M0xtUCtxdVo2eHBQWkdLWWZFaVpTbXZsbVFMUFNBMDBsN1RzaFBCQzU4SGo2SVpwSjJsZzc2dEFCZnhUWHhHcit4OTdDaU1aQXdjVFVneG5EQzhSMXVKa2xSaEF0enhUVFF6bVk1c2VrTlBkY0FsZENCU3JFU2E1Tzl6L3dFaTRNbnhEckgzUit1OUc0bEpWckUwTEF3RHM1a3JzOU4zWjJvOWxIbWtkQ2pQdDVaN0JtVW5FeitQLzBDRU5CNEp1SlNwL29LYndRbDBHRHNEUXJZRklJbi9WcVQ1MGRETTdueDNQZUF1MjhyQlpTa0VvNmZlaHRZTEhCUjgvckdSK09xNW4rRVhoVk1sWVBQQXNzZlJhWjJ2emNFZ1JmQjY2ek1zQlVjZzJQMkhMaGRWQmhmNTJYblhoazZPbzhjYUFMZ2xMUkw4M1BwcUpZaGtadTJhYXJ6VW9ab2h0Z05rbkNHQzBCbWNXOFFWWVl0dkNrdWdlZ0ZhTXI4cnpEZ29sSFJIcWYvRzdZMHMrV2wrL3grZWMvQlo2OElkaDVQbVdaZjVQaG90ODFONzl3RGV0S0dqWWJYZm1NSE5LbGRNS0YwTEVacHoxYkppOTF3ODBVamxyQUVSSTQ4WHpJSVhnOWc1dDhQeWFsVlRoQjVxS1B1bDVrRVNKNUhKcnh2cVM4MVljN0lOaTNSUy80Qm94MXJmY3d4d2pyOCttRHIzeFdmQlVLeFJQVTBLa0RDRnVBL01JWW5qaWQzS29udnJBNWVSemp3YVFPTFAvUk9raktiSmF5Tk5WaTRXa2ZhQXhJLzV4SWs5RVFXR3hIRk0rMGRYa0gzZjNFS1l4V2lHaWZabEs4SjA5SnhwUmM3aVNIYVpZdmlBZDBaTEpGMkhoYXIvYzNGZGo0a3hzZHF4RUdrMzFjUFo4bWpvUUY3K0Y3M2w0eElrSUhyWWNJQmVKK3FjTFYwL2dsYXR0WkJjazd4RERDajlUSUdhM1dEK3Y1WUlyaVVQcTQxaU1nVjMxK2s0UDFoRXozamJVRGQ5RlJTcHBjNzlzOFcvWXhZYWxRaU1Fd243VldaSUNoRlAzeXdzSU83cmdJRTFOVmlDZ0lRU0VZYXRuOVNiWk41VjVnZHdIZ2h0cmFyeTRHLzVPYkNxUmxlSk82aFRSVUhzVUREQ3JBWXpDaloraW1IQnNPb0JIdEVTZ2JMdGRrMldSREs3azNaN012VHlmMC9FYkNYNFR0dXlCRWZYQ2tKYWthMEg4SGFRMCtoWVR1aWYrcnFtb1ZmcW0xcWh4VUFEMkF2dyt4b093T3lvU1lNMElyNjFkSlllZzBCYXNUTXlldFJtTEp3Q0pkQW14blJKS0RlTHZVaGFldzg3STJlQ1BKSGhoSVFGaitFOWJmMDg0ZWx6NEg3aFNSVFFnVzBsY2tUUVZlbm5vQzlpSmVVUzBMaW9paGZSWVZRMXl6a0JRUzNHL0s1NFJnVFBkYUxLM1kyc0xkV2VDWnZoT0RUenpZdGhXTXg2ditmL0ZleU9KdGk0WnJYYldDQ1VySkJEdHB3ZENKS1hzdzVROHNZSmFmZm5EdHljcHdZTDZXRTg1OXhaTDdDdW1kVlBSN0h0WGNoYVMvNDRpQ2JSRmtXK0NMZW42R20xVUFnT3M5Vm1oQm5HdjZUYlRVL2IwMXRRTDgxS2xEbFBrTFlaTndEZXYzRjFJK2NMSU5vc1Q2TUtPZmZUUndOZGRwdW11MGRyeCs1TnFGd1NTaEMvQUZHZEl0czNVeTU0aEVGOTZLajdUVjl6UHVBOElQQ2gwZnZOWGJ4d25GOTBrWGZjNmQrMVd5ZGZLeklhYVprTHQ2eGYxL3o0MFk5ZlVCSHNZamJQdjhTaHIzdWRudHhlK3dBSDhSQy9ySFo5RXF1R2tBdUNRbnZoK1A1L1JVODBGZU9sdE1QNjlic3pJeHc3K0hmOUh2dDZCdnNVSEpGQWhjQ2lxVVJOSTJZa3YzdEdDM25hbHh6WElPZXhSY09DaXIyblUyb2swbEJDbExRMjFwSHJIeHZRSWJrREZ2KzBtZlU5cHR1MC8rcitEcXRLK01hMzNFVEx1UjdhOVVvYzhYSzQ1U2l4N1E5WlNQdWtQd3dnNjNzVkp4TkppTi9CSzgrZ1BHUGYvL3Bva0Jyd3ozN094bnQvbzdTT3pmUkdUbXhzelQ2cXAwelE1Y0prM2trWnZSeEFDUzhkeUVvVmtuaklvcVZBdWtnU1VxT0YwbXVrOWo0NHZESnQrQTk3aGk1V1Vjc0FLcjN3MjJjclhSb3REQnY5Z29yeHJJc0wxSnRHcmI3WDNFQVNmTlc3OWRpZnFkR2t4RHFMUXcza25DZStaRndEVnp3YVdjU1NTMWxJeWVPcnJBZnJtR3NQVGpOV0RBQjJRSDh3bERIY0UzNkNlM0hMdnpUNVZuMElvWCtEaEVWYW04Q015UElXaTBHZnRvcG9JbkxvMm8yQ1dxTHVleSttbVg2SC94dkFhbnF3eHgzeC9rbUxoc0ZaSGdHZHd4Y1Jsa0s0Rkw1TVZxc3hXOTZWLzEzS3VCOXgrNTVuMzdObTYycitHT1JFOGgzQUFTc3ZIQ2lQK2I1ZkVMYmFnWUovRnY2UE53Wm1SQ2lMbENWRWc2WEpxNU50Q2ZQRUcwYTRxaVhob1YxMzB4SnNDMHZSYk1WUE82Y1NiSStSWkNQY2JHZlI2Nkp5QWV3RWs5aEwzUXNEZk04QXpvalI5TFdoaEJUY0locFgwei9LN0NPam5WbkxBT0w3a2VIckpnS2llMzkyK24zOVZrVVd0OG9oZ1publkvSVFOdEFmNzJadVFBUFFSYzh5bjhUQTh1blRlcWcrdmxSWC93UjFJV2JyV01CZ0srMTMwWC9HVDZJeXpiY016d21xWW1XWmhBcFdickN3TGNMakFkdlVUQnV2aUpUT3ZoUU1sNksvSnBKRzREQ1FhUnQ3bzRqRE94cGFmZDQ4Wnh2eVpwbjlDdFkvV1RPSzNSMSt5TzArQkNYTnJIcHZNMXJVNlNxdUJyWVRtVDZneXo2YjdtazYxdXNsUEdUTzdJWkRHYmtBNWZDc2VGNTV1NERpT094NHNHbEF2bjZBLzMvcG1RZFlzbU1aMVA4QXgzZGVmQzBsaStrOW8xMk1YMzRLS2ZwcFdTZ3lodm9KUlJnQ1RGQWpqeDVuVHl6UVBWUnlwZHpINmFuRGJjdkZzMHRzUXVaaXlGblF2V2tiNWRBSUVvNStqeUx6ZWVoK2cxWTVQVlBtb1FNc252TUw1QUk1TEo1ZmlLM1A1bW9uVUMxSmtaUzB4dDJqcTRUeDRqRks2NHljaXlyNVFuV1lVYVFCeDM5cHlIZkErMWxKNHRHNFBZVWlqNm8xdVJNSVp5eUVlMDRFcVFGZ01uQklPMThMSEsrdjhqNG82TnB5YmZyR0FTeHV0cHgrYVkzV0htM28rbWRnNENGR0ZQM0FBWnlrQlpTZHI4WGpoWk5iM0toVTRMM1FyWmpqTEJiUHU3OE5pMkhVdU1xY1FKQ01Jc3RDMXczQ2Z3UFVWNy9mSytiRmR2bXpvNVN6RURlSXM4MmVSdkpKZjFtMTcyTDM0TlV6VXN1aEtMVjY3Q0xQSzVYKyswdHV2VTJMMkFnSGxOU0hqS0VkcjhYQy92WTZzem1tQVd3dnBxSHpZcEtSdjlTTVhyYld5U3J5MHBpS2l6ZGwwK09hbVZnbHQzajFGc3lxTHVlTTV4WkhJNDBRbHUvV0wwS21CNFNEbmJGeUd6YTJjelFNQU9iczc4Z2x4WE5qQ0xWN3EzNVdicUhCYXJVa3BtR3Y1dlpMT3lDNG8waS94V1M3WGtuNWRPYTBVUFVOMDlNSFpqajBBMk9JbjQxWWxnNVNFK0xnc0tPVGUyZ3V2dFdXbWxhclF5UGJMaTZrcXY2NnVOMk50d2pqaVZGNWdHdFlXNjJZd2hIcS8xYS9xYW4ycG5mMzQ0bk9FcHNKdjdKOFdCSUw0bUxDd0w3Ymd0dDJqNnc5OUZuWUs1aURSUHJ4TTFheTJIL2ZkSXE5djArZEs2MjA1VFpHUVBCWmFxbXpRMkZsZjNZQ0dHL00zeTFUUThxUWdkSFNmSzRZcjFIalZNZ21DUzNlYzk1VWFJVXZHZys5RkdMaTM4OWZsbDRBUmc3RUp1SldSbjhzV2dqUVZDM2VPQ3pNRStIWlNmL0NnTm82SHdBb0NHZ2VHUGRYOGRvNnEzREpoQ0E3d0ZRV1E4b2pycldtamVOTTJTd3FiTUZqMTlYMUt2QzZ0UHp3eUZDL09mOHAyM2hDTHJUZmZCK0p0dkk4dHQxYUNaMFN0U2JUcVYzTlVjRmdoVkp3MnczanpVRTZJWE5TaGh5ZmhpZWhYaTJzd0s3R0hDYlprYi8xZGt3eUlwRlNhbU1IVU1HVk5Md2NybWRLaUdEaEtiaEZxV3U1OVlNSVFvWTJlKy9UVlNmWllwNFN0RGRWMmw2MW1BKzJVV1hIQUhrOU9sUlJZRDZqWGY2czVIbW1yb0dzVEhNcTBDZjFpTGtzbkRyUzMwUUswcWlUSFNEV0RjNmQ5bXhrSHRBa3hwTmlodHhDUkpBcS9QZlBkNmxFaW9rYzBiTTFnQXREdytsU2h4L3J4MGlWMm9xV21Gb01ZSWRvYkhoM1U0WHN1bkwySnhEdUhNYkVVcE5DUnRobU9xUjAyUStxRnhXenFRek9KYWlEWnNHeUVzOHlUbmhucE1WL3hidXBXRGZMNE9rZG5lZkJRT0hXSno4YVR0RjhSTWk1WThta0NPQ3RTQzNaa2x5NUx4UDJWWWw3V1lpK2tZUHVVRGhEQVVYazRJRzEvQlNSV3g2RjdDanlOdlZCVkFuS3F6d0kwbFE4WHhzMTF4OGhtSGJBUE96Mkg1RDZURXdCZnhocWR0bWhSZldjMWdCenBKd1JhcGJSbDVGOHhRS3l1VWhMbHJiVHg1K0M4a0laNjNjSDRweWRyVWJnOTBlTDU3dUdBalREMjNQMlMzL3UzUHhSVzd0VnpVNUpqcjVFNXhCZ0tDZ2x6VUx0K2FqTmJFYWZBSzd1R21JeVJGelkxaytFR0pmTzh0ZnFOS0RtVVdocDhGTENTdGNwSzJ5aUFFSnFNWmRRR2gvTEdwa1I4ZVZCTkM3WjliTUVFN295UERqR2RKQUJvYnorWERqeHBpbUhhRGN6Q0svUSt4L0pCaU1vRThDL3N4NUQrSHdQZ1cwdlZKT2N1OTc3RDRNd0kwNkoxTXNTVWJ4UWplZ3pkWktCMWttYzdISXlRMGRZd0Q4MXBFRzd2MDNUWE9lS0t2c1lFWE91S3llK2NJSVR4MlpzaXpJUkhZK09mTW1SQWhFVHE3L2tvU1B0bHoxY0l1aEl5L3IwZmtwZmg1YS9BMGZ1d1RjR2w3WkpWTkFnWXBsQUJwd3VPMlowQnhDb1Y2bkZzZWptNHNLbllqNFE2Q01qRHJxVlp5TEJwUnNFUWZQQmkrOEZzdFdDSTNrcGJqTHN3d083TkU0QXptdzVYYnZZUTdKbGJPNFZ5VW9ZdVVENHBBQW5wcDF4UUQ2WGdlbHR6RFdDdkhmMWsrYlpxSE9HaUdkcXowYzlVL2thZmdKdXdISDJVbEM3WEgza2RNN1QwemlINFZGVExWaHo0ZWVDUjZKTEJpR0pkTlRQT1F4Tmc2SzA1aURnd1NFelc4cVVqb05BQ3Y4dnlSa216Z3o3dFNyWmVydC8zeE1Jb0h0L3I4eVkzVEIyYjlyaVhBL1hHUDFjN0VEVzBVR2xuOTJwQUJGcmZhd05YRmxuOCJ9XX0",
+        "thinking": "",
+        "type": "thinking"
+      },
+      {
+        "signature": "kpp:reasoning:v1:eyJvcmlnaW4iOnsiZGlhbGVjdCI6Im9wZW5haV9yZXNwb25zZXMifSwib3BhcXVlIjpbeyJvcmlnaW4iOnsiZGlhbGVjdCI6Im9wZW5haV9yZXNwb25zZXMifSwia2luZCI6Im9wZW5haV9yZWFzb25pbmdfaXRlbV9pZCIsImRhdGEiOiJ0Y29fOTk0OGUyZDQtYmE3Ni05ZjkzLWFjZjUtNWExZTA3Njc4OGZmX2NhbGwtM2ZiNjk1NTAtODgxZi00MzFlLTg5YTYtZjgxY2UwMGRjMTA4LTEifSx7Im9yaWdpbiI6eyJkaWFsZWN0Ijoib3BlbmFpX3Jlc3BvbnNlcyJ9LCJraW5kIjoib3BlbmFpX2VuY3J5cHRlZF9yZWFzb25pbmciLCJkYXRhIjoidGNvXzk5NDhlMmQ0LWJhNzYtOWY5My1hY2Y1LTVhMWUwNzY3ODhmZl9jYWxsLTNmYjY5NTUwLTg4MWYtNDMxZS04OWE2LWY4MWNlMDBkYzEwOC0xXyt2aS9HOGpYdGRKdFZrZnJVekNTNkFMeUxBRW15Slhzd0xQWC9tVlRIRXN3VWxVNEVuUmo5TThnaDZ5blBuU1V5US9qdTY4UGVzakNMM0tWcVJHdDFCY0JqdmFRNjlUd0c0Ym9LRUNCY3VjSWVOUDdlOS9DYlZPWFhhalZmRE8waDAvc2s0enYrbU9KbTJpYUoxUEN6NDFsWEEySnVaWndnNXB6S1ZLTldjVitXRHlCTEhvUEFqYUU5KzRoN0xwNE1CN1l4NDAzRG5HNy92VzhlR29OVjdLVEQwemhpTW00aXFNWFBnc09MRnpoSEU1MS9VdVR0MU5kR1AyRHo2MU9SMW1JOGNWNDRtbGhQVmhDSFZSeEh5dWRUNFIwc0ozMUMvR3NuNG9HWDJDR2ZjQU5tbnlMOWRYaGlFc0ZYdUVVV1ZqSC9kdk4xUEJoK2s1MkVZMjk2VTFGTFdUZVZ5dW1VdExNUHh3TnpZaCt0aFNFV2h3YmpuZW55REJQWnJFUWhOaUlXSGpWUzdTQmExQWVsYlFJVHF3MWhZRUV4SDlpN2pLNWNLcS9IbG1VSzBQYUpXZzh5Q0ZKUHYrOFNQZXo4Zm9uSzZVNGR2aElSb0t4Z0xCc2c1elZuMWhUaXE5THJ5MjZGclYrMHdmUjM1ZXFWc0ZyZ3pTY1ZCMnhaRU1GTjhZcFpmTFVUNklsTS9RTWZLMGlIcXlQQlplUVdqMWVncGJkQ0E2eWtaaWJ2QWl5RUtLSWlheUpMWkl2NnE1ckVmaXFibnBjcWpsZmEvN1FOMFRaRUt3ZlpXSXpkUmdTckZtblM0WXJoRk5NS0xISlFaa1JyeE5RZFQ5RURNbWMrZy9IZnJCWFV2UXp0b0xqZHYwaGVldzZHR0JQMGVPVDNYTjRIbWFWYkJCOE0zdUVGQ25tOC9DcTBTMFdGS0xBdk5Ld1dnZ2xRdWhnRHRGSHJxaUZDOSs2WUdjbzc5bE1vWXFJd2RYc285bFJER0RzYU54RWoxeUZOVGloUlVGM29EbHBGbEh4bGU5Y3c4WTNCUE1jek03MVZiemVPOGU5cHVtS2R0Sm85VHh0bzViSTRISS9BL3lGYkNQNTVoMGlBbDIwMHR6MkpzM2hBVFAvVitNbDVrTHdSazYyVlh1SElrK0VWSW1wRklaSzZva2RtYlZGbXpRTEcrVHRzTWpyNVFaa1JqZWF0Y2MvK0h0bko1VXdKSnZTVE01eXcyd2tqaUlxN24zTHBaMEttVnVFWElQenVuUHBUcVQxc3NJa3d4Y0taaDlqK0l1bC90bE1uV3pBYStNUWpMSmpjaWprRlZsWG01alJUVzNlblhVNlBqT3E1MFhQU3YzVGV5REtQR3VjRWE3Mks3V3NnaUhjU1NrQ2taREVNMUR4bVVBdFIxbXNBUHl2MDVwUFpPYmhSU2JnNlNyT00zU3pZeEFjdlhXV0ZIZk9sSTh0YWY0VENycGtrVjF2dzA3akRYZEk4WkJHcVBtemhIK2JqaW9QQ1NlMFlpZHNlL0RJUnBMUG9wNzNIeXc1azg3ZkJhbG1obHRCZllKMDd1bG1lNXVGdUl3NzlWQVgvL1ozL2JXVk80c0kyQjRjdmJiaHNacDdJS2wzbXBBZ1h1NzFORVowMFhOdTFjOGJZRktIaXFiNUxPaDJ4U3ltUWVPS0ZsMXNGTFppZ1E4b1lHQ0NCa3hXUkowQ1pLVkRma1p0V09iRi8vWmczR29JemlCaXJxVUZBYUloajFweXlkS0lGYVBPYlQzL0lwSEx4aTdsTkVtL1ZJRzhqK3pGdGk0MWduTnJCemNXRHVXWEk3bC8yenVyNDhjanJLL3RhQmh1RWc5eFZsZGpMT0Z4ck9MT1BCMEVOa2FpeXVOK0V6MmY4Y2s1RzZqYm01SkQ1Tnl5blBid25tc3NtcDZUQ1JMMCtVMEp5NnAxa1FlQkwwdXJ6MFJxY09oS3JWQzh0ZlRWNmNxWk03VXBvN1JKQTNTOG1MWlpuaFFPRkUxcWV3R0pPQ1ROWnAvUnE1eGdiQVNyUkZpU1BoME5Cb0lNMFNyU1JjR0YyTDRNWE5KK1R4K0wwZXBDcWNHSkM2a0tjTFJTT0czTDNmSE1KRUJmcFV6VGZ1eDE1NTZ6SVVVV0U5VXdCTEgvWFBhNlljQzkyL1lscWxzRXo2U3oyZzkyUkIwNnhOSFhHQ3k3MVEzNEN4RTFiWkVZOGR3Y3k2RW5wempLeGxWRTFSUUlsMU9oUmVlTjhKak9jSnBPOXEvZXh5RjBROFRBQ2pkNnlLUVFYQUg1amVlRFZOdzJpRzZDR0JxaHcwLzVVSHFKbFY0TkhpZE9adXlOOW56bTcwR3hrdWtZbXVKNWhhZThiSzRyRWhjbEM3YlVBZFhqQ2FEOTVMdW9NNDZET0NiUTZkSDlQZGJNM3RXbHRxTENBZEVObDY4Lyt2UFpGTzgvc2MrZ0lMQnE5dFprY2ZvaWZhVnJCSUJiMk1mYkI0dUJlVXhGWWF5SjlsU0UzUGtCVkNZSDJSV3FqZVZVVW5udFN6Z0pJdGRyYmtmTVd5TWRqVGpXZWc4ckdvWmFwT1RqNDNzSXRvNG9pSytLREVkNVNNNjJxMHNrUnpTaE5VZHlHRUhJNFJCR3VjemxuVG95RExoWC9SNm5PVlY2QXRxYmV4OFNBaUlvd2R2R2N0N3RKV2NFZDIrUUMwenZDY09OYTd4N3hIOU5nQyszWmZMTFV1TmJ2cjlORVVHZ3RiZ1NUMVV0VlFLUWZtbXdlWHgzY2lMTEcwV3VCZS8zalF1K2tQcUpZWHA0QlM4WEhBOFV5WFNFL2diQitKbSt5bkxqVCtjQVExNy9iV2g4WVpRUGdLSHJqSVJxUk40d24zOEZNTVNNYThjZlRGMjV3R2lzNGJYTC9tUk8zQTVrcWI0UEt4R2lGQmJadFdSTlZQa0NHQVR6NlZUd1MxaWloK1RuTFBtek1KZ3pzWGF6aEtXMzFZeVRqV3gzZ1lHenErcUx1ME9rd2dCWEFqR1dWWHBma3p3b0tISGNKb1pjQVI4Q1FCRUFVSUtJcm1lSnVBTnNqMFBjYzVDQThjb1ZoM2ZrL0xRUzN5WHRMTXBGTUwreThqUFZXMFp5TCtJWUU4YWN0NEVQcXZNcGR1MXhDRVgyM0Y2aE9sc25OTjkxLzZsSDRyczQ0ang1SU9DSjFsYjNRUTRxY21VWkNEU0REU2ZmdE9XSm5uMC9SYTRoSFNHZmJHdWhGbGVuZkxINUo1QlVTcTMxdUVEY3hlU3IwUzlxaWUvdXorQzQ2YjhUYmpFckN0Tk50MExnTDJjZ3ZaeVFsN0RPdVFVcjdYWUgvcmdVbndQd2R0Q1kzQkNsa2U1T212aHVHNHh3TEhBNmd6Q3ZIbmNVYzdmbk9ZdEFwUlN2b3M2UVhwZkJsR2llTjNqNEUyaVJxUkRhRmw0OXRwcVBFZXJJdlBRUThDYktKRzFyRlpMaVIvRC9kVjYwNUYwS2g2UlpHNDl3MzVPVjB4LzR6ajhRVkp2cXM0blQvOUdyR2wxam9jUmQ5Zmh0YXN2c0hpV1lpcCsxVHRZUGFFU1BmRkJRQWRJUDhaU251MG5ndXdYSFByUzgxOVRZSXZEQU5nWURrR3UzZGlKWjNBb3RBOVY4azlxWTVCQ1pKaXp6Zk52OGtlNHRGaURWVHhrbDRiYmI2M0VhNXhqd1NGczhlOHNyQmViNVNBT1hLZlNOb0F1a0RvZENDSEVlNXBQTHBER1R4VjQ2VFFWYUhEeDlwNFNvRFcvb0xsbjJLd1RrNkthdE56WUd1Y2JuSkt5Z1dnLzJ4U01BU05TWUJRN0VMWkFLMm9JYUtXQ1FpZkFERE9JM295ZGxWY3ZTMVBVZDY0c1dZeU43cUZaNDlhTitKQkkyTC9wOTBPTForQXA4VWFBeVJaaTJwb0FWZldVdkF0WFpKSkh4UXVLdEMyUUlEcmxTVlhWSXZjMkpNWEE1MjZLTGc0azkvR0FSUi9JQmZFNzZrdU9Hb1ZZbVdMZlh4eVoxa1lzZytudHRwcHE4cW1GYnl4VHprMEpmazEwRGtkWVlwdWEzMVlvWnAzY1JEcG5rM2c5RFJEcWF2OFR3ei9iSldyZjlUWFBWWWtsc3ZObGV0TldEd3ExWUwwdU1LTGlCSlQwdGgyWFdWN0NNcXU3QnI2YjZXdVRsaUZ5UThVcXBwY3ZMdCtBQkE5NWZtWEFkOHh6bVdsZWNNZC9XMmp3SlRkWUQ0OWxvVXVxNERpVVRVTFlXNXVEWlV0M3l0VGVHb3FVRitOa2xYK2JTcUxkVWMyU0EveXZzS2xmK2lJVEx4eHB4MEFrakIvdkYxRnZaME9WRnI0MmNZUVoxZXYyM09ZWVAwT3YwTjZpSzNLeGxJTE1OR1FHU2N0aHhzVTVxZjFYWWM1WE9RdytqZDhVaS90ai9lV1k2TFpYUkNMeHp3aDJxb0JLUjdhSmFhRXhDNEFXc0dVRFZ5bFJKRzJvOUhycTgxQjdrNTBab2FIOWs2TS9EanlGczJ6TTNZeDQyWXlJTWoreUd6UkJsMy9yb2JXbWM5dGZQSTNWMG90VVQzMDFMMWtLZG53b0lMUURJSDBGQk1WZlVMSGNCY2MzT2w4SmRiSDB6NHk0MEhyb3QyYjJ0VC9Wc2FFQXp2cXNtbTF1Z1ZMQ1VOdkg5OHhCcGg4aE1tZkkwNkVzQzN4bVNFelhDT0lLVm5zQnYrcmVXTUhaeU5Zd3NDTGJVSEJQS2Q1elZ1T1BWSGtuUHhzOWlLOHlsM0U3VjBtMzc0cEQxeVYxdVF3M3NqNWxCeE1TQUdvUFB2QjZFVzRGUkJ5R2dka3AvWDB5VlphbkVNK3ROckNDWDljTmt0VG9LN1lESUxsZEdiWFZzWmFDdlpEai9TTWlERTF6clRwTlQyRnVEQ0d2aDl3U0lHdzVFUFNZWWQ3NUh4Q1VVRE5iMkNVQWpXQUZaeEJCZkdJaU04TFhCY09qZkxiVUFVWFFlaU1iTXJCNGVFcnNpM1hZeGw1ZnRrWFdFYXRmYkxqY3BKcmw5UFNTdVVqOThvSFZ3cnpRUk1Pc0ZHUnVSYmhacHZVeVMwM0RPRDBQeWg5enBBNVJaR2x4WE9TNHJackxSQlBzSmxsQVZPaVdVV2dBT1NhZkJoVVVsb1VvQzRyamxXZG1xOG9BVHZsdENYVWFoNUZYUGp2Z0VReXNtQnhlL3lWckFTeHJTbGVUeUZkakRmWkIxb3FOM0ExVk5OczZhcERMOVUvSzNxZnhoWk4vL1Z0Rm52amtJLzRrUWdEYm9hWjMzazQ5NGFmS0ZyelFuTERKcEYraFdvT21COVYzcURCZ25NYkhUVU9zdjIrY3BFVE56dVVRcEUxYWZvdnI3c1VNTFo5MHIrWU1vQnpEaWdtMjZUS3Q3bTNTQWo3Yjk5Uzl6cGFVYnlOMzBMQWVvT1JmQlJyNW9GYTRNdWJmNm0ydkRZS3FSNmZYVWZjK2JIRXhoREl2VDl4NnVibWRxK3doWU9QU1NBZW1FS2JPdWxJOUMyRmVyWVZUTVUwdDRmTlU2MXhzdHNMNjNHUUlIUmg1VjFWTWhBRjR3SXlwQ3BaRWJ4eEdhSWVySm1CYmtNQ0doVGJ1Ni9CZE9NRFFCTXp3Z1NLdjIzR2dxbFkrZmRBbTh1WUVnRTJlV3VpRGRTYzF0Ykptek1BU1Bpd2pyV21haGo5K3R1eGRjakU0S3d6OUJmTUpjUU1xaWtSOG9BR2k3Nnl6YTZXd0FoMkpKZEE0TFhpUnRXeXV5WDQyMGZidnIvUzhQamJSaUtJVDZKUWN5TTd1T0RIQ3laNk5sZTBJbVJaSHp2Smh4R3hyUFUrNGNXZUF0MXFtWkQ3TDN3eTNWeEcrWEo3bHNCZnVTUWh2aWJZaWNtWmt0QTlNc3pYd000SmpMbFBPdFJZc1R2SHlsK00yTGJmNmg2aks0QnJpYm9tQnR4V1lNdEs2WitoMHh2RGZSR05mRVpPRER4YjRxNmp5SW9sb0Z1Q0lZdm43ang2dDVoR1BRSXowY3NpQjVBMTYwMmZwdTcrTlVRYnhaMVRzRmNTcDJVekVRNlMxZDVhZHlpOTNqQ1ZQTjZYTmVZRkFyZzRkR1NaQmQxYkpDYnpHNGZDbEM2bDZTTkp1N2VGam9FY2htcWp6alF5UXdwYWlESzVHc2E1c21LM0lvN2F5RThTN0ltRUZIbXFMeE1RbjM4MXUwc0UrMWtGdzRneUxkRkUvQTQxVEIyNisxckg2SFBLQ1VrS1g1S285OGJYMk9Remdmc3RQb1BEemZ2TTdDU2k3elM3bkt1WThyRk5sQW4zbGxwMWNiS29uTzkwWHlJdU92YWFYN2FzcHRtdUY2SmNTcFlHZ0xHbXQ1dCsvaE1Cclp4WU0xSi9HcnczcktXUWFiUDFWWXE2cGhOZHFYOWVTR3Y5VTNxNGdtMXUvS0RpY1lvejhwRnBqRzRyZ3FUdUVLVFllNTlVUHF2NiszcFNhWTByME9vWVhKZHlhVlAvNWJ5c0xyd1FTMmZnVDIxZ0hxYkZvU2RqRncyczVuR2p1RVNkcnBTakpmWlVjWThDZXE2eitkRVVsaU56NkFkbXJFTjlUems3SElwRXB3RzROQStjeUNOY1A5TnFtaFJ3WEZzMTJVWEJmWEovUDZnMFM0YTl4aUVkdEc4NmRTSG5lcjRzY2k3ZU4xbHdyamIzWmZCVVppWTgxWGNiTHRCdmlWUjdoQVlwbXp4NnBhSDcvZzV3Z3ltSGNJakhxOGFNTDA0emRDemh6S0RYZXRzeWk2N2ZhaWg2NGJQS1ROd0pyWVovakVXWHFJT1JUWlc2SW1mZnhxSkFaRVovNHFCMTBUYlZYeG5vVEo1ZjNBcmx0L1FlNlZRL0lwV0s5M3BObTVwdzljQWtaUUhvTGtZRFJYUVBZN2VaUGVqb2w4QSsyaENCMi9aQ1ZyYmh3OFR2Qk1tUG1yZGVLcElhSWNqZmU0d2JGZWFzc0NJbWFOOGw0UWlJR2xTS01tMkF5QXFDTTVOMkN4cGsrUVVyTGtvajY4ZmNETGl2TnRxRE45UVExYjgzVWZwYnE2ZUJ5cjFKNk1nMVRpL0xUbzc5NWF1K3c2MSt1L0doeHIzeTErMk4rdWNtb2tuZE1NN3pVMGhHaUYrZVAxM0djRTVzSXNWNjg4QXZreDZYeURBUlBRQUQrN0NJZUtBK0g4NzN1VVpvOU53VlZBWWplNStKQUZxNXZLd3VOcSs2Yjl2UUNiZ0dZbHNWdWd2WVEyVDliU2NSSjlhT0dtRElEQStrTTl3RXpTZXh0dFFaa0pGZXZXbXdWc016UndISGpVV0g5ZGp1NjhZK2hUSWNtQWw0eExwVmIvS1B3V0g3bkRnS2wrdVQ1QkdtK1d5dVE0SzVteWdvbllzaEFUYXEwVEduZ28vZ3RyZ3dkbXBmOTdMRFRoeHBqdjQ2MGlpdDJSZUlOaTJwSm1Vdjk2RmNva25PcGQ0T1Uvb1ZMMno1bGFSVXRRRkJuc09sZlROWHorZ0llY3dpcHlzajc4ZllWOUlSU0pjSU12eXFDRTZhNTRxS0ltUFQvYklUekhubHRhRk92aG9IaFp5WWNlVUhOeVFFU0V6NFNPYXBreldzUm1FUFlLMEZncG00N2NCZFFrbWVEb3BrODYzQXpWM0g4UGF4Z1FYOWJRVWYzWjJtczNJZlcvZVJYZkQ0UEhmRDZJRk1tN2o0eDhCWXZUTDZoTUphVjIxLzhicTByTm1HZ1plYkxmYkhXMG5ENmFEY0E0SW1VOHZydldBVUJtR3l5YnJsZ3ZEKzVZWjQ1SnFmS0NodjNidHY2aHBwWHhqTERjdC9iNUN0aXBNbWtqeGM3SjhkcURTSnUwQ1dDTzNyQ0tEUXQwMzE2L1B6YlZCYXZyZGtsU0RkQnVUMlkrRllJMjRVNEI3eW1nWi9ManNSTEZJdjMxVk82N2U1TGMrWDhGbEJLWnk2UjJ3VDdISXNpcklTdzIvVVFySkN6YVFTVm8yR2hxZEE3dVg4SVZxV3B2TXRyQzg5M05GVHFQVTdFcHNGNUdYQkRwUjc5ci9mVmRHRjF0UlJ4cUFVc25iajgzWlJNNEl1azdCbHFqbkN5NnNqcGI3cEdKcGhYa3o4S3NJSkord0xTdUJDUkpCcjVULzVPdU1XcWFFQ2ZPNWFwZU44OFc1TUlFajV6UTEwM2g4SWR4ZWY0M3ZyclNLT3c3bGNyQ2Z5R3ZNRkZGOUM1c2ZkVzJZV1FRMk55a1cvWEhKejZ6VUc3a0RYRmJieXE3MHdLVUsya094ckw2Snk2bmdWSXpPWCtqajhxNE1VNUJxcXZhMVczUEpYd2xEVEZkNXBJK3Y4Ty9TQWh6Tk5qcEo3bHZSdmtnNXpUYS9ocWNwT0FabEMwMG5IUHFidDBzbmllcGY3OU9CN0FUZ2p4SWdZSVdMNEtzOW1idmIzaWVMN0c2Z0NoN0dlNldxTGk2bmtGS21Gb3BmeDNQejRKUjY1aXNyVUhvd1l1cGZ1S3pSQzhSa0lyWG9SMitTZUV4QWlzMVk3eFkyME0xZHNsNXVyWk9yV1d6ZGFob0h3QjJTaHJWanJrYWtMS0h4SThubFZCVVpORC9yUXBlVjliUmlsaXZNSSsyY0dmQkNEaDFKV1Y4a0w1bndpRkt2dk9EQ2FJWExPMTFLaDRtS0ZYVko2M0R0WXF3ZXVLOXhPaE1FbFZDOGpPZ3lwV3h6Yno2UEpNOCtwdWloU3dXRFZ3ZjVFcVRMY1ZVd0xhUkVmaHJoOUtjM3dBRFV5Z1BGTFNmYTZ0VFVQRUZpWDFYOWU0OWVxRHZHUFdld05ucjVVckFwY0lFL1BYTDFyUlkyYlpVZXJqR3hYVDVvRTYxckp2WnhRbDVpcVRGNUs0TGRlS2FEc3VVVzlYeXNxbmtaNUw1QWFQOG9ka1FjN05XMktNZlRzZkNlcTF2WW50b3JmOWJpV0MwMWYxV24xYjVIRHRocnlZaS9Uc2Y2eS94RjJKTzM0aHpqS2t2eTVRbm56a1ljYXNiUnYzb1JqYTMvdWowaXIzaUdlSXFSa291Ui9WNmIrNjN0bWdscGpGd2MvZEtjWWs3VWZ1NEdzV3YydC9KRFlrbW1nQ3E2R1FXdGZqSnhVRkd4Y1ZuQmhFK0NFUTJ5SHJBTUJQb2ptemVrdDdvNmdFNU96WEtnQjVGZkRnR3JjSVZyKzVUV0grditzbnVUdmpKSVZsUXF1SkYyQjIwMHBydkFJekVvMi8wTVQzR3FreUtOazZ2MW5OTHI1Rk8zL01QRWh4NkNCckFRbWp3cWY1ZkFEb2Evci9HblBES3REZkEySGNMZkRCL2xGclBKdmlNNkNYNDlqb0swWHdPS2QrWG9mYjdXbS8vNXREZzJJRWNobU9sOVhKeTZzb3U2aWxVb2xMOUJMY1FkN0ZOOVhwZ1ZxWG1ZT0Rvc1JrYXgvaDNSek85YWhONEFBaWFqTkNLTW16TkxVQzBjb1VTbUNKZXNtVjBHUjQxQUN1SGIyaUFNaWJpODQwWEpnekViYTFDNXpjbDNsTldPVlZXa09zdWw0blIwdGIvQ0VXRllxV3VKQXdXUENmVjV3aTlScWw1VW0xWEpHQ0czSWpnMjY5MGlzRXFNSmlqRlpaOEdMb1ZEMmQ1UlJzWk9lQVY0byt4M1FoNmtBaWt6eU5Pdm1xdE1ROUU3anpkRVRZVFZ1R29CK0NUMVVTdWF6d0dZTHcrQVZFbUY5YUNvZUFxM1ByMlZickdZM1ROTlloWDFrT25lMmRFWlM2RlBNbitEa0JIMDE4ZTlzeDdBWVZFZ2E2cHZrTFJ4RG1SYW5RRTE1VmdORnFUMWpNMmNidGtjbU1iRzZ1S3hLOFlycTY4TFA3UUh2OVUvNlBrS1NwTmtVYlFKYVZiZk50RjF2dFVLcmJBSjlZck8yaTdrYllYSWNvNkxyYWxpTVRTUmVVdWhvYWFIcSthdTBNQzU3SUxSdFdPUS9RRHVGaHh3V3h6VXJDTUtpTm55bmlNejJhWGIrZHhXc3RVZjVCTVlTaDhEaEUwdVVjTCtlQURrdEN4MUxFeXBlQW1mZG1VVEZSSW5HcnhtZ2pVYUNGRnFtWWxYSW9IQitLNTc4eTkwNldRNmhIcjVtSkRSbkZvdlhVTmlSb21LMHI4OUExZE5rcHZ5ZjZJWUdWNWJoeGE3SEkvVnc0UjhIbHAzdS8rd3FLUGdyd1VRTW9ISUdPeFk4RlNhcDBxQmN1eXBuMFR2TzQ0ZTQxa1VJM2lyT0swQ0JqS0lTSFFCTUVLRHNaaDZ4WTcwUGtJUFZQZEdsYTF2aVAvNVJCaGJLTHVnZHBtZEUzNmJ5Ym9RSzl2OTdjSkV5dzdSOFhiSFZvUjdHcldxSExKT0VXK2pZWlRadmdrZzlLNGc5TU1KUitucWtwcmo1WE9IL3kwS1BQVmZ4NzM4aXBvRnN1aVhTdHZ6azliVWxCSGYyckdka0FJRnBTZW9ab3FBQUFMQVAxUlZ0TTJhNUg4cFFKM25PZ2xhUlNCdC9Yam8vU2JMdXVEVm9ycDNETENWYnFYN2pVK3BHZEc2L0Z1Z2ZlMmJRYlF3NHh0aUwrOEZpc2JreW9QOVBybUtzOWtmRVVPUVJ4ZkRkY2xhOWEwUHZPV21DZHgxRUFHZ081VHRXdUc2azVhYkNuZWpSN20vNExYVnlDOHF4TFMrZUkrOGNWTDNzZG9BYmNyYnhOR2pUdUppNTQ2c1A5K0ZZV3lFdTBRaFR0UEdtcHBsV0FKRGhmUnBlTWVNQjNDeTFKSWZ2OThQR2J3Z3JwYnFGYUVRYnBOeTNZSFduNHJWd2NnOWVhdks4NS9Zd01pc09abCtjTURHcjJVdmVlQTFQUjRHQ0ZmS2VqTXdUc2syOVF0SXZrcmhjdVo2MkF6ZlRRUitsQ3pNbitqTlUxUWsrZkhUbFlYc0J0aTFkV0VnMjlXVUhkMmVnWi9uT0IzT2VDUkN2T09DMzZmSzhZd0JXdktJVFRwT3d4Q0YzRTRmR0F3eUZ5Q1pQMFBlckE3ZGV6U1o5VlkxTERrTzFwU1BIOG9WUy9NRGVzdFR1WGVGKzFwVGkyUHNVY1lvQ1d5cjY1aGhFZ3lBSzliY2VQclVUQVFlVDBHSkI5ZFUyWFFVYVpmZTY5MlF2VDhnN2taS2pUNWZZWEszTVRGSXlNTDBSSVFyUTZwNmd1bnQwWFJ6ek5pVVRPTkxSallPcjkxRiswSjFYNDBhbFJMdDBCS1ZjekF5bTNRUFVva1FyWDIxaEQyT2g3ZFRZRTBNUVpjQUt2Rld3eVhGeElvQ1BrUDAxaGVEZ2ZleTJqNWdDZnQrT2ZQUVhzTTR3S2NxU2gwRklmckVBblAwdUpoSzBTR3BybExkV3B0N25BdzV0UUZhTzJmQm9sdHU1KzBpUHVleHZNR2JnZEhhaG9pY0VPWmF0THhIOTlzM01GKzU4VkFJSmxwNDZhcnVZd1ZHM2lRblc1Y3NURy9aVysxa25MT2tNeGJCUWpZeFF4eGw1MUh6bHF2czFRWlNnU2NvdEdjSHIrcmgvT1dGQlB5VWdGdzV4OUNCcnNSbDFCazRYNkNrcWxCa2dPQlhxMENxYVhocGg4WmphS1cyWnFUbUFxYURPbWRhMU9OWjRyNU5pT2p6N2NtcUhhMkQrdHNJQXlqMC9qR0dkdGlPWUx0UGNuamZKSjkxVTlEYnF0Rk1LaDFseEp4eTdGZ1NPY2h1eUJNU0dIRjMrMCtqQnZEMUM5ODFQWjF4UXY5SnRia21reTVDN3k4d0J6czZ4dUw5UXBlUzQvcTFVSEtaa0I1RW1qNjJLN0NMZUVDYzl5TWRlSHNUbmpuNVNJc09yRXdkd0dQN2VEYTJocCs5b09ZZE5CMlNhd2t4MVkvbFo5SzdScVZBMWFLWlkvS3BPc3VBWldqTHZlSjg5elQ3R2lKdGdPU09Sd1hnN1hxWlp6dmlpUmM5QnpRdU5sNXFuTXZZSjFoSFZWNDEyZGNIeHlkcEt5cjl1SmxvUUc1VDErdWxjTUc2WXlsUG5hd2p6Vmk0Kzl1R1pFVmRRQ29TbTRUVGs5VmdVakw4RGxXbTVDeTY0QzU3amoyRzVJaWZFWUp5ZHh1UzE3aUZtRGpEMlFGVStBSnVKbUZsYXZ6ZllFd0xlMU5ucXFqRWZ6SjZ4aEhjcDBlbU03emZ4NWhHYUlLUEFGY1FtZEQxZ3U3aTA4YXQrYVYyREFvTE95R2Qwb2hjeUZITk01MmVMb0pHeXIxd0xTK3N5anRBUWIxb0JNSERTVEdQRUhlZVVPNXRiVVFVT2tSWUZUeTlucmxua1MwQ0FOcHhTVkc0QU40K1NaTisxdnFmU0NMY2hlN1BIMHBqSGlaaUpwRkF6c0ZTOU1Xell2QldiMXV6cVlTbWpOZkU1V1M4cTRuVG9WWnZlRmlwdEtScnpxb0g4OHdFbnNxVnIyME4yK3o3VjVtVE4wR3dJUEdCOFo5allialMrbnZFdDQrQlpSTVdrWWxzUmlFalgvUFRLUjFaa1hKOHZTcEc4dXBrenJlUGVnNzkrZ3hiUnlHWUFXYnQrcGsvUUIwMmxyby8yUndFMllCQ1hhL3lnMVAyZW80SmFaMldLVXhPUE01MUlaZmdmRFBjb09zSDRrcENobDFLb1JtQTY1L0lUd3pWS3lRbS9ZUkRlTWtpNCsxUHRuNG96eis1TXo2NTRVR2kwOEdudE1XRFJjWDQreEsvV0orNksvWkFqVHZ5VWc3QTByZjNWUmFzOVpKRkZKdUQvdGJIVmdDaFVXRk1mRVh3VWhxNDhHTXEzays0UHc1Vmlic0wyVHB5NE5tbXpPSmxZT0dCWWExaDZnNENBdW5US0N6eDNjY3dqL01RMllYSjlzU0xKZDFOUWt2VEpRc1g3bnF0SEEyRjQwb1VVNk9FY3YxTExkK24vdGZpM1hiWkJ4MnRKaTZ0M0FJbXZIN3RZWm9PdW1KNGd6UzQvWnloRlJZMjc3M3Q5UDI5RFhpaytmNWxkUW5sZXNMZlErU05MeDM1dnBaYUxHTkhMMktkUnhYMDlSNzlNQ2hTaTQ1c09mTXFiS0xId09rVlgxeEwxL2pVbnJjZWx5WXlLS1RCY0dONWlhMmxHWGJhWUNrUzZkKy9XSW5xaWpyZThVR0Y5ZE5wTzN2QnZLSTdZV2dNR1hRSndENGZEME1EVHUrN3lIOE1yZTRhMWMyWkVsL01vMHl0QlNIS3o1RXVoWjhpWUl0Q3RxQWZmTDFsZmpwZEhvWFRmTzFEU2tJK3IwVThwTTBsN1plVXpjd0Z0RGhhdmtKcWthbng0ajdVbE1MU3VYb2lxcGVqUXNRNmtXNHdiQy9MOC9KMkdZcWxvOGppWm9oTXpGTjFqZG5mWDhaUHlDWVVxdzVGNm1ybitvUzN3dm1mZVEzbEVEZXJ3dGhrMnptLzByU3dPdHJsVFhRU0NjYUFCOGdvY3ByZ0luS1RWTHBUbG8ySkczTEhxYUpxaWoyMDFUZ0l4UFE4ZU0vR1J4UHVJRC9XbktLYnVibXdkQi9XMGJPVmlrMzZlemZTdURLVUd5NHdMZVR2RmpUcHNpTHI0cHEwSG0yeU9hUmxneW05MTVnZXJqM0Z2cS9vMXlSTlJxcUlFd2YwNnI2UjBYWlRFNlBaU3ZqSm43TnA4WFk4TG1VT1RPemZNYkcwQXRRaDdtZWkxRHpJby9PUURFOGU3WW1aMVBiWWRyRUJ4OEdRMmFsL2x2Q2ZsNCtyOTNNdHlyM2lMbTlLTHpUWVpaRVJ2RUdFSm1oWW9HKzh3emJ0Qjhid3BQMkUxS1J2MWhkL0d2VFk4NkUxMUh0VUhSb1hIVUhBZU5BZXNhemtvdGM3VkxLZldIUUptOE0xMDZ6dGFWWmswNlBoZXVUdzNwZlhNcVo4ZkVrdDdXWWs2Ynp5RlREQmtXUmVKdE5qTFB0NzRtVmNXcGsydlBZOEtxUlV2RUNxOVkvRTRITnBYeExSTHYzMnozS1dGUGhWOER0Njh3ODcweEo2S2dpdFdVeGxTS2xIUzZUZXdLSWxsUk16ajZEZEVtK1djZWxCZVkwSmpLNFNwTTNuSGhMZWRYTWI2ZDdGQVdXQUxQVHZZNTFOaVJnTlZxbUtsNGFSR3dOQnJMWmxtWUpNMGIweHB4VDN2T3U2ZitPQ09WM0RwTDFSbzFpRXpPQWp4eXZUR2QxOUZLbkpQVEY0ZTRiRDk0YS9zRWJjUmJGWjdqNTR4R3FjcDNhRjlqakJJajlkRUFpNzh4bDcxK1pTNSt0ZHJ0aTNGQ3UveFBWUzNabTZNV2JMNTQwUEhDd0E0SFR5NFpsQTJxNm1GdGkxRTdSNkZLakFmb3I5SzQ4aEo5Q0xqblBneVNYYnZ5Qm9jeGlvRWh1Sk5aUkhSbmlBOHJ5MTRuUkhHZzFaTGEvaXNPSVZ6TlhyNXJOc1BDR0NIenJDdWViMmdyeU9Sb01NOFp2SzZzdzAyNXY4Vnl4eWdoWFR2UmlHZk9lem05UkluRE1sR1RHYTdlSzJLNit0L3pzSXk4My9zR3dUUFdPMmFkZHd3TVB5TDBZa1BzTGxMaXU3K2xmL1VNbDVkTk1aaUlGaG5zckI4d0s1anlvRTFjWUZvR3BUOWNXdVRLcElRczFyVmhYMGxSR01mY0dQaDR1Mk5neG5nQVg2T3dLWkdTa1U0RU9QSHhYTHVkWkxyRXhLMHE3cGc4OE95VnZOZE10ZUtHanN3OUk3MUlDUkVkak1NYTVHOW84bjVNMnNBTm1PNXhUcTNSRUFsanNhelo4OUx4Wk15QWdwdlErck1qc2t2ZFpkMDFqeTFZK0lISkhxL2RzUUNDZVd5ZEN5eXh2bzlnS3ZseEMrOVI2cEsxY2RSMnhNYXZvZXJyQ2N4UlJBRHYvT1hTbVJKY1RrVXJmbUdiMHA5b0RMRmpwMzRJWEd2K0t4NkJNeSsva3JjNDQwYmFaWVYrb3hvb0pCSDRrdUdINXBkNzNESHZzSWxTUGNxQUp5eEFyZCtHcXZtREhXaktQd3AxanRPUFczYzY1WWpaTXJUbVZhUnF4b29Edm5DN0t6azZQM1hxQUJaM1QyUTZFZXptZ2dZdlZrTmRKSEEwWDgyYUpZNnBBdUFPUnBndlJVaTZjYTZ4VE11am5DN2pkaS83VHFGTjVROG5VOVBBZmViMk4xREFBeXFteEdMd1dlbkE1OFgrWjd6bjRMemsvRXhaUUNCMzM5R0FNMm5sMzcxc3BqUHJjM0pWbmkwS0lCbmIxSDFOU0E0Wk53V1JMS2JhYjJ1ZXFSTWwvQWlVUm9XSUJDWmtrVklGTGM4S3htdFdiSDIwSUhlQjNoaWlFTFQvTjgvSEZIMTdnWDR6VW5zcTcweEdwTU9JajMzcFZ2Zkd5VmhuUkx5dGtrVHNPMk9qQXdCMnlNNjNUMzlvNk5zaHVOVlJoTjBDQ1FWMUhwd1gyekdWRDJwaTAzZFU4cFcwREI3ajc4a2RQYXlaWmNqc2tRbkpjdnc2TjVKei9NbmdDZEQzVjQ2a2lNZXAwWmNMemtxMmFBVmNseTdxdVpVUkp3a3pLTTR4cUEzQW5KaHpGS2RkOFR1NFJlbVdRS1BQNVVXZ1JHcUlOUW1VU0pwWVczWmdhV0c3NGRESVN6NFVuVGVjWW5KYUx3V05XL0kzTGVQV2UyVk5Kb0g4OXpEZWpzc2I3dGFGbzRxeFF6NTBTQzVHbzR3dWRTcHhVbE1NNzRuc2YxejVzRC9jbUVSNVNsYjdHLzNlblRmK1o5WSt4Y3NPVitabmczeEIwamh0TjZVV2JRNS9CQ2hEeFQ3dUlNRExyWUUwSVU4aWluSWVTN2grRm1MUXZSbWlqbFNWU2VOendmTzRPbnc4eG1TWjliSDlBYnZpZ1A3K2RjNmJBRjF6dFEva096RERnOENDWVQ5dTdScTFKQ05RZGFFRU9DQzZVdWxjM3BMaTc1Nm9BcjF1TWE2TGdIOU14TkZrVjRIeFlIRVJ6MzhDQisxR1RMR1o0VUZYbkh3MUZDMEQrbGZkQ1poVitMMWo1dHBibDhaYW1TVklkeHBhZXpBNHBRVlNieWxVQ0s5enAvb2QwZVhkMnN1WEJTN1RKRU5IdWJFSHRDZWpXK1ZXbUFJNG41WEVXZmJRNitHRTNzNm5id215OUFMSHZHcnV1Z3BjOG1BWmE2d2FXSzF3TWFIdmIzbFBnb3JRUXhqTHVrUVJCTWdqMXgyNmtZVlloU2s0Ujh2aGJtRm14RU5tRXhFaUgrcSt0MXZPWVdaS1F3SHo3NEFrQ2kyY2djNVhCcmxneGtVUW9qTjhNUkRiQkVYMGFYL2hzeEVmNkF2ZkFrWE11MGxWUld4b2R3MGkzVXdXRTUzUEtVMUw1WDZ5SHc1ckFBZjUrYjVaUGlwRmkwTm0rVzZHaGRLR080NFUybW82WGhQbFpNeVBQTlNZak1JaVMvT011UFEifV19",
+        "thinking": "",
+        "type": "thinking"
+      },
+      {
+        "text": "**The official opening hours of the Lisbon Oceanarium (Oceanário de Lisboa), according to its official website (oceanario.pt), are as follows:**[[1]](https://oceanario.pt/en/)\n\n- **Daily (standard hours)**: 10:00 AM – 8:00 PM (last entry at 7:00 PM).[[2]](https://oceanario.pt/en/plan-your-visit/)\n- **24 and 31 December**: 10:00 AM – 7:00 PM (last entry at 6:00 PM).\n- **25 December and 1 January**: 11:00 AM – 8:00 PM (last entry at 7:00 PM).\n\nThese details are available on the official English-language site at [https://oceanario.pt/en/](https://oceanario.pt/en/) (under “Plan your visit” or the homepage) and equivalent pages in other languages. Hours can vary slightly by season or special events, so it’s best to check the official site directly before visiting for the most up-to-date information.[[1]](https://oceanario.pt/en/)\n\nThe official Portuguese site is at [https://oceanario.pt/](https://oceanario.pt/).",
+        "type": "text"
+      }
+    ],
+    "id": "9948e2d4-ba76-9f93-acf5-5a1e076788ff",
+    "model": "grok-4.3",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "end_turn",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+      "cache_creation": null,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 2048,
+      "input_tokens": 9148,
+      "output_tokens": 544,
+      "output_tokens_details": {
+        "thinking_tokens": 255
+      },
+      "server_tool_use": {
+        "web_search_requests": 2
+      }
+    }
+  },
+  "reasoning-effort-high": {
+    "content": [
+      {
+        "text": "The classic tongue twister...",
+        "type": "text"
+      }
+    ],
+    "id": "resp_67ccd7eca01881908ff0b5146584e408072912b2993db808",
+    "model": "gpt-6-astra",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "end_turn",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+      "cache_creation": null,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "input_tokens": 81,
+      "output_tokens": 1035,
+      "output_tokens_details": {
+        "thinking_tokens": 832
+      }
+    }
+  },
+  "reasoning-encrypted": {
+    "content": [
+      {
+        "signature": "kpp:reasoning:v1:eyJvcmlnaW4iOnsiZGlhbGVjdCI6Im9wZW5haV9yZXNwb25zZXMifSwic3VtbWFyeSI6WyIqKkludGVycHJldGluZyB0aGUgZm9yZWNhc3QqKlxuXG5UaGUgdG9vbCByZXBvcnRzIHJhaW4gd2l0aCBhbiA4MCUgcHJvYmFiaWxpdHkgYW5kIDE0IMKwQy4gVGhhdCBjbGVhcmx5IHdhcnJhbnRzIGFuIHVtYnJlbGxhLCBzbyBJJ2xsIGFuc3dlciB5ZXMgYW5kIGdpdmUgdGhlIG51bWJlcnMuIl0sIm9wYXF1ZSI6W3sib3JpZ2luIjp7ImRpYWxlY3QiOiJvcGVuYWlfcmVzcG9uc2VzIn0sImtpbmQiOiJvcGVuYWlfcmVhc29uaW5nX2l0ZW1faWQiLCJkYXRhIjoicnNfMGRiNDc5ZmNhNDExNGM1MDAwNmFjYjY2ZDI5MWJkODE5MGVjNjY0MjIyOTdiODI0ZjMifSx7Im9yaWdpbiI6eyJkaWFsZWN0Ijoib3BlbmFpX3Jlc3BvbnNlcyJ9LCJraW5kIjoib3BlbmFpX2VuY3J5cHRlZF9yZWFzb25pbmciLCJkYXRhIjoiZ0FBQUFBQnF5dEdBbHFXSUxnSzJyVGVUSm8wSkZySmFMNHNfYkVFblgzc3BhNXhWRXNoMGpXN0V4ckMtQjdFdWtOX1lwOXJQejg3QldpX1I2SmxVNE81ZGRXNnR0Y2MxV1FUcTFheUVGYlY4TXN3ZEJuZWZTRkV4Snhyd2ZzZjZxQWhZTDRsRUpnVmxCVXV3ckVGZkg4LXdCYmNsU2gzR09iT1Q0R1lCRzdZN0s2OWd3NjJIb3hQb0RtM3ZiVkNGcTlrdFlFNzJvaW1VTzVpWDdGWElhTGtkbHlRU0xVczhpVk1TeGM4dmZxU2ZYWmlJWnhsZ2laNjZON0Nrc0s2NGtzZXdKcmlIWnhjNzFVc1FFUXN4aDNwRXJINWg4YmEwelNRcmVpM2k0Y0hYM3RGYTNEZmRnUHJVMElrOEYza2Z5aHBrUXdhMjZBRVRaWUdiLVVUeHRKQXlSRWhkYnNzZWcxeEJaWlFXVlA2cU9Wc2x4MDdjdDZFNkpIbU52ZTBROFVWenNwMG96eXpLYXpxVTAzV2p6d2E5ekJ0eE1GdVkwY0xsekxFQmtqTmh5bzNJZVNrZzUtMHJqTWZoQ1VUdG1PSzI4ZnVLUVBIY3B5akJpM2F4N3ZYcTV6ejNvcExPRm5scjJqd0RoRlhfQ044QVZWMEdyekdVd0lQQUNzWURITEJpZEtRRE9BeWlPY2Z3Xy1HV0dSRnpyLU9jSEFxTGNnPT0ifV19",
+        "thinking": "**Interpreting the forecast**\n\nThe tool reports rain with an 80% probability and 14 °C. That clearly warrants an umbrella, so I'll answer yes and give the numbers.",
+        "type": "thinking"
+      },
+      {
+        "text": "Yes, bring an umbrella: Paris has an 80% chance of rain today with temperatures around 14 °C.",
+        "type": "text"
+      }
+    ],
+    "id": "resp_0db479fca4114c50006acb66d23eb98190c29d430d0790fb60",
+    "model": "gpt-5.5-2026-04-23",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "end_turn",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+      "cache_creation": null,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 768,
+      "input_tokens": 144,
+      "output_tokens": 241,
+      "output_tokens_details": {
+        "thinking_tokens": 192
+      }
+    }
+  },
+  "recorded-file-input-url": {
+    "content": [
+      {
+        "text": "This is **Warren Buffett’s 2024 annual letter to Berkshire Hathaway shareholders**, dated **February 22, 2025**. The 15-page file contains the letter plus two pages comparing Berkshire’s stock performance with the S&P 500—not the full annual report.\n\n### What’s inside\n\n- **2024 financial results:** Berkshire reported **$47.4 billion in operating earnings**, up from **$37.4 billion in 2023**, driven largely by stronger insurance results and investment income. Nevertheless, 53% of its 189 operating businesses reported lower earnings.\n- **Investment strategy:** Buffett explains Berkshire’s preference for owning good businesses over holding cash, despite its large cash position. Its marketable equity holdings ended the year at **$272 billion**, down from $354 billion.\n- **Insurance operations:** A discussion of GEICO’s improvement, catastrophe risks, disciplined pricing, and Berkshire’s **$171 billion in insurance “float”**—money held before claims are paid.\n- **Japanese investments:** Berkshire’s stakes in **ITOCHU, Marubeni, Mitsubishi, Mitsui, and Sumitomo** cost $13.8 billion and were worth **$23.5 billion** at year-end. Buffett expects these to remain long-term holdings.\n- **Management and succession:** Reflections on admitting and correcting mistakes, selecting managers, and **Greg Abel’s expected succession as CEO**.\n- **A tribute to Pete Liegl:** The story of Berkshire’s acquisition of Forest River and its founder’s contributions.\n- **Taxes and reinvestment:** Buffett reports **$26.8 billion in U.S. federal income-tax payments** for 2024 and discusses how retained earnings and compounding helped build Berkshire.\n- **Annual meeting information:** Plans for the **May 3, 2025 gathering in Omaha**, including the Q&A schedule and shareholder shopping events.\n\n### Performance tables at the end\n\n| Measure | Berkshire | S&P 500, including dividends |\n|---|---:|---:|\n| 2024 return | 25.5% | 25.0% |\n| Compounded annual gain, 1965–2024 | 19.9% | 10.4% |\n\n**Overall:** It combines a business update with Buffett’s lessons on long-term investing, honest management, risk, and reinvesting profits.",
+        "type": "text"
+      }
+    ],
+    "id": "resp_0b6eda942bd25154006acbb3dbf33887d1845901b653897565",
+    "model": "gpt-6-astra",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "end_turn",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+      "cache_creation": null,
+      "cache_creation_input_tokens": 11539,
+      "cache_read_input_tokens": 0,
+      "input_tokens": 3,
+      "output_tokens": 486,
+      "output_tokens_details": {
+        "thinking_tokens": 0
+      }
+    }
+  },
+  "recorded-function-call-output-array": {
+    "content": [
+      {
+        "text": "The chart **“Weekly signups”** has been plotted.\n\nTrend: signups generally increased over the period, rising from **3 → 5**, dipping slightly to **4**, then jumping to **8**. Overall, the trend is **upward**.",
+        "type": "text"
+      }
+    ],
+    "id": "resp_01f0d3ff832da1a2006acbb3e631d88190a3c03bc1050a0a18",
+    "model": "gpt-5.5-2026-04-23",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "end_turn",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+      "cache_creation": null,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "input_tokens": 156,
+      "output_tokens": 58,
+      "output_tokens_details": {
+        "thinking_tokens": 0
+      }
+    }
+  },
+  "recorded-json-object-mode": {
+    "content": [
+      {
+        "text": "{\n  \"city\": \"Paris\",\n  \"country\": \"France\"\n}",
+        "type": "text"
+      }
+    ],
+    "id": "resp_05a5286721ef2aa5006acbb3ebc12c87d19a80d34780deefc6",
+    "model": "gpt-4.1-2025-04-14",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "end_turn",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+      "cache_creation": null,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "input_tokens": 22,
+      "output_tokens": 17,
+      "output_tokens_details": {
+        "thinking_tokens": 0
+      }
+    }
+  },
+  "recorded-max-output-tokens-incomplete": {
+    "content": [
+      {
+        "text": "Certainly! Here is a **detailed history of the printing press**, tracing its",
+        "type": "text"
+      }
+    ],
+    "id": "resp_07145f6a6801ac3c006acbb3ef1e8887d1893f921a83026009",
+    "model": "gpt-4.1-2025-04-14",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "max_tokens",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+      "cache_creation": null,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "input_tokens": 16,
+      "output_tokens": 16,
+      "output_tokens_details": {
+        "thinking_tokens": 0
+      }
+    }
+  },
+  "recorded-multi-turn-roles": {
+    "content": [
+      {
+        "signature": "kpp:reasoning:v1:eyJvcmlnaW4iOnsiZGlhbGVjdCI6Im9wZW5haV9yZXNwb25zZXMifSwib3BhcXVlIjpbeyJvcmlnaW4iOnsiZGlhbGVjdCI6Im9wZW5haV9yZXNwb25zZXMifSwia2luZCI6Im9wZW5haV9yZWFzb25pbmdfaXRlbV9pZCIsImRhdGEiOiJyc18wMmI3ZGQ4ZGFlNjhkMTZlMDA2YWNiYjNmMTYwZWM4MTkwOWJhYjEwM2Q5ZTFmNzFjMiJ9LHsib3JpZ2luIjp7ImRpYWxlY3QiOiJvcGVuYWlfcmVzcG9uc2VzIn0sImtpbmQiOiJvcGVuYWlfZW5jcnlwdGVkX3JlYXNvbmluZyIsImRhdGEiOiJnQUFBQUFCcXk3UHlhRUxDdXJuQ01PM2NuRTJ2X2JnRkhaaGMzMGJBVW9CclpIT1VpRVhhX1FvSjNOcVpHU1ZTV0lKbUN0VDFvWnNNX2hvOGFkUUo4RFM3eUhxeEEydm9kN1h2Q3JJX2E4Q3FHM3RCY2VCUVI5Uzk5VUl1WUktUHVuMS1xaDM2V0lGZC1lMmtxek9wTFpRZlFuckFCZTgxQmVHNzhTYnJEdmNCbzRhVmoxMV9FVVFSSmMzbmk3ZkNITkNwalZlRFFBTTNGRGU2alF0djJvaXR5dEJZdWI5b3YzeEJGa2NYdWIxUk5rdXRkTlJadExzdlpYUVJqLU93YUZkNmVJTkVLQ3Vwc3BubGlhbXV6OVQxUHNLOURjYkRBaDdMRUZjbFVMcXhseGItOFZwVFQ4d2UteE1Nc2RrOHd5SG5Vcm83V3NMYTRoUUt1Z1ZhZVhWTjVjQm5iRm9lRnlkc3V1dUtjcXgwQl9BSUlJWFFRc1phaWcxaGRXWXdrWUE4ZHpaNVdSTEYwdjA2VXJ5d2tjLWhwZGhycnBydkJlVDdycVM0UkViNTRCMFhmTXQ2azRaTkkwZGozbGFuNUFUclBmS3lkZW1YZTFrZkZTLXdiWmZ0UHBjb3NFZXQ3SU90WkNGU1lDREpWTlVYekxXN0tSSlBWRW5lSDgtLXQyeHdnOHl2bW0zZzd4akdNNXpLRm5TVExfbmgxdThFb2I2Q01RZ2VncWxWb3o1ZURVNmE1eFpaWTk5dDBYQ2JENWFOSWxCYlI1dEg1UDVES2pNU2JxM2NULWpuOU5jRkdOVy1GT3BDMndxREI2NEZIU3RYbnN3N1lBSTFTcTBDQVVZc29oSktobTF5UTJQMm1WUENSQjFnZlh6ZGEwbnNwMVBrY01DWXpjeUpzT1RKY3I2M0I2VzQ1OFFFYUhwYlNhcU1KdjFLN3liemNOUkd1cmhFVEI3Zi1VcjFrVWx3RjVEWUd5aEFqZkdNY2dDbGtnYXhvNG1WMUdlUXV2YlBfM3paN1NEUVIyNlpzdWFoZm4zRjJiVEQxTzdrQVBWa3J3Y0NaaFpQMEs1aU56TDFkZ3NZOS1yYWJsdUxJdEhXbWZCR3BVVmxybFdldVFKdnFWMFgzcUtYeFAyZVRmNWVqMkI2Yl9UaTNBeFQtQU5pOFhZSlhkOWtlMy1JVy05cVBvcWJSRHE4RklXR0w3dTN2VFZzZlpsalVpZGx6OHRuV0I0MzJpRWxuOVVfemZZZDJqa1VGeGxMaUgyNTNCUThyRnZBM01zYmNnYlJ5eE1fY29scXU2Mnh3SUh0Z3gzU2l2YVNWdkl3dVBCaFdYTzZwbVhBcVh5Rzk0LURIaDlFc1p5UU82Y3RraEUzd3F6NGsxMXdyTHFsNFZWTFJjYWpuYkhIY3NiMEFsbTFtNWZwdVFPVExaRlpVTEZiRkNTbEljYzRHclRWSk0wMXJJQXVvck5OWi0zNHRzY2ZWakNFRGpBaVFVM1FLVGx2dS01Z2JQZDJXcXduSlpNZEZvbEVCZzE4VTFLdHhyaXZ0UzdvQmd3b2s4eEdWdGQ4SFBUeHpIRVlJWjNBQ1ZCNWhtR1JTaUNwM0tXeWpmZWxlMXhwLWJONGMwRWFsQ1Nubk5lM01udEppaF91U2Rsb3phOFE0aVI5NTJ1UjdROEFqS0Zib0lGRHlFOWZtTGtUbmcyMUJibTBEMWF2Y3pqb2l5YU5uaGpsZ0ktckdrSUR1WThSbmJqZmZLeFBfZm5fem9HVzRxakl0cmJhWHVSYlgtVERITjEtc1JNbEFFRlh2ajAtODNodHItbTBtM0I5d0w4YmVHcEdtdzUybzNuR0ExYnpKRlpVZDJiR3psVGp3NFlIb0VqZlV6bUttNFEwYi1UM2dJdzVOWmZKVlVNclpncWdxR3d6LWpQcVJwcU5sZ250bVBLVVhfV0FZZ1VsWURFNVlDVFVIUEVZUGFSR1NEaDNQLU12aXpnRVVTazJaQk1jWjB4WkJTZ2hFZTZrSkF0cDVwNVdBQkJwV3lMS1c3d1lHbWhFRFZOaDVUQW90bEcxOEFDY0RfcEh6LUR6ampiQ21va05FNDdUTHhJZVphMmtDN250amFYbWtpNjdlbDdzelFYemdHS0FBMDdBMFV3b3FBaXRvaVFlY0c1M25YWXhXY2t3ajJlNlFuX2tGMmNEelpUeFZaenB2bGNKdk1oVWU3YlJDMTJXXzUwSGdWenZzbDliLXo0OGY0dzhBQldVYURwc1l4WVVuV3o3UjZRZ3ZFTHhZcnFvaUFscm1VTVQzSk5XYWZ2NmNlRTB3dXdocGozbXMzR1M0bmI5Y1JQXzRVYWR5dG5SZE1xbDJpQXZ5Sm8wZGswdkQ5TndyNHE2cXh4NUxtSUx2cTk0QXU3bFRISUJ4Qll5TThJek5vTUx4RnlDd3NHN0toazJVQ01nTmk2VmRmNmU1clBwaHI1OGJBLTJjNXljaURzTCJ9XX0",
+        "thinking": "",
+        "type": "thinking"
+      },
+      {
+        "text": "Usually no—the Atlantic near Lisbon is around 15–16°C in March, which feels quite cold for swimming. A wetsuit is recommended if you plan to surf or spend much time in the water.",
+        "type": "text"
+      }
+    ],
+    "id": "resp_02b7dd8dae68d16e006acbb3f0a3148190ad5ac33242a66d98",
+    "model": "gpt-5.5-2026-04-23",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "end_turn",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+      "cache_creation": null,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "input_tokens": 118,
+      "output_tokens": 84,
+      "output_tokens_details": {
+        "thinking_tokens": 37
+      }
+    }
+  },
+  "recorded-reasoning-effort-high": {
+    "content": [
+      {
+        "signature": "kpp:reasoning:v1:eyJvcmlnaW4iOnsiZGlhbGVjdCI6Im9wZW5haV9yZXNwb25zZXMifSwib3BhcXVlIjpbeyJvcmlnaW4iOnsiZGlhbGVjdCI6Im9wZW5haV9yZXNwb25zZXMifSwia2luZCI6Im9wZW5haV9yZWFzb25pbmdfaXRlbV9pZCIsImRhdGEiOiJyc18wMjZjZmI2MGVkODYzYTAxMDA2YWNiYjNmNDVkMjg4N2QxYmExYjlkMTM2MDY5MDM5NSJ9LHsib3JpZ2luIjp7ImRpYWxlY3QiOiJvcGVuYWlfcmVzcG9uc2VzIn0sImtpbmQiOiJvcGVuYWlfZW5jcnlwdGVkX3JlYXNvbmluZyIsImRhdGEiOiJnQUFBQUFCcXk3UDJDYk9XVVFmT0xCamVHZWNQNXFMVmM5a2ZmUm9NOGhGR00xa2dWNVk2ZzFvNXU4c0tDV0RFLVZDcWJkSWNVSzV4N05VYWdEaEZXMXp4VnFXVjN3eEV6bmMxeGtvTG0yQmhUbUJST0M5N193YzhFZ0pxR3BncEFCWGZ0ZzkxRG5EWEt1ZHJQZ1FWWVVXMjZPNmFrczNLTncydzk4OHZIUE1laFdMSlZCNS1QUmc5YVQ5YS15RUFrZ3c4LVY1bVFCOC1oMUZfSXJld2NnWTdnVmhDMXRCc3VxZTdFbFNldTQxWHZORkUtNVhmenhwNEtyN014U25vTTFRM19nUngxN0VsZmt6YWpsalFyZ21QWVYxZEhwdmJRY0pPdlVIVTdKOHRDY19UWlhVSjdQQzJzYnA5dlhNTlJNY0UzOEdhck51M0owSDFtWWVkc0tTc2NGYXhkRUNxZDUzcWZ4SjM5eUw4YU5nQnlnWlNhWDhxTllqeGZNSEV2Q2cxc0p5MVJyUXQycW5WUDNRMWtEZTZPZjcxLXNhRGxGY2Q3bHB6S2I5MUtjU1Z0enR1bGRKOE8tUkFrV1h3anFSenNCbFRxZUZuWHBwUlBOT2hYeFBPU3JiRDRTSXdpcUxDVjVCWk1iUzB1TXhDeFBrSUZPbmlmbGtVT3RVYnhKWjltVDYwMGhLVS04YXdVbDR5ZUlsSmt5WGoxYWhWY3R3aTBfX00xdHZNSi1FSEs4enhSZjR4NzZoRlFob19lMVZYeEJ6MXNiU0tRWkFrbjlSQTItdjkxTWd4bnk3ZjhkZktnSkY0Qnp2YUVjQkxQVFQwdjBXR1hOeUlfanBJVWRxU3NxNE1vNW9lMjh2bzdfQTdfMU1XVTgyMnd5bjNla1Q5SGVzY0lzWk51ZHF1eUpvNmlkbzVJYmtpZ084by1yQzZua2ZpQ2tNeFNlN3BIOXFvQ3ZHZkdtOXhZdUZCM0JPMThSd2txLWJTVzVNckJoX2YwaEJwazNRYnBndFIwLUx1aUEzRlRNVFJ2NFRmY2liUGNtZXFXTUotNkoyLXdQdTNrcTZjRlNtei1zLTh4THlPLUlkc3BXUlIxX3FHajRjVVNvbEVfQVBKSDJ3bG01QzdXUnFxWEdrblU5OHhTSzdKM1JQb1R6SE05bVUzSGkwTTFiVE5rRF8zTnJqNEJSN09Fb1FLbkx3czZPX0dSRjZUX2x1ZzVJX2tvcWYxVm1xcFlHRWV1VXZxMTdKMGdTUUkxZE5LMFVZemYyRmRRdXhLelA4ekJwdmF1OTZybjFhckEwSXp1OU5qelg3OG9jNVl5blBMcE9MZDNwZ2VLcTJkeDBPVW1nUGx3bVFfWDlCUHN0V2Y5SGRfQV9DeW82MHZReG5STkhMeFpEcl92UUlnTVpSbGR6THh6REJaNHdNRVlOaWJHZzZzVjlFQl9hY00wZm5ESHpQc2loQzR2MTNhNFM2V2ZJdWpWRHRyQWE4RjNTNFhoRzA1cnI0TzZSS2l1VlF3TlFOTGpSMTdZdmhMOWozNnJjSkl0NWdUaklDdjR2cW1XZUpONjNZOW0zU1VmX3d6djhodmVFUjRxYWNncUdvWVNqdE5FVnFhZlpNMEpVZklickZUd3NCVDZsaWpNZFJrUnFMU2phSlBlZnF1enBKaVlLVm8tbHVVbEt4M0JyaWxFOTV1QTdMNlB2czBmRkZIcGszb1B5QzgyVWNwOWktMjhNREhVQkZXUzBSazVGQS0zRUQ5ajhjY3R2X1VPNkw3YUxSQVFLNms1S2tkaXY4WU9nODdKcmJzaDlVMkFvU3dwTFpNRjJ0SGxoOHA4cXFVR3BfT0JwYVRFNnQ3anN5LVdFTncyaEstNjlJTHhudTZ5Z1pJcmhjZkNyU0E1QTJQTEV4MktWbmNmbDR6SHlXTTdmOXBEVzh5akt2eFFlM1NESFhHVTlPTGpKSGMyVEdNUUlKNnpESTZ2SWhzOUJqWWw1anQwdlZYLVp6VEFHTDd1M1ZuRUZaZko5azFPVEg2bnNlcmRibnhucWg3TEJQV3NqMWtzZU1RSjIwWk40S19GWTdkSzVKOUNMX0RCZXpoTks2VkQ0R1J2OU5rZTF3TjJ0TXByQmVZTHdoQW92R2hTamp4TGgwLUczYmk1cGM4d3M5ZUVXLXkzR0VYb2RsNUNaTzBVa2VIQ0pBQ0tPUXJXbEQwMWVhQlNOaGxMWGt6TnY5RTZyQklJVUxJdUZqd2RXVHUwMU5qM25ZRVFuQ0ZPc1pIbTFzdVRtYWowRkZYVkRKTU1kb0M1M2ZsTGJCektuMGx3X1hCdW11VFJXdTRQNlM3dkM2NnhDcjZ2amQyakJHZ2ZjSDhRTWxCbmxIV3ZOWnNYT3dDNVl3elNhLUJTNjFyRkktcURXdEpHNk5JRHBIZDNzdFpRb0M0TW5OY1ViNnRCOFRTS1Q4bGJzcDBOekJaanZZRUxyS20tb3k3NlpkSElBMXhlQTBmSk1PS1V6ZTdSakpWZ3NGdXZQZEd4SXA2amQtU3BVM0VMN0J4QTBYU2RuTkdJZGg4QW9LNE9wNXFzUHN4UlpxWHh6Z3lyZUFIbVd6QWZ0ell3cm5EMnlXTHNfR1YxVVN2bEQ2YThUUC02RWdPVUpfR0h1Y2F0TzRGYzFkX3c3OGJWVEY5OFE2NHZLdFlOeHlMcEtTbjNtLS1RS0oySnhROEtVT1lkWlNfZkdvMDU3UDNYcXk2S1B4WSJ9XX0",
+        "thinking": "",
+        "type": "thinking"
+      },
+      {
+        "text": "A woodchuck would chuck as much wood as a woodchuck could chuck, if a woodchuck could chuck wood! 🪵",
+        "type": "text"
+      }
+    ],
+    "id": "resp_026cfb60ed863a01006acbb3f36c8087d1a6030409e218c09c",
+    "model": "gpt-6-astra",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "end_turn",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+      "cache_creation": null,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "input_tokens": 16,
+      "output_tokens": 87,
+      "output_tokens_details": {
+        "thinking_tokens": 52
+      }
+    }
+  },
+  "recorded-sampling-and-ids": {
+    "content": [
+      {
+        "text": "Paris",
+        "type": "text"
+      }
+    ],
+    "id": "resp_01a4329af5a833e1016acbb41e9d3887d182a327663cb1244d",
+    "model": "gpt-4.1-2025-04-14",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "end_turn",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+      "cache_creation": null,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "input_tokens": 19,
+      "output_tokens": 2,
+      "output_tokens_details": {
+        "thinking_tokens": 0
+      }
+    }
+  },
+  "recorded-structured-output-json-schema": {
+    "content": [
+      {
+        "signature": "kpp:reasoning:v1:eyJvcmlnaW4iOnsiZGlhbGVjdCI6Im9wZW5haV9yZXNwb25zZXMifSwib3BhcXVlIjpbeyJvcmlnaW4iOnsiZGlhbGVjdCI6Im9wZW5haV9yZXNwb25zZXMifSwia2luZCI6Im9wZW5haV9yZWFzb25pbmdfaXRlbV9pZCIsImRhdGEiOiJyc18wZjAxM2Y3MTcxM2ViNzgzMDA2YWNiYjQyMDJiMWM4N2QxYTliMTE0Y2ExZTllMzMwOCJ9LHsib3JpZ2luIjp7ImRpYWxlY3QiOiJvcGVuYWlfcmVzcG9uc2VzIn0sImtpbmQiOiJvcGVuYWlfZW5jcnlwdGVkX3JlYXNvbmluZyIsImRhdGEiOiJnQUFBQUFCcXk3UWhXc1NFUGl1Zy1CcE9TX2FvclZ0SENmbGpWeXpfTkxGUzY4d0llQ0tfSTVBS0pKbm1CZ2w1UmRmdUNxaDh2Rmg2T1p4cm04TUp0Vzc4V0diZU9TaURpY2lUaTNocFJrd2NFY3AxUHNlNjgzbEFySlVPWF9fRjNJMVc1OEpoVnQxU1RsR3BBbnJ1TjZJYkkwRDJMVjRCdHZOME9WdnZwQlJ2cVFYSzVVR2xkbEU4M0N3X0t3VE5oYUpwajlLSWVuWDl5VGtDbWNPei03MF9HMXZ4N0FMLUlYOGlmTkRsRERyR2xuekVCbUJNQ2UtZElXVUhyNlBHTGpNcG1mMkEwUkRsLUFObnNNZ1JNNWYwQ0k3LTJOX2xHMjdfRnM3cEZZM2hyN2FXS0hReDFfZEp3RkQ1VHc5b0JubU5ySVRUNnZ0Skg5d1dySkVvLTRlMjRDMVZsT3RfcF9wZjNYdDFhSnhQU0NBZnFrYjRzQWtDb084dklFT2FvNVM1eG9qRGR6ZWtTSElTd3hIY1kwc3hodHhfTmNtYk5NVjNRN05BRlZBVzBINkc1THFmWktDdUc1MWxmWFh3SVF3am50OUY2NkFvYllFeFZnMS1qem80aXJ2VktmRWxidzYtVE1pLU00TjlSMC04OTh4Q1NIRlZFeHJjeHhheVdGc05KSWQwMk9sMGIydjNtUVc0TU02bHlrV3JvbnBCNzFobmNFTDhHWnRKX01RWW1SV29QaW50dXpGelg5M3dzN2dZdndGVHZzTU1MaTVkOTk1SEc1dVNXOTNmRHg0bm1IZ3ZXemkzUjdrQXc0dmNqOG1CTVFWTGFZLVc5TjBNZ1FLcGRBeVo0X3BtdnFRTVQta2dNUmJWRklzdUJNOXBBcGRrVklHS0lla2p6TXhjUW5XTVozR25MRFJKbHlWdXFMd29vcnc2QVROVVhCcW9UcVJIbk9nOXdUUzQ3azhTWmFNUUgxd0x0TnVIVGhJbWh6eF91S1JzUUhyU2h4bGV4M2hlbnE1aDJ6MEdiUWxjNlVmWEVkY2JpQ3hHajZfeGJrV3o0YklqUzU0Wnd6V1RkajZlbEoxSVo4ZmFFaTRNdU0xMVRkR1JmMGJaRDlhMHFEMUVLTlZRaE94aTNwZkRrVVpOdGRDTk1FUXRzem9vSnMxUWhTenlCTDRUaWlCdTV1aFFCQW1IRXViWWJLWW1MM1FLNXF6MHhhY2ZNaFNvQVpRWEtDbEpHODdyWlJrUVNoQ3lEM0I5anpHNzRSeWdXLXdqU3VIOUhFWjVnUm5jSFNMX2NXa013d0Jsa0Rob210UnQxbjlKbExoS0ZKWjFpdk5KYlk2b0UwRFlVRlRZX0FlTjI5YzllTGQ0b01yOXVHODlvMi1FOGhjaEVYcVk1aDhMYTJMYk9JX0RjMTEzdVUyTUpkU0VJN2stbENCM0FJR2xjc2lwV2lLU1gtb2R6UTZQUUdKekFTcnJBMjd3c0dneVROOEhWb3VzWFVQVkJyN1lUMmVMd3hFNVNUTllHc1hqa1dGMzdsRWFhTktxUVJvenc2R21WdUd0eXVZQXFkRWJ2alhNUXVXRmtCTUZsOEpza1J4YTYyWnRRS0c2d01pLUM0NkhHTWp6dlRHVjFDVkVFN3k3bVJmZmpsSWk4RWllRENzaDNWemlqNTViZ2xuRzVXZTZHVG9UOXlkX0I3amp0NEdnWEIwLXpPakphQVlPNkRRZ2ZGTDFhczZ2WW96VWRoaW9ZVVBELVVzaHNzTk1xNllfRlBoTXVvLXA0UDFDWk1MdVJDVHluYU9JV1FMTWpMNHNjbTk4a1JuRkZ3b2ZKUFprT2FrZDY5SWNGbkZMdW1BdzJsbXJuZU93dEc0RjhKNGp3MEtoR08wcVdJSmtsaHVab2dIbzdWS1FwZUJKLUhYbi03RHdkeXZwOGpQU05waTI5ZXhFdHl6WTgzV2tuV2p3cTIzcHg5SFd4M1ctUUF4RXd6SUlzMDRERmJTdlBwYUlOVGNXSUhtY1kzWmZQVERoYmlwLVZYLVVDM1VxQTd2c2k0LW5meUJycWppRmN6cWYyWXNGM0NJejlRajA2NFRIYk5xQUZGcUJubXo1d1F5MkRLTnpaUTNQcndLSzZMelV4cGtvWTlTaWF5ckJlUHBXVWtuX3k3WVZmYmxuRFdsUTljVzhoeXdpbkwxekxLWjMycXU2WWI2SFJ3Q0JEVVZYRE9IRmRXM2xHbE1WM2N2S1VvR1RxMDZaa1F3am11RUZ3ajQwUEZ1WFpVLVh1NkpzOFVDbEhXdHZjS0p1Si1fVG1fRWFwcXhiMGJmU3BkSTlTLWI5SzdPb3JVOWdPdlR6NFktMDM1RVNZTWxzQnpuQTlSNlk1aHIxbVBXWkpnYWh2RzU5In1dfQ",
+        "thinking": "",
+        "type": "thinking"
+      },
+      {
+        "text": "{\"name\":\"science fair\",\"date\":\"Friday\",\"participants\":[\"Alice\",\"Bob\"]}",
+        "type": "text"
+      }
+    ],
+    "id": "resp_0f013f71713eb783006acbb41f6a9487d1b97b25bc1287fd49",
+    "model": "gpt-5.5-2026-04-23",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "end_turn",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+      "cache_creation": null,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "input_tokens": 77,
+      "output_tokens": 55,
+      "output_tokens_details": {
+        "thinking_tokens": 28
+      }
+    }
+  },
+  "recorded-text-input-string": {
+    "content": [
+      {
+        "signature": "kpp:reasoning:v1:eyJvcmlnaW4iOnsiZGlhbGVjdCI6Im9wZW5haV9yZXNwb25zZXMifSwib3BhcXVlIjpbeyJvcmlnaW4iOnsiZGlhbGVjdCI6Im9wZW5haV9yZXNwb25zZXMifSwia2luZCI6Im9wZW5haV9yZWFzb25pbmdfaXRlbV9pZCIsImRhdGEiOiJyc18wN2Y5NWJiZTU0ODNlZWQyMDA2YWNiYjQyNDg2YjA4N2QxYWY5OGI2YmZkYjkzZjZiYSJ9LHsib3JpZ2luIjp7ImRpYWxlY3QiOiJvcGVuYWlfcmVzcG9uc2VzIn0sImtpbmQiOiJvcGVuYWlfZW5jcnlwdGVkX3JlYXNvbmluZyIsImRhdGEiOiJnQUFBQUFCcXk3UW5Zc1lHaldGWGFWY3U1cHZPWlpWdmI3X01YM1dYNEJmcEhnYl9GR0RVWURONnJ1T2RTOWFpWEw1VTN2ZkEtUkdZZkJ3bERtUFp5Z2F3ZFJaS0NyS1E4R1lDTEF0Nkt2cUpCZW9uQkloS1dKVXNvU2FKUGxpbXNzenctbC10LW0xY181dWlQQWhwT1NISDRUNjl0VTAzZjJXbWR6RVlYcTVvUWpnQklhSWpNRGhWRVVSVjNjNlgzNkJxSkxCemVmc09uUHhNNmxPTTVhUWNzWlQtZThDOWlZd1FCV1BDX2tNeGl4ank3UVNlOGJ0OERkOE1JNkVQUmUyTURHd1l0d1BvbUpIUC1UbGc1TjdQTGZpcE5xTEhpMU50d09IUVR4elZRX2c3NkluSzNkWmFlRmp4dUxidG1yWFJLRGM1cThoTWIzRTRVQ0hBVmRlUG5LcnYwNXRKTXFsakxFUE03bmhQR2l0WjB5eHNaMkVURmtyWjdwVFEwYzg5RWFvaDlZZURMbHc5dUZzQnczSThubHhFaXJzbFJnQ21jSl9tMDlhX3R3WUhNdjdSck1oVlhqdUtPb09mU25DMXdTVUFMeENsaGpoME56NGE5N0VLZU5icXlvYko0T004TmVkX3ljWFYzdi1WNnpSUWc2ZEZ0MjdEZXlCQm1iV2x4MnFvRnNsMzZHREsyVGlpeDVnYnZSeHFmc1Zzbm1ETU80S21lZU1sR1VzNm5XMm1IQ3JxQUhJZ0ZpWWZpaDRSeS1Pa2JSQklhVVlmR3pTWkJFcU9Ma3FCSE14NkNaR3ZXc3dEd1BMb1ZDbS1Va29SNldpY1VpenRUaEpIbFJNWTZwcUF5cDBRUGlWb0VfbjZNbUFMcEFxN2pmWHRTQ0J5QzBkd0ZoSXhBbzlJbmxIMWdOa3JhWDBSdF9heUNONGw0bUpGS28teFRfNC1CVWx1VTdETjdkLU5ESGo2eUhuM19CaFNULXpVTjRJUGRCX3BGT1pBV3VZX19mYVJWVWdpdnQyNHEzbVJYZll5ZGNqQUd2QVo2VWZIZWJDMjNDRS1iOG5hSmRTb0dNaF9rYlYtSEZZazJiUVd5NjRzZ1ktRl9oNGl2ejR0M09ZbDB5LUNWRlVmSFNlQTdCOG1WZ01VMmZPaTNwbXFoZjZNU1V5WUY2bm5rNXNpUkZvUDNUN2otczg1aUY0S0tQeV9sbW5laWlLODJ2aEhhQkpyRTF2VTFLalpJVDJ1R2FwTG9tWDBfM1RuUU85M3lDa0tUWi1adFJ5TGRDRHViVWYtXzlRbFcwMGpnRnk0NHA5ZEJydDhXSVN4V0EybDg3Z1lnQkN5Mzc0SGRkc2VPTTdPODllamdfTll3aGVQalJiRzB1Tm1MazRrLTJjVHNMVnVDT3FfdzdJZGNBRW1neUZwUzQwYTFiUnA4a090T05WalR4cDRLNXVJTUV0cFVlb05zVnFhZ2tQREJrdmxMc20zYnNCdmJxaHdERVkzZktKZ1BET2dDRXljZ0J0dG1QVGlGek90Nk5VZkNlWGJmUmdDMEx4b0xhem5hYTRsN1VaLW5XeEQ5LXlsT19OendCcG1UcGxFeTVwME1nZkRDdEFpeHBzQTRCd2EwMkJzVno0c2phRWFNMDh1amlpYXpoQWo3eTFYT1BDal9xWHREQmJMOUdUcUlIdUcwS0tidDlfbXYwLVpCVnQ4Z2c1bHdYc3JPQ3pPOF95NXBwWmdKc2tOOXpUWU9DeE1wc1RTUGotdWRzTnlGY3NlczJQUUxHSk5ub3lJUUE3VWt4YjBUY1JhT1IzdmRyLXJVaDlpdHNqak1QeGtTRmNoeEJZRnZHUUxzdjlwSU9PSHdtX3JLcjhkbElfMFYyZWxJQTdkWGpWVHhpSnFqNXlGbEtUNmlsS1dFZk1Nd3RsaUVrQ1Z0amluSThBZ0s1cE5wU1RBWVlna1h2NlBaSGN4SWVHd0gwVWdTczh0VXljSHhNNWZRdnlRaVBZRHNyc0NZSFFFVkFUcGkxYVcwbnVwdlRnSXdaVjVKTmNiSDRJVUdxUVNpTjl0dGhETDZqc1FDbDFVdXluRWdWTTdfclpadTJaWEUyb0lhamFSQ3NzPSJ9XX0",
+        "thinking": "",
+        "type": "thinking"
+      },
+      {
+        "text": "A little unicorn named Luna followed a trail of glowing fireflies to a meadow where the flowers hummed lullabies. She curled beneath a willow tree, tucked her silver hooves into the soft grass, and wished every creature in the forest sweet dreams. As the moon wrapped the meadow in gentle light, Luna closed her eyes and dreamed of dancing among the stars.",
+        "type": "text"
+      }
+    ],
+    "id": "resp_07f95bbe5483eed2006acbb422d8cc87d1ad002a1065c5d9ae",
+    "model": "gpt-6-astra",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "end_turn",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+      "cache_creation": null,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "input_tokens": 17,
+      "output_tokens": 91,
+      "output_tokens_details": {
+        "thinking_tokens": 13
+      }
+    }
+  },
+  "recorded-tool-choice-allowed-tools": {
+    "content": [
+      {
+        "id": "call_WEMfKAvtjJj6qGZSiZ6Aqaqs",
+        "input": {
+          "city": "Oslo",
+          "unit": "celsius"
+        },
+        "name": "get_weather",
+        "type": "tool_use"
+      }
+    ],
+    "id": "resp_05133bdef2bdf91f006acbb427710087d1ba6d97601e35011c",
+    "model": "gpt-5.5-2026-04-23",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+      "cache_creation": null,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "input_tokens": 4627,
+      "output_tokens": 24,
+      "output_tokens_details": {
+        "thinking_tokens": 0
+      }
+    }
+  },
+  "recorded-tool-choice-none": {
+    "content": [
+      {
+        "text": "Hi",
+        "type": "text"
+      }
+    ],
+    "id": "resp_035fcc6380ddfdd9006acbb428ead487d18cb9006686eb8b16",
+    "model": "gpt-5.5-2026-04-23",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "end_turn",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+      "cache_creation": null,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "input_tokens": 73,
+      "output_tokens": 5,
+      "output_tokens_details": {
+        "thinking_tokens": 0
+      }
+    }
+  },
+  "recorded-tool-result-error": {
+    "content": [
+      {
+        "text": "I couldn’t find weather data for “Atlantis” — no weather station was found for that location. If you meant a real place with a similar name, tell me the city/country and I can check again.",
+        "type": "text"
+      }
+    ],
+    "id": "resp_08fb149d49a358a9006acbb429fec881909ef71d270603a548",
+    "model": "gpt-5.5-2026-04-23",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "end_turn",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+      "cache_creation": null,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "input_tokens": 125,
+      "output_tokens": 48,
+      "output_tokens_details": {
+        "thinking_tokens": 0
+      }
+    }
+  },
+  "recorded-tools-function": {
+    "content": [
+      {
+        "id": "call_wdEvTxRQoNKByBADWmlV9V9W",
+        "input": {
+          "location": "Boston, MA",
+          "unit": "fahrenheit"
+        },
+        "name": "get_current_weather",
+        "type": "tool_use"
+      }
+    ],
+    "id": "resp_0670e38760b32901006acbb42c122487d1a87bb2191281014d",
+    "model": "gpt-6-astra",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+      "cache_creation": null,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "input_tokens": 80,
+      "output_tokens": 26,
+      "output_tokens_details": {
+        "thinking_tokens": 0
+      }
+    }
+  },
+  "recorded-tools-parallel": {
+    "content": [
+      {
+        "id": "call_peWI0zFuctZgf1VZUhn6yqGb",
+        "input": {
+          "city": "Paris",
+          "unit": "celsius"
+        },
+        "name": "get_weather",
+        "type": "tool_use"
+      },
+      {
+        "id": "call_SBNzcERC8STz8ZRqkfh9xetf",
+        "input": {
+          "city": "Tokyo",
+          "unit": "celsius"
+        },
+        "name": "get_weather",
+        "type": "tool_use"
+      }
+    ],
+    "id": "resp_0b1ef656b6db58a8006acbb42ff59887d18e177f69e1660be5",
+    "model": "gpt-5.5-2026-04-23",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+      "cache_creation": null,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "input_tokens": 119,
+      "output_tokens": 58,
+      "output_tokens_details": {
+        "thinking_tokens": 0
+      }
+    }
+  },
+  "recorded-web-search": {
+    "content": [
+      {
+        "signature": "kpp:reasoning:v1:eyJvcmlnaW4iOnsiZGlhbGVjdCI6Im9wZW5haV9yZXNwb25zZXMifSwib3BhcXVlIjpbeyJvcmlnaW4iOnsiZGlhbGVjdCI6Im9wZW5haV9yZXNwb25zZXMifSwia2luZCI6Im9wZW5haV9yZWFzb25pbmdfaXRlbV9pZCIsImRhdGEiOiJyc18wYWIzOWJkOGY1MmVjNTYzMDA2YWNiYjQzNjVhZjQ4N2QxYTM5Mzg5ZTI5MzRhMDk3MCJ9LHsib3JpZ2luIjp7ImRpYWxlY3QiOiJvcGVuYWlfcmVzcG9uc2VzIn0sImtpbmQiOiJvcGVuYWlfZW5jcnlwdGVkX3JlYXNvbmluZyIsImRhdGEiOiJnQUFBQUFCcXk3UTQzVlgwZGJKYzMtS1JqMk1mSnBCQjBPQjZ4MUtpaHRDVTdDeld6bnh6cWRoWU1SdGtDTzFjbG5Wd3lOOVlZSHN1bTRmbWswdGdROENEY0tfZVdwc3BPaDJLU3NXWmV3UDVyY2FXUU1xUU1LQ0VINXlINnJqdmxUX3BzdXpfLWJtSUVHdmpib0JLLTE1NFl5ell4STBsY3pFVDQzbGZaRWszcERaVi1zTFZvRTRNaFhXVC1hRTZ6NzQxWjFxVHVFcVRHZmlYamVqS1piZVdEMVFmMHUtd1FMamxSNXIwVHJaekthdXhUdHpRd1Vna1J3YVI0dHBiNmJORDlReUFSSzNuUHBDbXd4R29sNGFfbEl4dTRZTUpiczB2bnY3NmVELUJlTlFKempFOWl4MFNtd21wQUVUdnVrU25YVUZfTW1wcVpGbmdzeUtQMzNMWUJRVGdHMmZhZEhYUHNsazVQZ24tc2ZiUkRiSV90V2RNYkxWX3pxRmZvaE5TbUJGbGdwcWlIYXd1a1JldzVYbW1tbTZBSXpPem83emxJNEN3OEl3R2dTUjVjRDk0RFREUHI5RWxadEVTYWhmcnFzOHRGdWJ6ZndkeTJLOFUzSUhheVNTZmRTRXlPc1ZyM0hQbk9OdEJiU0xhMXpGSFp1Y1htR0RDdVNVZ3k3UWMwU2lpbFdkWUhzNzNjeURLbWxWYVBFanVVUGhMNTBJUnFKQk1qR1pDM21Vb1ZsVHVQRG5scUlKUzBNZzVldHc0WFVTMDcyak5FZEQ0ek9DcEJjRnpwZENOd3k1Tkt4QXNCNVpla0d2c2NGXzJEV2d1YUt1SWVtTHN1d0ZBSVotUGhpNlZncXNsenFNMzNnYVQxR0NfQ09rOWFZSUZWX1RubEN4QU0zekp2NkNDSlVUcjU0N0YtblpZRGQ4R0ZtTUhycmg5TFJSMVVtdjNrR3lONUs0U1FQNjRVMGh0OFdSZ1hzZXVDdGJzb2swYmVWTDlqWG1pZWdYeldEVGctYjVFN0pCSXlVdHR6OXZ4dE1aNDM2MmlWdE05bEx0OWZ4N2EzNFd1VGZWNms5RFNGb2cxNE1lTm1Yb3FfUlk2akl6RHpwd05lVnFQajdwS1lyLTAxOExNenpNRnZzZ29DckJpOUdQQ1lDV3JkZ3dnVXJ1VTZFQTJjZ0J0cnE0djk5WFJDWUp5WnVObzJHWk1iM19YdWlFYlFDV3dodEpnc2M2WTlOLU4xQk5EWC0xRS11V2pIRHF6RVpxNlQ2ZUFOdnlQTmF6Q2IzU25wQk9UTXhrcWx3b1p0c21xZzFLYWlmczFucEpvcC1Db3lld0NvRXJOemZFQVd4TnFoeHZSbXNmLXpaTkt2T1N0cTh2b0EtMWsxeU9JM051REthMkZ2YWs4RlJDRUkyRjFPMkRfbno4cUMwOU9UWEtGRVV3SzQ5T2h2QXpocUdBMFdtRWVrQk5pdW85TE1zQjU0M191RXE5NFRWMDdqc3VSeF9oVjh5MHlDcTJtdHhPU1NWM3gxOWw1dXVhRWRuSHRwS1dtblhfNEdUeWxlMjY1cjEyR2lFaHhnY0ZZVnF1MGNnS2l0RlhVc083Q0JLbkZMcld0ckdlUFRFeV90Wm1tU05heGdqTG16Q0ZGUDlTcXp1cXJxa2hnaXVWVEpPcU4yVUNqRXl2OVEwOGlWdlhvTFdBbHZzVi1KYTA1OUI3VGl2aExfNkdXXzd0Ry1SRGtfTkRBU2VibEQxOEx1c3RkMzRMY1pyV2lYRDdBRkRJdndveVRNMU9Ob2tRSDl5bG14b2gzVHhhY1dqY1FnMm1vb1haV3Bucm9zSXlVclFKTU5pTjlEX1hwOGZIQVVvWDFVNEsydzVxTTlRYm1zRW8yYW9LZVlIek5NSHV4d21QeG0zS3A3QmhBR3c3bTIzUER1d0lOQzJlYUZoaGNBaHl0UTFwb1FSY0djTHViRUJIVWlJTE0xN3BsYWhjZ1hYbkI2TkFiMUd2U21ublBUWFNxVy0wY25XbEhjNnlVV3NEZjhSdmdoZDJ0Y0pzWTdrYWdhVDMxNGJSM0xTbjJPdEtQOWdJN1JwY1Bpanl6UC1wU3FtSFhHZTJ3QjZOc1dhUlgyU0s0SEJOeWU5aHBmaHhpIn1dfQ",
+        "thinking": "",
+        "type": "thinking"
+      },
+      {
+        "id": "srvtoolu_kaeso_ws_0ab39bd8f52ec563006acbb4368de087d18c7930f2cf1a7b2d",
+        "input": {
+          "query": "Lisbon Oceanarium opening hours official site"
+        },
+        "name": "web_search",
+        "type": "server_tool_use"
+      },
+      {
+        "content": [
+          {
+            "encrypted_content": "",
+            "page_age": null,
+            "title": "https://oceanario.pt/en/",
+            "type": "web_search_result",
+            "url": "https://oceanario.pt/en/"
+          },
+          {
+            "encrypted_content": "",
+            "page_age": null,
+            "title": "https://oceanario.pt/en/plan-your-visit/",
+            "type": "web_search_result",
+            "url": "https://oceanario.pt/en/plan-your-visit/"
+          },
+          {
+            "encrypted_content": "",
+            "page_age": null,
+            "title": "https://oceanario.pt/en/faqs/",
+            "type": "web_search_result",
+            "url": "https://oceanario.pt/en/faqs/"
+          },
+          {
+            "encrypted_content": "",
+            "page_age": null,
+            "title": "https://oceanario.pt/",
+            "type": "web_search_result",
+            "url": "https://oceanario.pt/"
+          },
+          {
+            "encrypted_content": "",
+            "page_age": null,
+            "title": "https://oceanario.pt/en/contact-us/",
+            "type": "web_search_result",
+            "url": "https://oceanario.pt/en/contact-us/"
+          },
+          {
+            "encrypted_content": "",
+            "page_age": null,
+            "title": "https://www.visitlisboa.com/en/places/oceanario-de-lisboa",
+            "type": "web_search_result",
+            "url": "https://www.visitlisboa.com/en/places/oceanario-de-lisboa"
+          },
+          {
+            "encrypted_content": "",
+            "page_age": null,
+            "title": "https://oceanario.pt/planear-visita/",
+            "type": "web_search_result",
+            "url": "https://oceanario.pt/planear-visita/"
+          },
+          {
+            "encrypted_content": "",
+            "page_age": null,
+            "title": "https://oceanario.pt/en/oceanario-de-lisboa-en/",
+            "type": "web_search_result",
+            "url": "https://oceanario.pt/en/oceanario-de-lisboa-en/"
+          },
+          {
+            "encrypted_content": "",
+            "page_age": null,
+            "title": "https://oceanario.pt/contactos/",
+            "type": "web_search_result",
+            "url": "https://oceanario.pt/contactos/"
+          },
+          {
+            "encrypted_content": "",
+            "page_age": null,
+            "title": "https://www.visitlisboa.com/pt-pt/locais/oceanario-de-lisboa",
+            "type": "web_search_result",
+            "url": "https://www.visitlisboa.com/pt-pt/locais/oceanario-de-lisboa"
+          },
+          {
+            "encrypted_content": "",
+            "page_age": null,
+            "title": "https://s3.eu-west-1.amazonaws.com/assets.visitlisboa.com/ZNxtKAxmBWXXwzXffejB5hPW",
+            "type": "web_search_result",
+            "url": "https://s3.eu-west-1.amazonaws.com/assets.visitlisboa.com/ZNxtKAxmBWXXwzXffejB5hPW"
+          },
+          {
+            "encrypted_content": "",
+            "page_age": null,
+            "title": "https://maps.apple.com/place?place-id=I5F801D69AA80A225",
+            "type": "web_search_result",
+            "url": "https://maps.apple.com/place?place-id=I5F801D69AA80A225"
+          },
+          {
+            "encrypted_content": "",
+            "page_age": null,
+            "title": "https://www.flytap.com/-/media/Flytap/PDF/Stopover/lisboa-card/Guia_LxCard_Ing_Esp_Maio_2025_compr.pdf?hash=7FB42371BAB9D69D68497BAB9F391A42CD1019E2&la=es-ES",
+            "type": "web_search_result",
+            "url": "https://www.flytap.com/-/media/Flytap/PDF/Stopover/lisboa-card/Guia_LxCard_Ing_Esp_Maio_2025_compr.pdf?hash=7FB42371BAB9D69D68497BAB9F391A42CD1019E2&la=es-ES"
+          },
+          {
+            "encrypted_content": "",
+            "page_age": null,
+            "title": "https://oceanariodelisboa.com/visitor-guide/",
+            "type": "web_search_result",
+            "url": "https://oceanariodelisboa.com/visitor-guide/"
+          },
+          {
+            "encrypted_content": "",
+            "page_age": null,
+            "title": "https://assets-us-01.kc-usercontent.com/bb7ec940-c332-0010-dbb1-658c3c6cdf68/5eef55ee-c478-4b49-8b53-a69d04e05e61/Destination%20Guide%20Lisbon%20-%20AG.pdf",
+            "type": "web_search_result",
+            "url": "https://assets-us-01.kc-usercontent.com/bb7ec940-c332-0010-dbb1-658c3c6cdf68/5eef55ee-c478-4b49-8b53-a69d04e05e61/Destination%20Guide%20Lisbon%20-%20AG.pdf"
+          },
+          {
+            "encrypted_content": "",
+            "page_age": null,
+            "title": "https://storage.sbcevents.com/assets/2024/04/lisbon-accessible-tourism-cml-1-1.pdf",
+            "type": "web_search_result",
+            "url": "https://storage.sbcevents.com/assets/2024/04/lisbon-accessible-tourism-cml-1-1.pdf"
+          },
+          {
+            "encrypted_content": "",
+            "page_age": null,
+            "title": "https://www.turismodeportugal.pt/SiteCollectionDocuments/media/postcards-tp-eurovisao-2018.pdf",
+            "type": "web_search_result",
+            "url": "https://www.turismodeportugal.pt/SiteCollectionDocuments/media/postcards-tp-eurovisao-2018.pdf"
+          },
+          {
+            "encrypted_content": "",
+            "page_age": null,
+            "title": "https://manuals.plus/m/f77c1620a72ee63415d9ced94174041f43b8880d368bb8406c684b974e8748d7.pdf",
+            "type": "web_search_result",
+            "url": "https://manuals.plus/m/f77c1620a72ee63415d9ced94174041f43b8880d368bb8406c684b974e8748d7.pdf"
+          },
+          {
+            "encrypted_content": "",
+            "page_age": null,
+            "title": "https://en.wikipedia.org/wiki/Lisbon_Oceanarium",
+            "type": "web_search_result",
+            "url": "https://en.wikipedia.org/wiki/Lisbon_Oceanarium"
+          },
+          {
+            "encrypted_content": "",
+            "page_age": null,
+            "title": "https://de.wikipedia.org/wiki/Ocean%C3%A1rio_de_Lisboa",
+            "type": "web_search_result",
+            "url": "https://de.wikipedia.org/wiki/Ocean%C3%A1rio_de_Lisboa"
+          },
+          {
+            "encrypted_content": "",
+            "page_age": null,
+            "title": "https://oceanario.pt/en/?utm_source=openai",
+            "type": "web_search_result",
+            "url": "https://oceanario.pt/en/?utm_source=openai"
+          }
+        ],
+        "tool_use_id": "srvtoolu_kaeso_ws_0ab39bd8f52ec563006acbb4368de087d18c7930f2cf1a7b2d",
+        "type": "web_search_tool_result"
+      },
+      {
+        "text": "According to the **official Oceanário de Lisboa site**, the Lisbon Oceanarium is open:\n\n- **Daily:** **10:00 AM – 8:00 PM**\n- **Last entry:** **7:00 PM**\n- **24 and 31 December:** **10:00 AM – 7:00 PM**; last entry **6:00 PM**\n- **25 December and 1 January:** **11:00 AM – 8:00 PM**; last entry **7:00 PM** ([oceanario.pt](https://oceanario.pt/en/?utm_source=openai))",
+        "type": "text"
+      }
+    ],
+    "id": "resp_0ab39bd8f52ec563006acbb435d3a087d1aea84fe88ecc91e4",
+    "model": "gpt-5.5-2026-04-23",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "end_turn",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+      "cache_creation": null,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 3712,
+      "input_tokens": 4639,
+      "output_tokens": 168,
+      "output_tokens_details": {
+        "thinking_tokens": 46
+      },
+      "server_tool_use": {
+        "web_search_requests": 1
+      }
+    }
+  },
+  "refusal": {
+    "content": [
+      {
+        "signature": "kpp:reasoning:v1:eyJvcmlnaW4iOnsiZGlhbGVjdCI6Im9wZW5haV9yZXNwb25zZXMifSwib3BhcXVlIjpbeyJvcmlnaW4iOnsiZGlhbGVjdCI6Im9wZW5haV9yZXNwb25zZXMifSwia2luZCI6Im9wZW5haV9yZWFzb25pbmdfaXRlbV9pZCIsImRhdGEiOiJyc18wNjk1NzM5MDBkZTk5MWZiMDA2YWNiNzYwN2E3ZGQ4MTkwN2Y5M2I1NDZkMDZkYzE4ZCJ9XX0",
+        "thinking": "",
+        "type": "thinking"
+      },
+      {
+        "text": "I'm sorry, but I can't help with creating phishing emails.",
+        "type": "text"
+      }
+    ],
+    "id": "resp_069573900de991fb006acb7607465781a2efed98d8aa4e11a5",
+    "model": "gpt-5.5-2026-04-23",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "end_turn",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+      "cache_creation": null,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "input_tokens": 71,
+      "output_tokens": 52,
+      "output_tokens_details": {
+        "thinking_tokens": 38
+      }
+    }
+  },
+  "sampling-and-ids": {
+    "content": [
+      {
+        "text": "Paris.",
+        "type": "text"
+      }
+    ],
+    "id": "resp_0cf08dd747ce803c006acb6fc39dd581a24f15975d75c78306",
+    "model": "gpt-4.1-2025-04-14",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "end_turn",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+      "cache_creation": null,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "input_tokens": 21,
+      "output_tokens": 2,
+      "output_tokens_details": {
+        "thinking_tokens": 0
+      }
+    }
+  },
+  "structured-output-json-schema": {
+    "content": [
+      {
+        "signature": "kpp:reasoning:v1:eyJvcmlnaW4iOnsiZGlhbGVjdCI6Im9wZW5haV9yZXNwb25zZXMifSwib3BhcXVlIjpbeyJvcmlnaW4iOnsiZGlhbGVjdCI6Im9wZW5haV9yZXNwb25zZXMifSwia2luZCI6Im9wZW5haV9yZWFzb25pbmdfaXRlbV9pZCIsImRhdGEiOiJyc18wYmRiN2Y2N2Y3OGQ4YjRiMDA2YWNiNjg1MzAzNGU4MTk0NGQ1NThlMTE1Yjk4NzVjNyJ9XX0",
+        "thinking": "",
+        "type": "thinking"
+      },
+      {
+        "text": "{\"name\":\"Science Fair\",\"date\":\"Friday\",\"participants\":[\"Alice\",\"Bob\"]}",
+        "type": "text"
+      }
+    ],
+    "id": "resp_0bdb7f67f78d8b4b006acb685311aa81a25ce033401d6e81ad",
+    "model": "gpt-5.5-2026-04-23",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "end_turn",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+      "cache_creation": null,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "input_tokens": 78,
+      "output_tokens": 46,
+      "output_tokens_details": {
+        "thinking_tokens": 24
+      }
+    }
+  },
+  "text-input-string": {
+    "content": [
+      {
+        "text": "In a peaceful grove beneath a silver moon, a unicorn named Lumina discovered a hidden pool that reflected the stars. As she dipped her horn into the water, the pool began to shimmer, revealing a pathway to a magical realm of endless night skies. Filled with wonder, Lumina whispered a wish for all who dream to find their own hidden magic, and as she glanced back, her hoofprints sparkled like stardust.",
+        "type": "text"
+      }
+    ],
+    "id": "resp_67ccd2bed1ec8190b14f964abc0542670bb6a6b452d3795b",
+    "model": "gpt-6-astra",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "end_turn",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+      "cache_creation": null,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "input_tokens": 36,
+      "output_tokens": 87,
+      "output_tokens_details": {
+        "thinking_tokens": 0
+      }
+    }
+  },
+  "tool-result-error": {
+    "content": [
+      {
+        "signature": "kpp:reasoning:v1:eyJvcmlnaW4iOnsiZGlhbGVjdCI6Im9wZW5haV9yZXNwb25zZXMifSwib3BhcXVlIjpbeyJvcmlnaW4iOnsiZGlhbGVjdCI6Im9wZW5haV9yZXNwb25zZXMifSwia2luZCI6Im9wZW5haV9yZWFzb25pbmdfaXRlbV9pZCIsImRhdGEiOiJyc18wNzI1MjE2YzU5NDU0YWMyMDA2YWNiNjIxMmJmMDU4MTk0MmY1ZDUzOGI4MjU0NTg5OSJ9XX0",
+        "thinking": "",
+        "type": "thinking"
+      },
+      {
+        "text": "I couldn't find any weather data for Atlantis. It isn't a real city, so there's no weather station to ask. Is there another place you'd like the forecast for?",
+        "type": "text"
+      }
+    ],
+    "id": "resp_0725216c59454ac2006acb6212ee8481901217df6b349c0411",
+    "model": "gpt-5.5-2026-04-23",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "end_turn",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+      "cache_creation": null,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "input_tokens": 176,
+      "output_tokens": 71,
+      "output_tokens_details": {
+        "thinking_tokens": 28
+      }
+    }
+  },
+  "tools-function": {
+    "content": [
+      {
+        "id": "call_unLAR8MvFNptuiZK6K6HCy5k",
+        "input": {
+          "location": "Boston, MA",
+          "unit": "celsius"
+        },
+        "name": "get_current_weather",
+        "type": "tool_use"
+      }
+    ],
+    "id": "resp_67ca09c5efe0819096d0511c92b8c890096610f474011cc0",
+    "model": "gpt-6-astra",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+      "cache_creation": null,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "input_tokens": 291,
+      "output_tokens": 23,
+      "output_tokens_details": {
+        "thinking_tokens": 0
+      }
+    }
+  },
+  "tools-parallel": {
+    "content": [
+      {
+        "signature": "kpp:reasoning:v1:eyJvcmlnaW4iOnsiZGlhbGVjdCI6Im9wZW5haV9yZXNwb25zZXMifSwib3BhcXVlIjpbeyJvcmlnaW4iOnsiZGlhbGVjdCI6Im9wZW5haV9yZXNwb25zZXMifSwia2luZCI6Im9wZW5haV9yZWFzb25pbmdfaXRlbV9pZCIsImRhdGEiOiJyc18wMDYzNmU0YzhmYzg3ZDhjMDA2YWNiNTlkNzQyY2Y4MTkwM2Y4MDg5YmI1ZjAzYTkxNyJ9XX0",
+        "thinking": "",
+        "type": "thinking"
+      },
+      {
+        "id": "call_ZhPaNDVL6V7jzIneVoHYEMoQ",
+        "input": {
+          "city": "Paris",
+          "unit": "celsius"
+        },
+        "name": "get_weather",
+        "type": "tool_use"
+      },
+      {
+        "id": "call_pwCM918E1HFqBn52cfr654wv",
+        "input": {
+          "city": "Tokyo",
+          "unit": "celsius"
+        },
+        "name": "get_weather",
+        "type": "tool_use"
+      }
+    ],
+    "id": "resp_00636e4c8fc87d8c006acb59d707e68193d289d5d3e535bb23",
+    "model": "gpt-5.5-2026-04-23",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+      "cache_creation": null,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "input_tokens": 142,
+      "output_tokens": 108,
+      "output_tokens_details": {
+        "thinking_tokens": 64
+      }
+    }
+  },
+  "unknown-output-item": {
+    "content": [
+      {
+        "text": "Hello! How can I help you today?",
+        "type": "text"
+      }
+    ],
+    "id": "resp_05a05f5f82977baf006acb7f8a3e7b8194916fd6ab0a37d004",
+    "model": "gpt-5.5-2026-04-23",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "end_turn",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+      "cache_creation": null,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "input_tokens": 8,
+      "output_tokens": 11,
+      "output_tokens_details": {
+        "thinking_tokens": 0
+      }
+    }
+  },
+  "usage-cost": {
+    "content": [
+      {
+        "text": "In a peaceful grove beneath a silver moon, a unicorn named Lumina discovered a hidden pool that reflected the stars. As she dipped her horn into the water, the pool began to shimmer, revealing a pathway to a magical realm of endless night skies. Filled with wonder, Lumina whispered a wish for all who dream to find their own hidden magic, and as she glanced back, her hoofprints sparkled like stardust.",
+        "type": "text"
+      }
+    ],
+    "id": "resp_67ccd2bed1ec8190b14f964abc0542670bb6a6b452d3795b",
+    "model": "gpt-6-astra",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "end_turn",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+      "cache_creation": null,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "input_tokens": 36,
+      "output_tokens": 87,
+      "output_tokens_details": {
+        "thinking_tokens": 0
+      }
+    }
+  },
+  "web-search": {
+    "content": [
+      {
+        "signature": "kpp:reasoning:v1:eyJvcmlnaW4iOnsiZGlhbGVjdCI6Im9wZW5haV9yZXNwb25zZXMifSwib3BhcXVlIjpbeyJvcmlnaW4iOnsiZGlhbGVjdCI6Im9wZW5haV9yZXNwb25zZXMifSwia2luZCI6Im9wZW5haV9yZWFzb25pbmdfaXRlbV9pZCIsImRhdGEiOiJyc18wZDlkOTY3MDZjMzU2OWJiMDA2YWNiNmM3ZDc0NDA4MTkzMWQwYmE3MzBkYzRhMTAzNSJ9XX0",
+        "thinking": "",
+        "type": "thinking"
+      },
+      {
+        "id": "srvtoolu_kaeso_ws_0d9d96706c3569bb006acb6c7d6efa8193867ed07f653a8be4",
+        "input": {
+          "query": "Oceanário de Lisboa opening hours"
+        },
+        "name": "web_search",
+        "type": "server_tool_use"
+      },
+      {
+        "content": [
+          {
+            "encrypted_content": "",
+            "page_age": null,
+            "title": "https://www.oceanario.pt/en/plan-your-visit/opening-hours",
+            "type": "web_search_result",
+            "url": "https://www.oceanario.pt/en/plan-your-visit/opening-hours"
+          },
+          {
+            "encrypted_content": "",
+            "page_age": null,
+            "title": "https://www.visitlisboa.com/en/places/oceanario-de-lisboa",
+            "type": "web_search_result",
+            "url": "https://www.visitlisboa.com/en/places/oceanario-de-lisboa"
+          }
+        ],
+        "tool_use_id": "srvtoolu_kaeso_ws_0d9d96706c3569bb006acb6c7d6efa8193867ed07f653a8be4",
+        "type": "web_search_tool_result"
+      },
+      {
+        "signature": "kpp:reasoning:v1:eyJvcmlnaW4iOnsiZGlhbGVjdCI6Im9wZW5haV9yZXNwb25zZXMifSwib3BhcXVlIjpbeyJvcmlnaW4iOnsiZGlhbGVjdCI6Im9wZW5haV9yZXNwb25zZXMifSwia2luZCI6Im9wZW5haV9yZWFzb25pbmdfaXRlbV9pZCIsImRhdGEiOiJyc18wZDlkOTY3MDZjMzU2OWJiMDA2YWNiNmM3ZDg5M2Q4MTk0MDhhZjU4NjI2YjUyY2ZiYSJ9XX0",
+        "thinking": "",
+        "type": "thinking"
+      },
+      {
+        "text": "The Lisbon Oceanarium is open every day from 10:00 to 19:00, with last entry at 18:00. ([oceanario.pt](https://www.oceanario.pt/en/plan-your-visit/opening-hours?utm_source=openai))",
+        "type": "text"
+      }
+    ],
+    "id": "resp_0d9d96706c3569bb006acb6c7dfc578190a5c4b1441a09cf00",
+    "model": "gpt-5.5-2026-04-23",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "end_turn",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+      "cache_creation": null,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 4864,
+      "input_tokens": 3261,
+      "output_tokens": 412,
+      "output_tokens_details": {
+        "thinking_tokens": 256
+      },
+      "server_tool_use": {
+        "web_search_requests": 1
+      }
+    }
+  }
+}

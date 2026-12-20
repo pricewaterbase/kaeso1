@@ -1,0 +1,432 @@
+import { describe, expect, it, vi } from "vitest";
+import { fireEvent, render, screen } from "@testing-library/react";
+import { CellInset, Dashboard, DashboardCell, Readout } from "./dashboard.js";
+import { Legend } from "./legend.js";
+import { RankList } from "./rank-list.js";
+import { MetricTabs } from "./metric-tabs.js";
+import { Delta } from "../stat/delta.js";
+import { ModelCard } from "./model-card.js";
+
+const tabs = [
+  { id: "requests", label: "Requests", value: "59,415", change: { value: 0.17 }, detail: "vs. prior 30 days" },
+  { id: "tokens", label: "Tokens", value: "137.1M" },
+  { id: "errors", label: "Error rate", value: "0.7%", change: { value: 0.23, better: "down" as const }, detail: "412 failed" },
+];
+
+describe("MetricTabs", () => {
+  it("says each total and its change, and marks the chosen one", () => {
+    render(<MetricTabs aria-label="Metric to chart" items={tabs} value="requests" onValueChange={() => {}} />);
+    const requests = screen.getByRole("tab", { name: /Requests/ });
+    expect(requests).toHaveAttribute("aria-selected", "true");
+    expect(requests).toHaveTextContent("59,415↑17% bettervs. prior 30 days");
+    expect(screen.getByRole("tab", { name: /Error rate/ })).toHaveTextContent("↑23% worse");
+  });
+  it("moves between totals with the arrow keys, Home and End", () => {
+    const pick = vi.fn();
+    render(<MetricTabs aria-label="Metric to chart" items={tabs} value="requests" onValueChange={pick} />);
+    const first = screen.getByRole("tab", { name: /Requests/ });
+    fireEvent.keyDown(first, { key: "ArrowRight" });
+    expect(pick).toHaveBeenLastCalledWith("tokens");
+    fireEvent.keyDown(first, { key: "ArrowLeft" });
+    expect(pick).toHaveBeenLastCalledWith("errors");
+    fireEvent.keyDown(first, { key: "End" });
+    expect(pick).toHaveBeenLastCalledWith("errors");
+    fireEvent.keyDown(first, { key: "Home" });
+    expect(pick).toHaveBeenLastCalledWith("requests");
+    fireEvent.keyDown(first, { key: "a" });
+    expect(pick).toHaveBeenCalledTimes(4);
+    fireEvent.click(screen.getByRole("tab", { name: /Tokens/ }));
+    expect(pick).toHaveBeenLastCalledWith("tokens");
+  });
+  it("stands in one row once the dashboard gives every tab room, by its width, widens the last of an odd two-to-a-row, and keeps every tab's height while loading", () => {
+    render(<MetricTabs aria-label="Metric to chart" items={tabs} value="tokens" onValueChange={() => {}} loading />);
+    expect(screen.getByRole("tablist")).toHaveClass("grid-cols-2", "@tabs-3:grid-cols-3");
+    expect(screen.getByRole("tablist").className).not.toMatch(/(^|\s)(lg|xl):/);
+    const all = screen.getAllByRole("tab");
+    expect(all.at(-1)).toHaveClass("col-span-2", "@tabs-3:col-span-1");
+    expect(all[0]).toHaveAttribute("aria-busy", "true");
+    expect(all[0]).not.toHaveTextContent("59,415");
+  });
+  it("keeps two lines' room for a total's change and note, loading or not, so the tab is as tall either way", () => {
+    const { rerender } = render(<MetricTabs aria-label="Metric to chart" items={tabs} value="requests" onValueChange={() => {}} loading />);
+    const room = () => screen.getByRole("tab", { name: /Requests/ }).children[2];
+    expect(room()).toHaveClass("h-36", "line-clamp-2");
+    rerender(<MetricTabs aria-label="Metric to chart" items={tabs} value="requests" onValueChange={() => {}} />);
+    expect(room()).toHaveClass("h-36", "line-clamp-2");
+    expect(room()).toHaveTextContent("↑17% bettervs. prior 30 days");
+  });
+});
+
+describe("MetricTabs' notes", () => {
+  it("keep a note whole on the second line when it doesn't fit beside the change, and let only a note longer than a line run on", () => {
+    // jsdom lays nothing out: each tab has 141px for its change and note, a note is as wide as its letters.
+    const widths = vi.spyOn(HTMLElement.prototype, "scrollWidth", "get").mockImplementation(function (this: HTMLElement) {
+      return (this.textContent?.length ?? 0) * 6.5;
+    });
+    const room = vi.spyOn(HTMLElement.prototype, "clientWidth", "get").mockReturnValue(141);
+    const notes = [
+      { id: "requests", label: "Requests", value: "59,415", change: { value: 0.17 }, detail: "vs. prior 30 days" },
+      { id: "tokens", label: "Tokens", value: "137.1M", change: { value: 0.44 }, detail: "compared with the thirty days before these" },
+    ];
+    render(<MetricTabs aria-label="Metric to chart" items={notes} value="requests" onValueChange={() => {}} />);
+    expect(screen.getByText("vs. prior 30 days")).toHaveClass("inline-block");
+    expect(screen.getByText("compared with the thirty days before these")).not.toHaveClass("inline-block");
+    widths.mockRestore();
+    room.mockRestore();
+  });
+  it("run a note on after the change when it is as wide as the room, so it never wraps inside itself onto a third line", () => {
+    // Both widths are whole pixels: "ggü. den 30 Tagen davor" measures 153 in a room of 153, and may be 153.4 in 153.3.
+    const widths = vi.spyOn(HTMLElement.prototype, "scrollWidth", "get").mockReturnValue(153);
+    const room = vi.spyOn(HTMLElement.prototype, "clientWidth", "get").mockReturnValue(153);
+    const notes = [{ id: "requests", label: "Anfragen", value: "97.577", change: { value: 0.17 }, detail: "ggü. den 30 Tagen davor" }];
+    render(<MetricTabs aria-label="Kennzahl im Diagramm" items={notes} value="requests" onValueChange={() => {}} />);
+    expect(screen.getByText("ggü. den 30 Tagen davor")).not.toHaveClass("inline-block");
+    widths.mockRestore();
+    room.mockRestore();
+  });
+});
+
+describe("MetricTabs, stacked", () => {
+  const trend = [
+    {
+      id: "requests",
+      label: "Requests",
+      value: "59,415",
+      change: { value: 0.17 },
+      detail: "vs. prior 30 days",
+      trend: [1, 3, 2],
+      trendLabel: "Requests per day",
+      trendColor: "var(--k-viz-1)",
+    },
+    { id: "tokens", label: "Tokens", value: "137.1M", trend: [4], trendLabel: "Tokens per day" },
+    { id: "errors", label: "Error rate", value: <b>0.7%</b>, change: { value: -0.2, better: "down" as const } },
+  ];
+  it("stacks each total with its trend and moves with the up and down keys", () => {
+    const pick = vi.fn();
+    render(<MetricTabs aria-label="Metric to chart" orientation="vertical" items={trend} value="tokens" onValueChange={pick} controls="chart" />);
+    expect(screen.getByRole("tablist")).toHaveAttribute("aria-orientation", "vertical");
+    const requests = screen.getByRole("tab", { name: /Requests/ });
+    expect(requests).toHaveTextContent("Requests↑17% better59,415vs. prior 30 days");
+    expect(screen.getByRole("img", { name: "Requests per day" })).toBeInTheDocument();
+    expect(screen.queryByRole("img", { name: "Tokens per day" })).not.toBeInTheDocument();
+    expect(screen.getByRole("tab", { name: /Error rate/ })).toHaveTextContent("↓20% better");
+    fireEvent.keyDown(requests, { key: "ArrowDown" });
+    expect(pick).toHaveBeenLastCalledWith("tokens");
+    fireEvent.keyDown(requests, { key: "ArrowUp" });
+    expect(pick).toHaveBeenLastCalledWith("errors");
+    fireEvent.keyDown(requests, { key: "ArrowRight" });
+    expect(pick).toHaveBeenCalledTimes(2);
+  });
+  it("keeps each stacked total's place while it loads", () => {
+    render(<MetricTabs aria-label="Metric to chart" orientation="vertical" items={trend} value="requests" onValueChange={() => {}} loading />);
+    const requests = screen.getByRole("tab", { name: /Requests/ });
+    expect(requests).toHaveAttribute("aria-busy", "true");
+    expect(requests).not.toHaveTextContent("59,415");
+    expect(screen.queryByRole("img", { name: "Requests per day" })).not.toBeInTheDocument();
+  });
+  it("draws a trend under a total laid out in a row", () => {
+    render(<MetricTabs aria-label="Metric to chart" items={trend} value="requests" onValueChange={() => {}} />);
+    expect(screen.getByRole("img", { name: "Requests per day" })).toBeInTheDocument();
+  });
+});
+
+describe("Dashboard", () => {
+  it("lays cells on one surface with their label and actions", () => {
+    render(
+      <Dashboard aria-label="Usage in the period">
+        <DashboardCell title="Cache hit" actions={<button type="button">Request logs</button>}>
+          <Readout value="48%" change={{ value: 0.005 }} detail="62.6M input tokens from cache" />
+          <CellInset grow>
+            <p>Chart</p>
+          </CellInset>
+        </DashboardCell>
+        <DashboardCell>
+          <CellInset>
+            <p>Plain</p>
+          </CellInset>
+        </DashboardCell>
+      </Dashboard>,
+    );
+    expect(screen.getByLabelText("Usage in the period")).toHaveClass("bg-line", "rounded-group");
+    expect(screen.getByRole("heading", { name: "Cache hit" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Request logs" })).toBeInTheDocument();
+    expect(screen.getByText("48%").parentElement).toHaveClass("text-metric");
+    expect(screen.getByText("↑0.5%").parentElement?.parentElement).toHaveTextContent("↑0.5% better");
+  });
+  it("never cuts a cell's title: one that doesn't fit its cell wraps, linked or not, with the chevron after its last word", () => {
+    render(
+      <Dashboard aria-label="Usage in the period">
+        <DashboardCell title="Am stärksten gewachsen, ggü. den 30 Tagen davor" actions={<button type="button">Alle</button>}>
+          <p>Rows</p>
+        </DashboardCell>
+        <DashboardCell title="6 Mitglieder, 1 eingeladen" href="/analytics/members">
+          <p>Rows</p>
+        </DashboardCell>
+      </Dashboard>,
+    );
+    const plain = screen.getByRole("heading", { name: "Am stärksten gewachsen, ggü. den 30 Tagen davor" });
+    expect(plain).toHaveClass("wrap-break-word");
+    expect(plain.className).not.toMatch(/truncate/);
+    expect(plain.closest("header")).toHaveClass("items-start");
+    expect(screen.getByRole("button", { name: "Alle" }).parentElement).toHaveClass("h-24");
+    const text = screen.getByText("6 Mitglieder, 1 eingeladen");
+    expect(text).toHaveClass("wrap-break-word");
+    expect(text.className).not.toMatch(/truncate/);
+    expect(screen.getByRole("link", { name: "6 Mitglieder, 1 eingeladen" }).querySelectorAll("svg")).toHaveLength(1);
+    expect(text.lastElementChild?.tagName.toLowerCase()).toBe("svg");
+  });
+  it("spreads its cells over its columns by its own width, not the window's", () => {
+    const { rerender } = render(
+      <Dashboard aria-label="This organization at a glance" columns={3}>
+        <DashboardCell title="Projects" className="@dashboard-3:col-span-2" />
+      </Dashboard>,
+    );
+    const grid = () => screen.getByRole("group", { name: /at a glance|Top usage/ });
+    expect(grid().parentElement).toHaveClass("@container");
+    expect(grid()).toHaveClass("grid-cols-1", "@dashboard-3:grid-cols-3");
+    expect(grid().className).not.toMatch(/(^|\s)(lg|xl):/);
+    rerender(
+      <Dashboard aria-label="Top usage" columns={2} wideColumns={4}>
+        <DashboardCell title="Models" />
+      </Dashboard>,
+    );
+    expect(grid()).toHaveClass("grid-cols-1", "@dashboard-2:grid-cols-2", "@dashboard-4:grid-cols-4");
+    expect(grid().className).not.toMatch(/(^|\s)(lg|xl):/);
+  });
+  it("gives a cell's title link a finger-sized hit area on a touch screen", () => {
+    render(
+      <Dashboard aria-label="Usage in the period">
+        <DashboardCell title="Requests" href="/analytics">
+          <p>Chart</p>
+        </DashboardCell>
+      </Dashboard>,
+    );
+    expect(screen.getByRole("link", { name: "Requests" })).toHaveClass("relative", "tap-target");
+  });
+  it("keeps a readout's height while it loads, and sets a small one under its label", () => {
+    const { rerender } = render(<Readout value="$60.45" loading />);
+    expect(screen.queryByText("$60.45")).not.toBeInTheDocument();
+    rerender(<Readout size="sm" label="November so far" value="$13.39" unit="USD" />);
+    expect(screen.getByText("$13.39").parentElement).toHaveClass("text-title");
+    expect(screen.getByText("November so far")).toBeInTheDocument();
+    expect(screen.getByText("USD")).toBeInTheDocument();
+  });
+});
+
+describe("Dashboard headings", () => {
+  it("titles its cells one level below the heading above it", () => {
+    const { rerender } = render(
+      <Dashboard aria-label="Usage">
+        <DashboardCell title="Cache hit" />
+      </Dashboard>,
+    );
+    expect(screen.getByRole("heading", { name: "Cache hit", level: 3 })).toBeInTheDocument();
+    rerender(
+      <Dashboard aria-label="Usage" headingLevel={2}>
+        <DashboardCell title="Cache hit" href="/analytics" />
+      </Dashboard>,
+    );
+    expect(screen.getByRole("heading", { name: "Cache hit", level: 2 })).toBeInTheDocument();
+  });
+});
+
+describe("Readout", () => {
+  it("keeps its note's line at every size, loading, with a note and without one, so arriving data moves nothing", () => {
+    const line = (c: HTMLElement) => c.firstElementChild?.children[1];
+    const { container, rerender } = render(<Readout size="sm" value="gpt-5.4-mini" loading />);
+    expect(line(container)).toHaveClass("h-20");
+    rerender(<Readout size="sm" value="gpt-5.4-mini" detail="37% of requests" />);
+    expect(line(container)).toHaveClass("h-20");
+    expect(line(container)).toHaveTextContent("37% of requests");
+    rerender(<Readout size="sm" value="—" />);
+    expect(line(container)).toHaveClass("h-20");
+    expect(line(container)).toBeEmptyDOMElement();
+  });
+
+  it("rolls to a new total in place", () => {
+    const { rerender } = render(<Readout label="Requests" value="1,204" />);
+    rerender(<Readout label="Requests" value="1,205" />);
+    expect(screen.getByText("Requests").parentElement).toHaveTextContent("1,205");
+  });
+
+  it("writes a name, such as the busiest key, as one kerned word that ends in an ellipsis when it's cut", () => {
+    const { container, rerender } = render(<Readout size="sm" value="checkout-web" />);
+    expect(screen.getByText("checkout-web")).toHaveClass("truncate");
+    expect(screen.getByText("checkout-web")).not.toHaveClass("tabular");
+    expect(container.querySelector("[data-char]")).toBeNull();
+    rerender(<Readout size="sm" value="$55.09" />);
+    expect(container.querySelector("[data-char]")).not.toBeNull();
+  });
+});
+
+describe("RankList", () => {
+  const items = [
+    { id: "a", label: "Claude Haiku 5.5", value: "31,629", secondary: "53%", share: 0.53 },
+    { id: "b", label: "GPT-5.4 mini", value: "4,655", secondary: "8%", share: 0.08 },
+  ];
+  it("draws each row's share of the largest behind it and opens a row", () => {
+    const open = vi.fn();
+    render(<RankList aria-label="Models by requests" items={items} onOpen={open} />);
+    const rows = screen.getAllByRole("button");
+    expect(rows[0]).toHaveTextContent("Claude Haiku 5.553%31,629");
+    const bars = screen.getByRole("list", { name: "Models by requests" }).querySelectorAll(".width-motion");
+    expect((bars[0] as HTMLElement).style.width).toBe("100%");
+    expect(Number.parseFloat((bars[1] as HTMLElement).style.width)).toBeCloseTo(15.09, 1);
+    fireEvent.click(rows[1]!);
+    expect(open).toHaveBeenCalledWith("b");
+  });
+  it("grows rows that open something to 44px on a touch screen, and their loading shape with them", () => {
+    const { rerender } = render(<RankList aria-label="Latest requests" items={items} onOpen={() => {}} />);
+    for (const row of screen.getAllByRole("button")) expect(row).toHaveClass("h-36", "coarse:h-44");
+    rerender(<RankList aria-label="Latest requests" items={[]} loading onOpen={() => {}} />);
+    for (const row of screen.getAllByRole("listitem")) expect(row).toHaveClass("coarse:h-44");
+    rerender(<RankList aria-label="Models by requests" items={items} />);
+    for (const row of screen.getAllByRole("listitem")) expect(row.firstElementChild).not.toHaveClass("coarse:h-44");
+  });
+  it("keeps the room of its rows while it can load, empty or short, so nothing under it moves when the rows arrive", () => {
+    const room = (c: HTMLElement) => c.querySelectorAll("ol > li, div[aria-hidden] > div").length;
+    const { container, rerender } = render(<RankList aria-label="Keys" items={[]} loading rows={5} />);
+    expect(room(container)).toBe(5);
+    rerender(<RankList aria-label="Keys" items={items} loading={false} rows={5} />);
+    expect(screen.getAllByRole("listitem")).toHaveLength(2);
+    expect(room(container)).toBe(5);
+    rerender(<RankList aria-label="Keys" items={items} rows={5} />);
+    expect(room(container)).toBe(2);
+  });
+  it("draws an empty list as faint, still rows with its sentence in the middle one's place, one row tall", () => {
+    const { container, rerender } = render(<RankList aria-label="Keys" items={[]} loading={false} rows={5} empty="Nothing in this period" />);
+    const line = screen.getByText("Nothing in this period");
+    expect(line.parentElement!.children).toHaveLength(5);
+    expect([...line.parentElement!.children].indexOf(line)).toBe(2);
+    expect(line).toHaveClass("min-h-36");
+    const faint = container.querySelectorAll<HTMLElement>("div[aria-hidden]");
+    expect(faint).toHaveLength(4);
+    expect([...faint].map((r) => r.style.opacity)).toEqual(["1", "0.8", "0.4", "0.2"]);
+    expect(container.querySelector(".animate-skeleton")).toBeNull();
+    expect(screen.getByText("Nothing in this period").closest("[aria-busy]")).toBeNull();
+    rerender(<RankList aria-label="Keys" items={[]} rows={3} empty="Nothing in this period" onOpen={() => {}} />);
+    expect(screen.getByText("Nothing in this period")).toHaveClass("min-h-36", "coarse:min-h-44");
+    expect(screen.getByText("Nothing in this period").parentElement!.children).toHaveLength(3);
+  });
+  it("ends every number at the row's right edge, so values line up between rows", () => {
+    render(<RankList aria-label="Models by requests" items={items} />);
+    for (const value of ["31,629", "4,655"]) {
+      const shown = screen.getByText(value).parentElement!;
+      expect(shown).toHaveClass("inline-flex", "justify-end", "min-w-64");
+    }
+  });
+  it("ends a value that is a word on the row's right edge too", () => {
+    render(<RankList aria-label="Latest requests" items={[{ id: "b", label: "GPT-6 Sol", value: "—" }]} />);
+    expect(screen.getByText("—")).toHaveClass("justify-end", "text-right", "min-w-64");
+  });
+  it("gives every row's change a column of its own: neutral, better or worse, or a word", () => {
+    render(
+      <RankList
+        aria-label="Models by failed requests"
+        items={[
+          { ...items[0]!, change: { value: 0.12, better: "none" } },
+          { ...items[1]!, change: { value: -0.3, better: "down" } },
+          { id: "c", label: "GPT-6 Sol", value: "12", change: "New" },
+          { id: "d", label: "Whisper", value: "2" },
+        ]}
+      />,
+    );
+    const rows = screen.getAllByRole("listitem");
+    expect(rows[0]).toHaveTextContent("Claude Haiku 5.553%↑12%31,629");
+    expect(rows[0]).not.toHaveTextContent(/better|worse/);
+    expect(screen.getByText("53%")).toHaveClass("max-sm:hidden");
+    expect(rows[1]).toHaveTextContent("↓30% better");
+    expect(rows[2]).toHaveTextContent("GPT-6 SolNew12");
+    expect(rows[3]).toHaveTextContent(/^Whisper2$/);
+  });
+  it("shows plain rows without bars, its loading shape and its empty state", () => {
+    const { rerender } = render(<RankList aria-label="Recent errors" items={[{ id: "x", label: "Provider overloaded", secondary: "1 h ago" }]} />);
+    expect(screen.queryByRole("button")).not.toBeInTheDocument();
+    expect(screen.getByRole("list").querySelector("[aria-hidden]")).toBeNull();
+    rerender(<RankList aria-label="Recent errors" items={[]} loading rows={3} />);
+    expect(screen.getByRole("list")).toHaveAttribute("aria-busy", "true");
+    expect(screen.getAllByRole("listitem")).toHaveLength(3);
+    rerender(<RankList aria-label="Recent errors" items={[]} empty="Nothing in this period" />);
+    expect(screen.getByText("Nothing in this period")).toBeInTheDocument();
+  });
+
+  it("says its rows couldn't load instead of claiming there were none, and loads them again", () => {
+    const onRetry = vi.fn();
+    const { rerender } = render(<RankList aria-label="Models" items={[]} empty="Nothing in this period" error onRetry={onRetry} />);
+    expect(screen.getByRole("alert")).toHaveTextContent("Couldn't load these rows");
+    expect(screen.queryByText("Nothing in this period")).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Try again" }));
+    expect(onRetry).toHaveBeenCalledTimes(1);
+    rerender(<RankList aria-label="Models" items={[]} error="Couldn't load the models" />);
+    expect(screen.getByRole("heading", { name: "Couldn't load the models" })).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Try again" })).not.toBeInTheDocument();
+    rerender(<RankList aria-label="Models" items={[{ id: "a", label: "GPT-6 Sol", value: "12" }]} error onRetry={onRetry} />);
+    expect(screen.getByText("GPT-6 Sol")).toBeInTheDocument();
+    expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+    rerender(<RankList aria-label="Models" items={[]} error loading rows={2} />);
+    expect(screen.getByRole("list")).toHaveAttribute("aria-busy", "true");
+  });
+});
+
+describe("Legend and Delta", () => {
+  it("says each series' total and draws the comparison dashed", () => {
+    const { container } = render(
+      <Legend
+        items={[
+          { id: "now", label: "This period", value: "59,415", color: "var(--k-viz-1)" },
+          { id: "before", label: "vs. prior 30 days", value: "50,819", color: "var(--k-text-tertiary)", dashed: true },
+        ]}
+      />,
+    );
+    expect(screen.getAllByRole("listitem")[1]).toHaveTextContent("vs. prior 30 days50,819");
+    expect(container.querySelectorAll("line")[1]).toHaveAttribute("stroke-dasharray", "3 3");
+  });
+  it("names the series alone when the totals stand elsewhere", () => {
+    render(<Legend items={[{ id: "now", label: "This period", color: "var(--k-viz-1)" }]} />);
+    expect(screen.getByRole("listitem")).toHaveTextContent(/^This period$/);
+  });
+  it("writes a change with no better side in the secondary color, without calling it better or worse", () => {
+    render(<Delta value={0.18} better="none" />);
+    const delta = screen.getByText("↑18%").parentElement?.parentElement;
+    expect(delta).toHaveClass("text-fg-secondary");
+    expect(delta).toHaveTextContent(/^↑18%$/);
+  });
+  it("lets a total's change and its note wrap onto a second line instead of cutting the note short", () => {
+    render(<MetricTabs aria-label="Metric to chart" items={tabs} value="requests" onValueChange={() => {}} />);
+    const note = screen.getByText("vs. prior 30 days");
+    expect(note).not.toHaveClass("truncate");
+    expect(note.parentElement).toHaveClass("line-clamp-2");
+  });
+  it("writes no change in the secondary color and says nothing about better or worse", () => {
+    render(<Delta value={0} />);
+    const delta = screen.getByText("0%").parentElement?.parentElement;
+    expect(delta).toHaveClass("text-fg-secondary");
+    expect(delta).toHaveTextContent(/^0%$/);
+  });
+});
+
+describe("dashboard figures", () => {
+  it("sets names as written in a model card, a legend and metric tabs, and numbers and dates in tabular figures", () => {
+    render(
+      <>
+        <ModelCard
+          mark={null}
+          name="GPT-5"
+          model="gpt-5"
+          facts={[
+            { label: "Replaces", value: "gpt-4.1-mini" },
+            { label: "Context", value: "400k" },
+          ]}
+        />
+        <Legend items={[{ id: "a", label: "Busiest", value: "claude-haiku-4-5", color: "var(--k-viz-1)" }]} />
+        <MetricTabs aria-label="Metric" items={[{ id: "m", label: "Top model", value: "o3-mini" }]} value="m" onValueChange={() => {}} />
+        <Readout label="Since" value="13 Oct" />
+      </>,
+    );
+    expect(screen.getByText("gpt-4.1-mini")).not.toHaveClass("tabular");
+    expect(screen.getByText("400k")).toHaveClass("tabular");
+    expect(screen.getByText("claude-haiku-4-5")).not.toHaveClass("tabular");
+    expect(screen.getByText("o3-mini")).not.toHaveClass("tabular");
+    expect(screen.getByText("13 Oct").closest(".tabular")).not.toBeNull();
+  });
+});

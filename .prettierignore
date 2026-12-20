@@ -1,0 +1,31 @@
+node_modules
+dist
+dist-e2e
+coverage
+test-results
+playwright-report
+target
+.astro
+.tanstack
+pnpm-lock.yaml
+CHANGELOG.md
+openapi.json
+crates
+e2e
+fuzz
+deploy/compose*.yaml
+# Go templates, not YAML, until Helm renders them.
+deploy/helm/kaeso/templates
+.sqlx
+packages/ui/ai
+apps/showcase/src/generated
+apps/showcase/src/pages/\[...lang\]/components
+apps/console/src/api/generated
+apps/console/src/routeTree.gen.ts
+apps/docs/content
+apps/docs/e2e/fixtures/content
+.terraform
+# Icon Composer writes it in its own format.
+apps/desktop/Kaeso/Resources/AppIcon.icon
+# Tauri generates them on every build.
+apps/desktop-windows-linux/src-tauri/gen

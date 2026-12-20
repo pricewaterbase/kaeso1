@@ -1,0 +1,677 @@
+name: kaeso
+
+x-logging: &logging
+  driver: json-file
+  options:
+    max-size: 10m
+    max-file: "5"
+
+services:
+  caddy-init:
+    image: ghcr.io/logicplanes/kaeso-console:0.10.3
+    restart: "no"
+    user: "0:0"
+    security_opt: [no-new-privileges:true]
+    cap_drop: [ALL]
+    cap_add: [CHOWN, DAC_OVERRIDE]
+    network_mode: none
+    mem_limit: 64m
+    pids_limit: 32
+    logging: *logging
+    # Caddy refuses TLS settings on a plain HTTP site (`--domain :80`), so the key exchange
+    # groups are written only for a domain Caddy serves with TLS.
+    command:
+      - sh
+      - -c
+      - |
+        case "$$KAESO_DOMAIN" in
+          :*|http://*|*:80) : > /site/tls.caddy ;;
+          *) printf 'tls {\n\tcurves x25519mlkem768 x25519 secp256r1 secp384r1\n}\n' > /site/tls.caddy ;;
+        esac
+        exec chown -R 65532:65532 /data /config
+    environment:
+      KAESO_DOMAIN: ${KAESO_DOMAIN:?set KAESO_DOMAIN in .env}
+    configs:
+      - source: caddyfile
+        target: /site/Caddyfile
+      - source: updating_page
+        target: /site/updating/index.html
+    volumes:
+      - caddy_data:/data
+      - caddy_config:/config
+      - caddy_site:/site
+
+  caddy:
+    image: ghcr.io/logicplanes/kaeso-console:0.10.3
+    restart: unless-stopped
+    user: "65532:65532"
+    security_opt: [no-new-privileges:true]
+    cap_drop: [ALL]
+    sysctls:
+      net.ipv4.ip_unprivileged_port_start: 0
+    read_only: true
+    tmpfs: ["/tmp"]
+    mem_limit: ${CADDY_MEMORY:-512m}
+    pids_limit: ${CADDY_PIDS:-256}
+    logging: *logging
+    command: ["caddy", "run", "--config", "/etc/caddy/Caddyfile", "--adapter", "caddyfile"]
+    environment:
+      KAESO_DOMAIN: ${KAESO_DOMAIN:?set KAESO_DOMAIN in .env}
+      XDG_DATA_HOME: /data
+      XDG_CONFIG_HOME: /config
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    volumes:
+      - caddy_data:/data
+      - caddy_config:/config
+      - caddy_site:/etc/caddy:ro
+      - maintenance:/srv/maintenance:ro
+    networks: [edge]
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:2080/"]
+      interval: 5s
+      timeout: 3s
+      start_period: 30s
+      retries: 6
+    depends_on:
+      caddy-init:
+        condition: service_completed_successfully
+      gateway:
+        condition: service_healthy
+      console:
+        condition: service_healthy
+
+  gateway:
+    image: ghcr.io/logicplanes/kaeso-gateway:0.10.3
+    restart: unless-stopped
+    security_opt: [no-new-privileges:true]
+    cap_drop: [ALL]
+    read_only: true
+    mem_limit: ${GATEWAY_MEMORY:-2g}
+    pids_limit: ${GATEWAY_PIDS:-1024}
+    deploy:
+      replicas: ${GATEWAY_REPLICAS:-1}
+    # KAESO_SHUTDOWN_GRACE (30s), then up to 10s each to record outcomes, write usage and logs, and send mail.
+    stop_grace_period: 75s
+    ulimits:
+      nofile: { soft: 65536, hard: 65536 }
+    logging: *logging
+    environment:
+      KAESO_PUBLIC_URL: ${KAESO_PUBLIC_URL:-https://${KAESO_DOMAIN:?set KAESO_DOMAIN in .env}}
+      KAESO_POSTGRES_URL: postgres://kaeso:${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}@postgres:5432/kaeso
+      KAESO_CLICKHOUSE_URL: ${KAESO_CLICKHOUSE_URL-http://kaeso:${CLICKHOUSE_PASSWORD:?set CLICKHOUSE_PASSWORD in .env}@clickhouse:8123}
+      KAESO_VALKEY_URL: redis://:${VALKEY_PASSWORD:?set VALKEY_PASSWORD in .env}@valkey:6379
+      KAESO_MASTER_KEYS_FILE: /run/secrets/master_keys
+      KAESO_MAIL_TRANSPORT: ${KAESO_MAIL_TRANSPORT:-smtp}
+      KAESO_SMTP_HOST: ${KAESO_SMTP_HOST:-}
+      KAESO_SMTP_PORT: ${KAESO_SMTP_PORT:-587}
+      KAESO_SMTP_TLS: ${KAESO_SMTP_TLS:-starttls}
+      KAESO_SMTP_USER: ${KAESO_SMTP_USER:-}
+      KAESO_SMTP_PASSWORD: ${KAESO_SMTP_PASSWORD:-}
+      KAESO_SMTP_FROM: ${KAESO_SMTP_FROM:-Kaeso <kaeso@${KAESO_DOMAIN}>}
+      KAESO_UPDATER_TOKEN: ${KAESO_UPDATER_TOKEN:-}
+      KAESO_TRUSTED_PROXIES: ${KAESO_TRUSTED_PROXIES:-127.0.0.0/8,::1/128,${EDGE_SUBNET:-172.30.83.0/24}}
+      KAESO_SEARCH_ENGINES: ${KAESO_SEARCH_ENGINES:-false}
+      KAESO_LOG_FORMAT: json
+    secrets: [master_keys]
+    # Usage PostgreSQL can't take while a gateway stops waits here for the next one to start.
+    volumes:
+      - gateway_spool:/var/lib/kaeso/spool
+    networks: [edge, data, updates]
+    depends_on:
+      postgres:
+        condition: service_healthy
+      valkey:
+        condition: service_healthy
+      clickhouse:
+        condition: service_started
+        required: false
+
+  console:
+    image: ghcr.io/logicplanes/kaeso-console:0.10.3
+    restart: unless-stopped
+    security_opt: [no-new-privileges:true]
+    cap_drop: [ALL]
+    read_only: true
+    tmpfs: ["/tmp:mode=1777", "/var/lib/console/data:mode=1777", "/var/lib/console/config:mode=1777"]
+    mem_limit: ${CONSOLE_MEMORY:-256m}
+    pids_limit: ${CONSOLE_PIDS:-128}
+    logging: *logging
+    environment:
+      KAESO_SEARCH_ENGINES: ${KAESO_SEARCH_ENGINES:-false}
+    networks: [edge]
+
+  updater-init:
+    image: ghcr.io/logicplanes/kaeso-console:0.10.3
+    profiles: [updater]
+    restart: "no"
+    user: "0:0"
+    security_opt: [no-new-privileges:true]
+    cap_drop: [ALL]
+    cap_add: [CHOWN, DAC_OVERRIDE, FOWNER]
+    network_mode: none
+    mem_limit: 64m
+    pids_limit: 32
+    logging: *logging
+    command: ["sh", "-c", "chown -R 65532:65532 /maintenance /state && chgrp 65532 /kaeso/compose.yaml && chmod g=rw,o-w /kaeso/compose.yaml"]
+    volumes:
+      - ./compose.yaml:/kaeso/compose.yaml
+      - maintenance:/maintenance
+      - updater:/state
+
+  updater:
+    image: ghcr.io/logicplanes/kaeso-updater:0.10.3
+    profiles: [updater]
+    restart: unless-stopped
+    user: "65532:65532"
+    security_opt: [no-new-privileges:true]
+    cap_drop: [ALL]
+    read_only: true
+    mem_limit: ${UPDATER_MEMORY:-256m}
+    pids_limit: ${UPDATER_PIDS:-128}
+    logging: *logging
+    environment:
+      KAESO_UPDATER_TOKEN: ${KAESO_UPDATER_TOKEN:-}
+      KAESO_DIR: ${KAESO_DIR:-}
+    volumes:
+      - ./compose.yaml:/kaeso/compose.yaml
+      - maintenance:/maintenance
+      - updater:/state
+    networks: [updates, docker, egress]
+    depends_on:
+      updater-init:
+        condition: service_completed_successfully
+      docker-proxy:
+        condition: service_healthy
+
+  docker-proxy:
+    image: wollomatic/socket-proxy:1.14.0@sha256:fead157c4de4092461267092be49c993c2e6dd296a54c89ed04b8c870016b045
+    profiles: [updater]
+    restart: unless-stopped
+    security_opt: [no-new-privileges:true]
+    cap_drop: [ALL]
+    read_only: true
+    user: "0:0"
+    mem_limit: ${DOCKER_PROXY_MEMORY:-128m}
+    pids_limit: ${DOCKER_PROXY_PIDS:-64}
+    logging: *logging
+    command:
+      - -loglevel=WARN
+      - -listenip=0.0.0.0
+      # updater-runner is the short-lived container through which the updater runs Docker Compose.
+      - -allowfrom=updater,updater-runner
+      - -allowhealthcheck
+      - -watchdoginterval=600
+      - -stoponwatchdog
+      # Any API version from 1.44 on: the compose runner uses the one Docker agrees on, as `docker compose` does, so the labels it writes match.
+      - -allowHEAD=/_ping
+      - -allowGET=/v1\.(4[4-9]|[5-9][0-9])/(version|containers/json|containers/([0-9a-f]{12}|[0-9a-f]{64})/json|containers/[0-9a-f]{64}/logs|images/(sha256:[0-9a-f]{64}|[a-z0-9][a-z0-9._/-]*(:[A-Za-z0-9_][A-Za-z0-9_.-]*)?@sha256:[0-9a-f]{64})/json|(networks|volumes)(/[A-Za-z0-9][A-Za-z0-9_.-]*)?)
+      - -allowPOST=/v1\.(4[4-9]|[5-9][0-9])/(images/create|images/ghcr\.io/logicplanes/kaeso-(gateway|console|updater)@sha256:[0-9a-f]{64}/tag|containers/create|containers/[0-9a-f]{64}/(start|stop|rename)|(networks|volumes)/create)
+      - -allowPUT=/v1\.(4[4-9]|[5-9][0-9])/containers/[0-9a-f]{64}/archive
+      - -allowDELETE=/v1\.(4[4-9]|[5-9][0-9])/containers/[0-9a-f]{64}
+      # Not a path on purpose: socket-proxy refuses to start on it, while an empty value would allow every bind mount.
+      - -allowbindmountfrom=${KAESO_DIR:-set KAESO_DIR in .env}
+      - -socketpath=/run/docker-filter/docker.sock
+    volumes:
+      - docker_filter:/run/docker-filter:ro
+    networks: [docker]
+    healthcheck:
+      test: ["CMD", "./healthcheck"]
+      interval: 10s
+      timeout: 3s
+      retries: 3
+    depends_on:
+      docker-filter:
+        condition: service_healthy
+
+  # Holds the Docker socket and checks the bodies docker-proxy passes on: what a new container,
+  # pull, network, volume or copy may ask for.
+  docker-filter:
+    image: ghcr.io/logicplanes/kaeso-updater:0.10.3
+    profiles: [updater]
+    restart: unless-stopped
+    security_opt: [no-new-privileges:true]
+    cap_drop: [ALL]
+    read_only: true
+    user: "0:0"
+    network_mode: none
+    mem_limit: ${DOCKER_FILTER_MEMORY:-64m}
+    pids_limit: ${DOCKER_FILTER_PIDS:-64}
+    logging: *logging
+    command: ["docker-filter"]
+    environment:
+      KAESO_DIR: ${KAESO_DIR:-}
+      EDGE_SUBNET: ${EDGE_SUBNET:-172.30.83.0/24}
+    volumes:
+      - ${DOCKER_SOCKET:-/var/run/docker.sock}:/var/run/docker.sock:ro
+      - docker_filter:/run/docker-filter
+    healthcheck:
+      test: ["CMD", "/usr/local/bin/kaeso-updater", "docker-filter", "healthcheck"]
+      interval: 10s
+      timeout: 3s
+      retries: 3
+
+  postgres:
+    image: postgres:18.7-alpine@sha256:8b91ad9fee480dd9c050dd82285299bd6922db2a7cf19afb00fdb936ec561ce5
+    restart: unless-stopped
+    security_opt: [no-new-privileges:true]
+    cap_drop: [ALL]
+    cap_add: [CHOWN, DAC_OVERRIDE, FOWNER, SETGID, SETUID]
+    mem_limit: ${POSTGRES_MEMORY:-2g}
+    pids_limit: ${POSTGRES_PIDS:-512}
+    logging: *logging
+    # PostgreSQL's sizing advice: a quarter of the memory for shared buffers, three quarters as the planner's cache estimate.
+    command:
+      - sh
+      - -c
+      - |
+        limit=$$(cat /sys/fs/cgroup/memory.max 2>/dev/null || cat /sys/fs/cgroup/memory/memory.limit_in_bytes 2>/dev/null)
+        case "$$limit" in ''|*[!0-9]*) limit=2147483648 ;; esac
+        [ "$$limit" -le 1099511627776 ] || limit=2147483648
+        mb=$$((limit / 1048576))
+        exec docker-entrypoint.sh postgres -c shared_buffers=$$((mb / 4))MB -c effective_cache_size=$$((mb * 3 / 4))MB
+    environment:
+      POSTGRES_PASSWORD: ${POSTGRES_SUPERUSER_PASSWORD:?set POSTGRES_SUPERUSER_PASSWORD in .env}
+      KAESO_POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    configs:
+      - source: postgres_init
+        target: /docker-entrypoint-initdb.d/kaeso.sh
+    volumes:
+      - postgres:/var/lib/postgresql
+    networks: [data]
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "kaeso", "-d", "kaeso"]
+      interval: 5s
+      timeout: 3s
+      retries: 30
+
+  clickhouse:
+    image: clickhouse/clickhouse-server:26.3.79.6-alpine@sha256:54ca961b1102d35fae7d226e7917efced0cdfc110b94a12ea44e3bc8812668ca
+    restart: unless-stopped
+    security_opt: [no-new-privileges:true]
+    cap_drop: [ALL]
+    cap_add: [CHOWN, DAC_OVERRIDE, FOWNER, KILL, SETGID, SETUID]
+    mem_limit: ${CLICKHOUSE_MEMORY:-4g}
+    pids_limit: ${CLICKHOUSE_PIDS:-4096}
+    logging: *logging
+    environment:
+      CLICKHOUSE_USER: kaeso
+      CLICKHOUSE_PASSWORD: ${CLICKHOUSE_PASSWORD}
+      CLICKHOUSE_DB: kaeso
+    configs:
+      - source: clickhouse
+        target: /etc/clickhouse-server/config.d/kaeso.xml
+    volumes:
+      - clickhouse:/var/lib/clickhouse
+    networks: [data]
+    ulimits:
+      nofile: { soft: 262144, hard: 262144 }
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:8123/ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 30
+
+  valkey:
+    image: valkey/valkey:9.2.2-alpine@sha256:ae04a5023e8dcdcf6aee74542ca38e1e55769bad888e7b2fb99c232b6a63b21a
+    restart: unless-stopped
+    # The image's own valkey user, so the entrypoint never needs root to walk /data,
+    # whose appendonlydir it can't enter without capabilities on an existing install.
+    user: "999:1000"
+    security_opt: [no-new-privileges:true]
+    cap_drop: [ALL]
+    mem_limit: ${VALKEY_MEMORY:-1g}
+    pids_limit: ${VALKEY_PIDS:-128}
+    logging: *logging
+    command: ["valkey-server", "/usr/local/etc/valkey/valkey.conf"]
+    configs:
+      - source: valkey
+        target: /usr/local/etc/valkey/valkey.conf
+    environment:
+      VALKEYCLI_AUTH: ${VALKEY_PASSWORD}
+    volumes:
+      - valkey:/data
+    networks: [data]
+    healthcheck:
+      test: ["CMD-SHELL", "valkey-cli ping | grep -qx PONG"]
+      interval: 5s
+      timeout: 3s
+      retries: 30
+
+configs:
+  clickhouse:
+    content: |
+      <clickhouse>
+          <!-- Kaeso reads none of ClickHouse's own diagnostics tables. Writing and merging them took most
+          of an idle install's CPU and half its memory, and they were kept forever. -->
+          <asynchronous_metric_log remove="1"/>
+          <metric_log remove="1"/>
+          <part_log remove="1"/>
+          <processors_profile_log remove="1"/>
+          <query_metric_log remove="1"/>
+          <query_thread_log remove="1"/>
+          <query_views_log remove="1"/>
+          <trace_log remove="1"/>
+          <text_log remove="1"/>
+          <latency_log remove="1"/>
+          <session_log remove="1"/>
+          <opentelemetry_span_log remove="1"/>
+          <asynchronous_insert_log remove="1"/>
+          <background_schedule_pool_log remove="1"/>
+          <blob_storage_log remove="1"/>
+          <!-- Kept for an operator's questions: queries for a week, errors for a month. -->
+          <query_log>
+              <ttl>event_date + INTERVAL 7 DAY DELETE</ttl>
+          </query_log>
+          <error_log>
+              <ttl>event_date + INTERVAL 30 DAY DELETE</ttl>
+          </error_log>
+      </clickhouse>
+  valkey:
+    content: |
+      appendonly yes
+      requirepass "${VALKEY_PASSWORD}"
+      maxmemory ${VALKEY_MAXMEMORY:-512mb}
+      maxmemory-policy noeviction
+  postgres_init:
+    content: |
+      psql -v ON_ERROR_STOP=1 --username "$$POSTGRES_USER" --dbname "$$POSTGRES_DB" -v password="$$KAESO_POSTGRES_PASSWORD" <<'SQL'
+      CREATE ROLE kaeso LOGIN PASSWORD :'password';
+      CREATE DATABASE kaeso OWNER kaeso;
+      SQL
+  caddyfile:
+    content: |
+      {
+      	admin off
+      }
+
+      {$$KAESO_DOMAIN} {
+      	import tls*.caddy
+      	header {
+      		Strict-Transport-Security "max-age=31536000"
+      		-Server
+      	}
+      	@updating file {
+      		root /srv/maintenance
+      		try_files /active
+      	}
+      	@api path /v1/* /v1beta/* /v2/* /platform/* /mcp /mcp/* /oauth/* /ingest/* /.well-known/oauth-authorization-server /.well-known/oauth-protected-resource /.well-known/oauth-protected-resource/*
+      	route {
+      		handle /kaeso-maintenance.json {
+      			header Cache-Control "no-store"
+      			header X-Robots-Tag "noindex, nofollow"
+      			header Content-Type "application/json"
+      			root * /srv/maintenance
+      			rewrite * /active
+      			file_server
+      		}
+      		handle @updating {
+      			error 503
+      		}
+      		handle @api {
+      			reverse_proxy {
+      				dynamic a {
+      					name gateway
+      					port 8080
+      					refresh 1s
+      				}
+      				lb_policy least_conn
+      				fail_duration 5s
+      				flush_interval -1
+      				transport http {
+      					keepalive 25s
+      					keepalive_idle_conns_per_host 512
+      				}
+      			}
+      		}
+      		handle {
+      			reverse_proxy console:3000
+      		}
+      	}
+      	handle_errors 502 503 504 {
+      		header {
+      			Strict-Transport-Security "max-age=31536000"
+      			Retry-After "30"
+      			Cache-Control "no-store"
+      			X-Robots-Tag "noindex, nofollow"
+      			-Server
+      		}
+      		vars message "Kaeso can't be reached right now; try again in a minute."
+      		vars @updating message "Kaeso is being updated; try again in a minute."
+      		@platform path /platform/* /mcp /mcp/* /oauth/* /ingest/* /.well-known/oauth-*
+      		@anthropic expression path('/v1/messages', '/v1/messages/*') || (header({'Anthropic-Version': '*'}) && !path('/v1/chat/completions', '/v1/responses', '/v1/responses/*', '/v1/embeddings', '/v1/decisions', '/v1/systemone', '/v1/rerank'))
+      		@gemini expression path('/v1beta', '/v1beta/*') || path_regexp('^/v1/models/.+:(generateContent|streamGenerateContent|countTokens|embedContent|batchEmbedContents)$') || ((header({'X-Goog-Api-Key': '*'}) || query({'key': '*'})) && !header({'Authorization': '*'}) && path('/v1/models', '/v1/models/*', '/v1/decisions'))
+      		@systemone path /v1/systemone
+      		@cohere path /v1/rerank /v2/rerank
+      		@elevenlabs expression path('/v2', '/v2/*') || header({'Xi-Api-Key': '*'})
+      		@openai path /v1 /v1/*
+      		handle @platform {
+      			header Content-Type "application/json"
+      			respond `{"error":{"type":"unavailable","message":"{vars.message}"}}` 503
+      		}
+      		handle @anthropic {
+      			header Content-Type "application/json"
+      			respond `{"type":"error","error":{"type":"overloaded_error","message":"{vars.message}"},"request_id":null}` 529
+      		}
+      		handle @gemini {
+      			header Content-Type "application/json"
+      			respond `{"error":{"code":503,"message":"{vars.message}","status":"UNAVAILABLE"}}` 503
+      		}
+      		handle @systemone {
+      			header Content-Type "application/json"
+      			respond `{"detail":"{vars.message}"}` 529
+      		}
+      		handle @cohere {
+      			header Content-Type "application/json"
+      			respond `{"message":"{vars.message}"}` 503
+      		}
+      		handle @elevenlabs {
+      			header Content-Type "application/json"
+      			respond `{"detail":{"type":"service_unavailable","code":"system_busy","message":"{vars.message}","status":"system_busy","param":null}}` 503
+      		}
+      		handle @openai {
+      			header Content-Type "application/json"
+      			respond `{"error":{"message":"{vars.message}","type":"service_unavailable_error","param":null,"code":"server_is_overloaded"}}` 503
+      		}
+      		handle {
+      			header Content-Type "text/html; charset=utf-8"
+      			header X-Content-Type-Options "nosniff"
+      			header Referrer-Policy "no-referrer"
+      			header Content-Security-Policy "default-src 'none'; style-src 'sha256-d4v46ocBy9BrXT3LrQc87+esL/jfakss4FNkFxPe9/Y='; script-src 'sha256-quEAqQJHXl4kaAD+haGtPymUvwB46Ry7l7DCue2Cuu8='; connect-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'"
+      			root * /etc/caddy/updating
+      			rewrite * /index.html
+      			file_server {
+      				status 503
+      			}
+      		}
+      	}
+      }
+
+      http://127.0.0.1:2080 {
+      	bind 127.0.0.1
+      	respond "ok"
+      }
+  updating_page:
+    content: |
+      <!doctype html>
+      <html lang="en">
+      <head>
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width, initial-scale=1">
+      <meta name="robots" content="noindex, nofollow">
+      <meta name="color-scheme" content="light dark">
+      <title>Kaeso will be back in a moment</title>
+      <style>
+      :root{--bg:#ffffff;--fg:#0a0a0a;--fg2:#666666;--line:#e5e5e5;--ink:#0a0a0a;color-scheme:light dark}
+      @media (prefers-color-scheme:dark){:root{--bg:#000000;--fg:#fafafa;--fg2:#a3a3a3;--line:#222222;--ink:#fafafa}}
+      *{box-sizing:border-box}
+      html,body{margin:0;min-height:100%}
+      body{background:var(--bg);color:var(--fg);font:15px/1.6 Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans","PingFang SC","Microsoft YaHei",sans-serif;-webkit-font-smoothing:antialiased}
+      .brand{position:absolute;top:28px;left:28px;display:block;height:12px;width:60px;fill:var(--fg)}
+      main{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:96px 16px 48px}
+      .card{width:100%;max-width:440px}
+      .bar{position:relative;height:2px;background:var(--line);border-radius:2px;overflow:hidden;margin-bottom:32px}
+      .bar span{position:absolute;top:0;bottom:0;left:0;width:40%;background:var(--ink);border-radius:2px;animation:slide 1.6s cubic-bezier(.4,0,.2,1) infinite}
+      @keyframes slide{from{transform:translateX(-100%)}to{transform:translateX(250%)}}
+      @media (prefers-reduced-motion:reduce){.bar span{animation:none;width:100%;opacity:.4}}
+      h1{font-size:24px;line-height:1.3;font-weight:600;letter-spacing:-.01em;margin:0 0 8px;text-wrap:balance}
+      p{margin:0;color:var(--fg2);text-wrap:pretty}
+      ol{list-style:none;margin:28px 0 0;padding:0;display:grid;gap:10px}
+      li{display:flex;align-items:center;gap:12px;color:var(--fg2);font-size:14px}
+      li::before{content:"";width:8px;height:8px;border-radius:50%;box-shadow:inset 0 0 0 1.5px var(--line);flex:none}
+      li[data-state=done],li[data-state=current]{color:var(--fg)}
+      li[data-state=done]::before{background:var(--ink);box-shadow:none}
+      li[data-state=current]{font-weight:500}
+      li[data-state=current]::before{box-shadow:inset 0 0 0 1.5px var(--ink)}
+      .checked{margin-top:28px;font-size:13px;font-variant-numeric:tabular-nums}
+      .sr{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+      [hidden]{display:none}
+      </style>
+      </head>
+      <body>
+      <svg class="brand" role="img" aria-label="Kaeso" viewBox="0 -1.5 562.5 103"><path d="M0 0H21V44L73.5 0H103L50 45.5L104 100H74.5L34 58.5L21 69.5V100H0V0Z"/><path d="M112.5 100 157.5 0H181.5L226.5 100H203.5L194 78H145L135.5 100H112.5ZM152.5 60H186.5L169.5 21L152.5 60Z"/><path d="M238.5 0H323.5V19H259.5V40H316.5V58.5H259.5V81H324.5V100H238.5V0Z"/><path d="M431.5 2V21C418.5 19.5 402.5 18.5 386.5 18.5C365.5 18.5 361.5 20.5 361.5 29.5C361.5 37 364.5 39 382 39.5L399.5 40C426.5 41 435.5 48 435.5 69.5C435.5 94.5 424 101.5 387.5 101.5C368.5 101.5 352.5 100 340.5 98V79C353.5 80.5 370.5 81.5 387.5 81.5C409.5 81.5 414 80 414 70C414 62 410.5 60 394 59.5L376 59C349 58 339.5 51 339.5 30C339.5 6 352 -1.5 386.5 -1.5C404.5 -1.5 420.5 0 431.5 2Z"/><path d="M506.5 -1.5C548.5 -1.5 562.5 11 562.5 50C562.5 89 548.5 101.5 506.5 101.5C464.5 101.5 450.5 89 450.5 50C450.5 11 464.5 -1.5 506.5 -1.5ZM506.5 18.5C478.5 18.5 472.5 24 472.5 50C472.5 76 478.5 81.5 506.5 81.5C534.5 81.5 540.5 76 540.5 50C540.5 24 534.5 18.5 506.5 18.5Z"/></svg>
+      <main>
+      <div class="card">
+      <div class="bar" aria-hidden="true"><span></span></div>
+      <h1 data-t="title">Kaeso will be back in a moment</h1>
+      <p data-t="lead">Kaeso isn't answering right now. This page checks every few seconds and takes you back when it's ready.</p>
+      <ol hidden aria-label="Progress">
+      <li data-step="switching">Switching to the new version</li>
+      <li data-step="migrating">Updating the database</li>
+      <li data-step="online">Starting Kaeso again</li>
+      </ol>
+      <p class="checked" data-t="checked">Checking every 5 seconds.</p>
+      <div class="sr" role="status" data-t="announce"></div>
+      </div>
+      </main>
+      <script>
+      (function () {
+        var copy = {
+          en: {
+            waitingTitle: "Kaeso will be back in a moment",
+            waitingLead: "Kaeso isn't answering right now. This page checks every few seconds and takes you back when it's ready.",
+            updatingTitle: "Kaeso is being updated",
+            updatingLead: "A new version is being installed; this takes about a minute. This page takes you back when it's done.",
+            steps: "Progress",
+            switching: "Switching to the new version",
+            migrating: "Updating the database",
+            online: "Starting Kaeso again",
+            checked: "Checked at {time}; checking again in 5 seconds.",
+            back: "Kaeso is back; taking you there."
+          },
+          de: {
+            waitingTitle: "Kaeso ist gleich wieder da",
+            waitingLead: "Kaeso antwortet gerade nicht. Diese Seite prüft alle paar Sekunden und bringt Sie zurück, sobald Kaeso bereit ist.",
+            updatingTitle: "Kaeso wird aktualisiert",
+            updatingLead: "Eine neue Version wird installiert; das dauert etwa eine Minute. Diese Seite bringt Sie danach zurück.",
+            steps: "Fortschritt",
+            switching: "Umstellung auf die neue Version",
+            migrating: "Aktualisierung der Datenbank",
+            online: "Neustart von Kaeso",
+            checked: "Geprüft um {time}; nächste Prüfung in 5 Sekunden.",
+            back: "Kaeso ist wieder da; Sie werden weitergeleitet."
+          },
+          "zh-CN": {
+            waitingTitle: "Kaeso 马上回来",
+            waitingLead: "Kaeso 暂时没有响应。此页面每隔几秒检查一次，准备就绪后自动返回。",
+            updatingTitle: "Kaeso 正在更新",
+            updatingLead: "正在安装新版本，大约需要一分钟。完成后此页面会自动返回。",
+            steps: "进度",
+            switching: "切换到新版本",
+            migrating: "更新数据库",
+            online: "重新启动 Kaeso",
+            checked: "检查时间：{time}；5 秒后再次检查。",
+            back: "Kaeso 已恢复，正在返回。"
+          }
+        };
+        var lang = "en";
+        var wanted = navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language || "en"];
+        for (var i = 0; i < wanted.length; i++) {
+          var w = String(wanted[i]).toLowerCase();
+          if (w.indexOf("de") === 0) { lang = "de"; break; }
+          if (w.indexOf("zh") === 0) { lang = "zh-CN"; break; }
+          if (w.indexOf("en") === 0) { break; }
+        }
+        var t = copy[lang];
+        var order = ["switching", "migrating", "online"];
+        var shown = "";
+        document.documentElement.lang = lang;
+        function put(key, value) {
+          var el = document.querySelector("[data-t=" + key + "]");
+          if (el) { el.textContent = value; }
+        }
+        function render(step) {
+          var title = step ? t.updatingTitle : t.waitingTitle;
+          put("title", title);
+          put("lead", step ? t.updatingLead : t.waitingLead);
+          document.title = title;
+          var list = document.querySelector("ol");
+          list.hidden = !step;
+          list.setAttribute("aria-label", t.steps);
+          var at = order.indexOf(step);
+          var items = list.querySelectorAll("li");
+          for (var j = 0; j < items.length; j++) {
+            var key = items[j].getAttribute("data-step");
+            var k = order.indexOf(key);
+            items[j].textContent = t[key];
+            items[j].setAttribute("data-state", k < at ? "done" : k === at ? "current" : "next");
+            if (k === at) { items[j].setAttribute("aria-current", "step"); } else { items[j].removeAttribute("aria-current"); }
+          }
+          var now = step ? title + ": " + t[step] : title;
+          if (now !== shown) { shown = now; put("announce", now); }
+        }
+        function checked() {
+          put("checked", t.checked.replace("{time}", new Date().toLocaleTimeString(lang)));
+        }
+        function check() {
+          fetch("/kaeso-maintenance.json", { cache: "no-store" })
+            .then(function (r) { return r.ok ? r.json() : null; })
+            .catch(function () { return null; })
+            .then(function (m) {
+              var step = m && m.state === "updating" && order.indexOf(m.step) >= 0 ? m.step : null;
+              render(step);
+              if (step) { return checked(); }
+              return fetch(location.href, { cache: "no-store", headers: { Accept: "text/html" } }).then(function (r) {
+                if (r.ok) { put("checked", t.back); put("announce", t.back); location.reload(); } else { checked(); }
+              });
+            })
+            .catch(checked)
+            .then(function () { setTimeout(check, 5000); });
+        }
+        render(null);
+        check();
+      })();
+      </script>
+      </body>
+      </html>
+
+secrets:
+  master_keys:
+    file: ./master-keys
+
+networks:
+  edge:
+    ipam:
+      config:
+        - subnet: ${EDGE_SUBNET:-172.30.83.0/24}
+  data:
+    internal: true
+  updates:
+    internal: true
+  docker:
+    internal: true
+  egress:
+
+volumes:
+  gateway_spool:
+  caddy_data:
+  caddy_config:
+  caddy_site:
+  postgres:
+  clickhouse:
+  valkey:
+  maintenance:
+  updater:
+  docker_filter:

@@ -1,0 +1,251 @@
+import { useMemo, useState } from "react";
+import { useQuery } from "@tanstack/react-query";
+import { useNavigate } from "@tanstack/react-router";
+import {
+  AppFrame,
+  Avatar,
+  Button,
+  Combobox,
+  Empty,
+  FilterRow,
+  Input,
+  KeyDisplay,
+  Link,
+  List,
+  Select,
+  Text,
+  icons,
+  type ListGroup,
+} from "@logicplanes/kaeso-ui";
+import { allKeysQuery, keyFilter } from "~/api/queries/keys";
+import { projectMembersQuery, serviceAccountsQuery } from "~/api/queries/members";
+import { keyStateLabel } from "~/format/labels";
+import { CreateKeyDialog } from "~/kaeso/create-key-flow";
+import { expiryText } from "./expiry";
+import { usePageCreateAction } from "~/shell/create-action";
+import { ScopeTabs } from "~/kaeso/scope-tabs";
+import { LoadFailed } from "~/features/org/load-failed";
+import { ProjectHeader } from "~/shell/project-header";
+import { KeySheet } from "./key-sheet";
+import { asKeyState, serviceAccountName, usePartyLabel } from "./party";
+import { useProjectRights } from "~/auth/rights";
+import { t } from "~/i18n";
+import { patchSearch, type SearchPatch } from "~/search";
+import { LastUsed } from "~/kaeso/last-used";
+import { ProvisionedKeys, WaitingKeys } from "~/kaeso/key-provisions";
+import { docsPage } from "~/format/docs";
+import { findKeys, isKeySort, keySortOptions, type KeySort } from "~/kaeso/key-list";
+
+export type KeysSearch = { key?: string; owner?: string; scope?: "archived" | "all"; sort?: KeySort; create?: boolean; tokenEntry?: string };
+
+const STATES = ["active", "disabled", "expired", "archived"] as const;
+
+export function KeysPage({ org, project, search }: { org: string; project: string; search: KeysSearch }) {
+  const navigate = useNavigate();
+  const rights = useProjectRights(org, project);
+  const [creating, setCreating] = useState(!!search.create);
+  const owner = search.owner;
+  const scope = search.scope ?? "active";
+  const keys = useQuery(allKeysQuery(org, project, keyFilter({ owner, archived: scope !== "active" })));
+  const seesMembers = rights.has("project.members.view");
+  const seesAccounts = rights.has("service_accounts.view");
+  const members = useQuery({ ...projectMembersQuery(org, project), enabled: seesMembers });
+  const accounts = useQuery({ ...serviceAccountsQuery(org, project), enabled: seesAccounts });
+  // The owner filter takes its place from the first frame, so the sort and the search beside it never move when the lists arrive.
+  const ownersLoading = (seesMembers && members.isPending) || (seesAccounts && accounts.isPending);
+  const partyLabel = usePartyLabel(org, project);
+  const canCreate = rights.has("keys.own.create") || rights.has("keys.all.create");
+
+  usePageCreateAction(canCreate ? { label: t("keys.create", "Create key"), run: () => setCreating(true) } : null);
+
+  const setSearch = (patch: SearchPatch<KeysSearch>) => {
+    void navigate({ to: "/orgs/$org/projects/$project/keys", params: { org, project }, search: patchSearch(search, patch, ["create"]), replace: true });
+  };
+
+  const [query, setQuery] = useState("");
+  const list = useMemo(() => findKeys(keys.data ?? [], query, search.sort), [keys.data, query, search.sort]);
+  const narrowed = !!owner || !!query.trim();
+  const clearFilters = () => {
+    setQuery("");
+    setSearch({ owner: undefined });
+  };
+  const bare = keys.isSuccess && keys.data.length === 0 && !narrowed && scope !== "archived";
+  const groups: ListGroup[] = useMemo(
+    () =>
+      (scope === "all" ? STATES : ([scope] as const))
+        .map((state) => ({
+          id: state,
+          title: keyStateLabel(state),
+          count: list.filter((k) => k.state === state).length,
+          items: list
+            .filter((k) => k.state === state)
+            .map((k) => {
+              const expiry = expiryText(k);
+              const who = partyLabel(k.principal);
+              return {
+                id: k.id,
+                textValue: k.name,
+                title: k.name,
+                subtitle: (
+                  <KeyDisplay
+                    redacted={k.redacted}
+                    state={asKeyState(k.state)}
+                    stateBadge={false}
+                    copy={false}
+                    {...(k.access !== "inference" ? { access: k.access } : {})}
+                  />
+                ),
+                meta: (
+                  <Text variant="small" tone={expiry.soon ? "warning" : "secondary"} className="sm:min-w-120 sm:text-right">
+                    {expiry.text}
+                  </Text>
+                ),
+                date: <LastUsed at={k.last_used_at} />,
+                avatar: <Avatar name={who.name} src={who.avatarUrl} size={20} />,
+              };
+            }),
+        }))
+        .filter((g) => g.items.length > 0),
+    [scope, list, partyLabel],
+  );
+
+  const ownerOptions = [
+    ...(members.data ?? []).map((m) => ({ value: `user:${m.user.id}`, label: m.user.name })),
+    ...(accounts.data ?? []).map((a) => ({ value: `sa:${a.id}`, label: serviceAccountName(a.name) })),
+  ];
+
+  return (
+    <>
+      <ProjectHeader
+        org={org}
+        project={project}
+        page={t("keys.title", "API keys")}
+        path="keys"
+        tabs={<ScopeTabs label={t("keys.keys", "Keys")} value={scope} onChange={(v) => setSearch({ scope: v === "active" ? undefined : v })} />}
+        actions={
+          <>
+            {rights.has("keys.all.view") && (
+              <Button size="sm" onClick={() => setSearch({ tokenEntry: "all" })}>
+                {t("keys.identityProviderTokens", "Identity provider tokens")}
+              </Button>
+            )}
+            {!bare &&
+              (canCreate ? (
+                <Button size="sm" variant="primary" leadingIcon={icons.add} onClick={() => setCreating(true)}>
+                  {t("keys.create", "Create key")}
+                </Button>
+              ) : null)}
+          </>
+        }
+      />
+      <AppFrame.Body padding="list">
+        {!bare && (
+          <FilterRow>
+            {(ownersLoading || ownerOptions.length > 0) && (
+              <div className="w-200">
+                <Combobox
+                  aria-label={t("keys.whose", "Whose keys")}
+                  size="sm"
+                  loading={ownersLoading}
+                  placeholder={t("keys.everyones", "Everyone's keys")}
+                  options={ownerOptions}
+                  value={owner ?? null}
+                  onValueChange={(v: string | null) => setSearch({ owner: v ?? undefined })}
+                />
+              </div>
+            )}
+            <div className="min-w-0 flex-1 basis-160 sm:w-240 sm:flex-none">
+              <Input
+                type="search"
+                size="sm"
+                aria-label={t("keys.search", "Search keys")}
+                placeholder={t("keys.nameOrKey", "Name or key")}
+                value={query}
+                onChange={(e) => setQuery(e.target.value)}
+                onClear={() => setQuery("")}
+              />
+            </div>
+            <Select
+              aria-label={t("keys.sort", "Sort")}
+              size="sm"
+              icon={icons.sort}
+              value={search.sort ?? "name"}
+              onValueChange={(v) => setSearch({ sort: isKeySort(v) ? v : undefined })}
+              options={keySortOptions()}
+            />
+          </FilterRow>
+        )}
+        {scope === "active" && !narrowed && (
+          <>
+            <WaitingKeys project={project} />
+            <ProvisionedKeys org={org} project={project} />
+          </>
+        )}
+        {keys.isError ? (
+          <LoadFailed query={keys} title={t("keys.listFailed", "The keys couldn't load")} size="md" />
+        ) : (
+          <List
+            aria-label={t("keys.keys", "Keys")}
+            {...(scope === "all" ? { groups } : { items: groups.flatMap((g) => g.items) })}
+            loading={keys.isPending}
+            onOpen={(item) => setSearch({ key: item.id })}
+            ghost={{ meta: 1 }}
+            empty={
+              owner ? (
+                <Empty
+                  title={t("keys.noneForFilters", "No keys match these filters")}
+                  description={t("keys.noneForFiltersHint", "Remove a filter or clear the search to see more keys.")}
+                  actions={<Button onClick={clearFilters}>{t("keys.clearFilters", "Clear filters")}</Button>}
+                />
+              ) : query.trim() ? (
+                <Empty
+                  title={t("keys.noneForSearch", "No keys match “{query}”", { query: query.trim() })}
+                  description={t("keys.noneForSearchHint", "Search by another name or the start of a key.")}
+                  actions={<Button onClick={clearFilters}>{t("keys.clearSearch", "Clear search")}</Button>}
+                />
+              ) : scope === "archived" ? (
+                <Empty
+                  title={t("keys.noneArchived", "No archived keys")}
+                  description={t("keys.noneArchivedHint", "Archived keys stay here, unusable, for the audit trail.")}
+                />
+              ) : list.length > 0 ? (
+                <Empty
+                  title={t("keys.noneActive", "No active keys")}
+                  description={t("keys.noneActiveHint", "Disabled and expired keys are under All.")}
+                  actions={<Button onClick={() => setSearch({ scope: "all" })}>{t("keys.showAll", "Show all keys")}</Button>}
+                />
+              ) : (
+                <Empty
+                  title={t("keys.none", "No keys yet")}
+                  description={t("keys.noneHint", "Apps send a key with every request; each key gets its own limits and logs.")}
+                  actions={
+                    <>
+                      {canCreate && (
+                        <Button variant="primary" leadingIcon={icons.add} onClick={() => setCreating(true)}>
+                          {t("keys.create", "Create key")}
+                        </Button>
+                      )}
+                      <Link variant="action" href={docsPage("/console/api-keys")} external>
+                        {t("keys.readAbout", "Read about keys")}
+                      </Link>
+                    </>
+                  }
+                />
+              )
+            }
+          />
+        )}
+      </AppFrame.Body>
+      <KeySheet org={org} project={project} keyId={search.key} onClose={() => setSearch({ key: undefined })} />
+      <CreateKeyDialog
+        org={org}
+        project={project}
+        open={creating}
+        onClose={() => {
+          setCreating(false);
+          if (search.create) setSearch({});
+        }}
+      />
+    </>
+  );
+}

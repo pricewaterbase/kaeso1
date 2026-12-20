@@ -1,0 +1,275 @@
+[workspace]
+
+[package]
+name = "kpp-fuzz"
+edition = "2024"
+license = "MIT"
+publish = false
+
+[package.metadata]
+cargo-fuzz = true
+
+[dependencies]
+libfuzzer-sys = "0.4"
+kaeso-kpp = { path = "../crates/kaeso-kpp" }
+kaeso-codecs = { path = "../crates/kaeso-codecs" }
+kaeso-mcp = { path = "../crates/kaeso-mcp" }
+
+[[bin]]
+name = "audio_length"
+path = "fuzz_targets/audio_length.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "sse"
+path = "fuzz_targets/sse.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "decode_anthropic_messages"
+path = "fuzz_targets/decode_anthropic_messages.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "decode_openai_chat"
+path = "fuzz_targets/decode_openai_chat.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "decode_openai_realtime"
+path = "fuzz_targets/decode_openai_realtime.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "decode_openai_responses"
+path = "fuzz_targets/decode_openai_responses.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "decode_gemini"
+path = "fuzz_targets/decode_gemini.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "decode_gemini_embeddings"
+path = "fuzz_targets/decode_gemini_embeddings.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "decode_openai_embeddings"
+path = "fuzz_targets/decode_openai_embeddings.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "decode_minimax_images"
+path = "fuzz_targets/decode_minimax_images.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "decode_openai_images"
+path = "fuzz_targets/decode_openai_images.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "mcp"
+path = "fuzz_targets/mcp.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "decode_openai_speech"
+path = "fuzz_targets/decode_openai_speech.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "decode_openai_transcriptions"
+path = "fuzz_targets/decode_openai_transcriptions.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "decode_minimax_speech"
+path = "fuzz_targets/decode_minimax_speech.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "decode_elevenlabs"
+path = "fuzz_targets/decode_elevenlabs.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "decode_openai_videos"
+path = "fuzz_targets/decode_openai_videos.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "decode_xai_videos"
+path = "fuzz_targets/decode_xai_videos.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "decode_minimax_videos"
+path = "fuzz_targets/decode_minimax_videos.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "decode_bedrock_converse"
+path = "fuzz_targets/decode_bedrock_converse.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "decode_cartesia"
+path = "fuzz_targets/decode_cartesia.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "decode_assemblyai"
+path = "fuzz_targets/decode_assemblyai.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "decode_dashscope"
+path = "fuzz_targets/decode_dashscope.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "decode_fal"
+path = "fuzz_targets/decode_fal.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "decode_replicate"
+path = "fuzz_targets/decode_replicate.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "decode_deepgram"
+path = "fuzz_targets/decode_deepgram.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "decode_zai_videos"
+path = "fuzz_targets/decode_zai_videos.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "decode_openrouter_videos"
+path = "fuzz_targets/decode_openrouter_videos.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "decode_veo"
+path = "fuzz_targets/decode_veo.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "decode_gemini_interactions"
+path = "fuzz_targets/decode_gemini_interactions.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "decode_system_one"
+path = "fuzz_targets/decode_system_one.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "decode_openai_decisions"
+path = "fuzz_targets/decode_openai_decisions.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "decode_gemini_decisions"
+path = "fuzz_targets/decode_gemini_decisions.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "image_size"
+path = "fuzz_targets/image_size.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "decode_cohere_rerank"
+path = "fuzz_targets/decode_cohere_rerank.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "decode_voyage_rerank"
+path = "fuzz_targets/decode_voyage_rerank.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "decode_jina_rerank"
+path = "fuzz_targets/decode_jina_rerank.rs"
+test = false
+doc = false
+bench = false

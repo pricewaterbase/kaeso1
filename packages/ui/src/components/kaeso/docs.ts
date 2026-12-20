@@ -1,0 +1,227 @@
+import type { ComponentDocs } from "../../component-docs.js";
+
+export const docs = {
+  ClientButton: {
+    description:
+      "An agent client, such as Claude, Grok Build (formerly Cursor), GitHub Copilot or ChatGPT, as a button beside the other header buttons that opens how to connect it: its mark in a raised circle, or its name in a pill where Kaeso may not show the mark.",
+    props: {
+      "aria-label": "What the button does for the client, such as Add to Claude; also the tooltip.",
+      client: "Which client it is; `cursor` is Grok Build, formerly Cursor.",
+      name: "The client's name, shown in the pill when Kaeso may not show the client's mark.",
+      onClick: "Opens how to connect the client.",
+    },
+  },
+  ConversationView: {
+    description:
+      "A model conversation from a request log: role captions, prose, tool calls and results, reasoning, images, refusals. Inline images show; remote ones are links, so viewing a log never fetches them.",
+    props: {
+      density: "How much room each message gets.",
+      footer: "Content after the last message, such as a composer.",
+      markdown: "Draws text, reasoning and prose tool results as Markdown (safe: raw HTML stays text). The renderer loads the first time it is needed.",
+      messages: "The conversation, message by message.",
+    },
+  },
+  EffectiveAccess: {
+    description:
+      'What someone can do, at a glance: a row per group with the granted rights in words ("Every right", "None", or their names) and how many of the group\'s rights that is, under the roles it comes from; groups with nothing granted share one "No rights" row. A role chip with more to say has a dotted underline and says it in a tooltip. The detail, with a source per right, is RightsMatrix in read-only mode.',
+    props: {
+      action: "An action after the rows, such as a button that opens every right.",
+      "aria-label": "The accessible name of the list.",
+      groups: "The same groups as RightsMatrix; only `granted`, `label` and `code` are read.",
+      sources: "What the access comes from, as chips above the rows: the member's roles.",
+    },
+  },
+  GrantSummary: {
+    description: "What an agent or a key may do, one short line each after a check mark, on a flat cut plate with 20px inside, the note under a hairline.",
+    props: {
+      action: "A small button after the note (or alone, at the end), such as Customize.",
+      "aria-label": 'The list\'s accessible name ("What it can do").',
+      footer: "A note under the lines in secondary text, such as how long it lasts.",
+      items: "The lines, short and without a final period.",
+      sections:
+        "Collapsible sections in place of the lines, one per server: a title, a hint such as its count, the names as code once opened, and whether it starts open.",
+    },
+  },
+  KeyDisplay: {
+    description: "A redacted key: mono 13, a word badge for any state but active, a copy of the redacted form, and its access in an outline badge.",
+    props: {
+      access: '"Inference", "Platform", or both.',
+      copy: "Hide the copy circle.",
+      redacted: "The redacted key as the API returns it: sk-kso-AbC123…wxyz",
+      state: "The key's state; disabled, expired and archived keys are shown dimmed.",
+      stateBadge: "Shows the state's badge beside a key that isn't active (on by default); turn it off where a heading already names the state.",
+    },
+  },
+  LimitMeter: {
+    description:
+      "A limit: its kind, scope and window, hard or soft, the meter with alert ticks, and when it resets. Over the limit it says so, and what happens to requests.",
+    props: {
+      alerts: "Alert thresholds as ratios.",
+      hard: "Whether requests are refused at the limit (`true`) or only alerted (`false`).",
+      kind: "What is limited: requests, tokens or spend, and over which period.",
+      limit: "The limit.",
+      resets: '"Resets in 12 days".',
+      scope: '"Project", "Key ci-runner", "Member Ada". A text scope also names the meter for screen readers, and shows whole on hover when it doesn\'t fit.',
+      used: "How much is used.",
+      valueLabel: 'Formatted values: "$32.10 of $50.00".',
+      window: '"Per minute", "Per month".',
+    },
+  },
+  ModelLabel: {
+    description:
+      "A model: provider tile, display name, then its id in mono, capability icons with tooltips. Recognition over recall. Never wider than its container: the id gives way first, ending in an ellipsis, and goes when fewer than a few of its characters would show (a short id shows whole or not at all); the name ends in an ellipsis last. On a phone the capability icons give way (the model's sheet lists them), where they were clipped at the row's edge.",
+    props: {
+      capabilities: "What the model can do, shown as small marks after its name.",
+      mark: "Shows the provider's tile first (default); turn it off in a list grouped under each provider.",
+      stacked: "With a name, puts the model id on its own line under it, so neither is cut short; for rows tall enough for two lines.",
+      model: "The model id, in mono: after the name, quieter, or alone when there's no name.",
+      name: "The display name, first.",
+      provider: "The provider id, such as `openai` or `anthropic`.",
+      providerName: "The provider's name from the gateway's provider list, which names its tile for screen readers; the id without it.",
+    },
+  },
+  ProviderBadge: {
+    description:
+      "A provider on a quiet tile: the provider icon, or a mark Kaeso may show in its colours for the theme, such as Kaeso's own icons for Amazon Bedrock, fal and Baidu Qianfan. In a row about one model, the tile names the model's maker, read from the model id (a GPT model on Amazon Bedrock is an OpenAI model on Amazon Bedrock), and shows the maker's mark where Kaeso may show it. A `ProviderMarksProvider` around an app names the mark of providers whose id isn't one, such as custom providers that run vLLM or Ollama.",
+    props: {
+      icon: "An icon for the tile when there is no mark, instead of the provider icon: for a choice that isn't one provider, such as any other server.",
+      mark: "The mark to show instead of the provider id's own or the one `ProviderMarksProvider` names, such as `vllm`.",
+      model:
+        "The model the tile stands for, in a row about one model: its accessible name says the maker and the provider, and the tile shows the maker's mark where Kaeso may show it.",
+      name: "The provider's name from the gateway's provider list: the badge's accessible name and the text `withName` writes; the id without it.",
+      provider: "The provider id, such as `openai` or `anthropic`.",
+      size: "The badge's size.",
+      withName: "Writes the provider's name next to its tile.",
+    },
+  },
+  ProviderPicker: {
+    description:
+      "Choosing a provider from any number of them: a search field over every provider, connected ones first with their key counts, then the rest from A to Z, each with its tile. Always open in a dialog step, or a pill that opens it in forms and toolbars.",
+    props: {
+      description: "One sentence of help under the label.",
+      label: "The visible label.",
+      layout: "The label above the control (`vertical`) or beside it (`horizontal`).",
+      optional: "Adds “Optional” to the label, for forms where most fields are required.",
+      required: "Marks it as required in a form.",
+      allLabel: 'Select only: a first option for no provider in particular, such as "All providers"; choosing it reports `null`.',
+      appearance: "An always-open list for a dialog step, tiles with each provider's icon and name for a dialog's first step, or a pill that opens the list.",
+      "aria-label":
+        "What the picker is for, when there is no visible label: it names the list, and the pill, named by the provider it shows, reads it as its description.",
+      autoFocus: "List only: focuses the search field when it appears.",
+      disabled: "Turns it off: it can't be used, and it looks dimmed.",
+      onValueChange: "Called with the chosen provider's id, or `null` for `allLabel`.",
+      onChoose: "With `grid`: called when a tile is pressed or clicked, not when the arrow keys move the choice, so a dialog step can continue at once.",
+      placeholder: "The search field's placeholder; in a pill without `allLabel`, also the text shown while nothing is chosen.",
+      providers:
+        "The providers: id, name, whether the organization has connected it, a short hint such as its key count, and an icon for a choice without a mark, such as any other server.",
+      ordered: "Keeps the providers in the order given instead of A to Z, for a list whose last entry, such as “Other”, must stay last.",
+      size: "Select only: the height of the pill.",
+      value: "The chosen provider's id, when you control it.",
+    },
+    deprecated: {
+      error:
+        "Errors are toasts, never text under a field: `error` marks the control invalid and stays its description for screen readers, but isn't drawn. Pass `invalid` and toast the message.",
+    },
+  },
+  RequestTimeline: {
+    description:
+      "A bar of time to first byte against the total: 240px (default), 160px in a cell, or the width of its container (`full`) in an inspector. Under it each time sits over its label, so the line of times never wraps and a label that runs long in a language wraps under its own time: never cut, and the same height whatever the times are.",
+    props: {
+      totalMs: "The total time, in milliseconds.",
+      ttfbMs: "The time to the first byte, in milliseconds.",
+      width: "The width of the bar in pixels, or the full width.",
+    },
+  },
+  RightsMatrix: {
+    description:
+      'Rights by group, for a role, a member or a key. Edit mode: a checkbox per right and per group (checked only when every right in it is granted, mixed when some are), requirements kept (granting "edit" grants "view"; withdrawing "view" withdraws "edit"), each right\'s needs said under it, and a right that can\'t change saying why under it. The matrix is one tab stop: the arrow keys move between checkboxes, and the right arrow reaches a right\'s sensitive mark. A group\'s name toggles the group, as a right\'s row toggles the right. Read-only mode: a mark per right and the roles that grant it. Rows keep their size whatever their state. Fits a sheet and a phone.',
+    props: {
+      "aria-label": "The accessible name of the matrix.",
+      groups: "The rights, by category, with who holds each.",
+      onChange: "The right the person toggled. With requirements, prefer `onRightsChange`, which has every change at once.",
+      onRightsChange: "Every change one toggle makes, the toggled right first, then what it required or what required it.",
+      originLabels: 'What the origin column says: `{ preset: "From Developer" }`. Defaults to "From role", "Added" and "Removed" in the provider\'s language.',
+      readOnly: "No checkboxes: a mark per right and the roles that grant it.",
+      searchable: "A search field above the groups that filters rights by name, code, description or group.",
+    },
+  },
+  RolePicker: {
+    description:
+      "Choosing a role: built-in roles first, then custom ones under their own caption, each with its one-sentence description. A role the person can't give stays in the list, disabled, with the reason under it, so nobody wonders where it went.",
+    props: {
+      appearance: "A list with each role's description, or a compact select.",
+      "aria-label": "The accessible name, for when there is no visible label.",
+      disabled: "Turns it off: it can't be used, and it looks dimmed.",
+      fullWidth: "Select only: fill the container.",
+      label: "The select's visible label; a list is named by `aria-label` or the step around it.",
+      name: "The field name the value is sent under in a form.",
+      onValueChange: "Called with the chosen role's id.",
+      roles: "The roles to choose from.",
+      size: "The height of the control.",
+      value: "The chosen role's id, when you control it.",
+    },
+  },
+  ScopePicker: {
+    description:
+      "Choosing what something counts: every request, or any mix of providers and models, each model under its provider with its name and id. A searchable list opens from a pill; the choice shows as removable chips with each provider's tile.",
+    props: {
+      description: "One sentence of help under the label.",
+      error: "A message under the control that says what is wrong with the choice.",
+      label: "The visible label.",
+      layout: "The label above the control (`vertical`) or beside it (`horizontal`).",
+      optional: "Adds “Optional” to the label, for forms where most fields are required.",
+      required: "Marks it as required in a form.",
+      "aria-label": "What the picker is for, when there is no visible label; it names the pill and the list.",
+      defaultValue: "The providers and models chosen at first, when you don't control the value.",
+      disabled: "Turns it off: the list doesn't open and the chips can't be removed.",
+      everyLabel: 'The first option and the pill\'s text while nothing is chosen, such as "Every provider and model"; choosing it clears the choice.',
+      models:
+        "The models to offer: their value, provider, model id, name and whether they are deprecated. Deprecated models show once chosen, or behind the list's Show deprecated switch.",
+      onValueChange: "Called with the chosen provider ids and model values. Choosing a provider drops its models, which it already covers.",
+      providers:
+        "The providers to offer: id, name, whether the organization has connected it, which lists it first, and whether it shows only once searched for.",
+      size: "The height of the pill.",
+      value: "The chosen provider ids and model values, when you control them.",
+    },
+  },
+  SecretReveal: {
+    description:
+      'The one-time secret: calm, centered, certain. The secret on a well (selected on click), a plain warning, a large "Copy key" that becomes "Key copied" without changing size, and a `.env` tab with the gateway\'s URL and the key beside SDK snippets that read the key from the environment.',
+    props: {
+      apiKey: "What stands in for the key: the real key right after creation, a placeholder elsewhere.",
+      baseUrl: "The gateway's address, for the `.env` tab and the code snippets.",
+      model: "A model id for the code snippet.",
+      name: "The key's name, for the heading.",
+      onCopied: "Called when the secret was copied.",
+      secret: "The full secret, shown once.",
+      snippets: "What follows the secret: the SDK snippets for calling models (default), other snippets (a key for the Platform API), or none (`false`).",
+    },
+  },
+  SourceBadge: {
+    description:
+      "A source's client, such as Claude Code, Codex or LiteLLM, as a tile the size of a provider's with its mark in its maker's colour, or the source icon where Kaeso may not show the mark, and its name beside it.",
+    props: {
+      kind: "The source's kind, such as `claude_code`; a kind without a mark shows the source icon.",
+      name: "The name beside the tile, or the tile's accessible name; the kind's product name by default.",
+      size: "The tile's size, as a provider's tile.",
+      withName: "Shows the name beside the tile.",
+      decorative: "Hides the tile from assistive technology, where the text beside it already names the client.",
+    },
+  },
+  StatusCode: {
+    description:
+      "An HTTP status: the code in mono, in its class color. Without `showText`, its phrase is in a tooltip that hover and keyboard focus open, with a focus ring.",
+    props: {
+      code: "The HTTP status code.",
+      showText: "Writes the status's name next to its code.",
+    },
+  },
+  UsageBreakdown: {
+    description:
+      "A stacked bar of token kinds with the numbers under it, in the fixed series mapping; cache read is a soft blue edged in input's blue. Each rounded count shows the exact one on hover and focus.",
+    props: {
+      tokens:
+        "Tokens by kind: input, output, cache reads and writes, reasoning. A kind left out isn't listed, for kinds that can't apply, such as output for embeddings; pass 0 to list it.",
+    },
+  },
+} satisfies ComponentDocs;

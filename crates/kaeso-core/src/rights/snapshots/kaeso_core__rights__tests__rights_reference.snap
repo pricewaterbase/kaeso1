@@ -1,0 +1,451 @@
+---
+source: crates/kaeso-core/src/rights/tests.rs
+expression: rights_reference()
+---
+## Organization rights
+
+| Right | Category | Name | Allows | Needs (beyond `org.view`) | Recent sign-in | Kaeso Cloud only |
+|---|---|---|---|---|:-:|:-:|
+| `org.view` | Organization | View organization | See the organization, its settings and its roles. |  |  |  |
+| `org.update` | Organization | Edit organization | Rename the organization and change its picture and general settings. |  |  |  |
+| `org.delete` ⚠ | Organization | Delete organization | Schedule the organization for deletion, or restore it while it waits. |  | ✓ |  |
+| `org.ownership.transfer` ⚠ | Organization | Transfer ownership | Make another member an owner in your place; only owners hold it. | `members.view` | ✓ |  |
+| `webhooks.view` | Organization | View webhooks | See the organization's webhooks, what they receive and their last deliveries (never secrets). |  |  |  |
+| `webhooks.manage` ⚠ | Organization | Manage webhooks | Add, change, test and delete webhooks, and rotate their signing secrets. | `webhooks.view` | ✓ |  |
+| `members.view` | Members & access | View members | See members, their roles and their rights. |  |  |  |
+| `members.invite` | Members & access | Invite members | Invite people by email with a role you could grant yourself. | `members.view` |  |  |
+| `members.invites.revoke` | Members & access | Cancel invites | Cancel pending invitations. | `members.view` |  |  |
+| `members.remove` ⚠ | Members & access | Remove members | Remove members from the organization and archive their keys in it. | `members.view` |  |  |
+| `members.rights.update` | Members & access | Change member roles | Change members' org roles and individual org rights. | `members.view` |  |  |
+| `roles.manage` | Members & access | Manage roles | Create, edit and delete the organization's custom roles. |  |  |  |
+| `projects.view.all` | Projects | View all projects | See every project, including ones the member isn't in. |  |  |  |
+| `projects.create` | Projects | Create projects | Create projects; the creator becomes their admin. |  |  |  |
+| `projects.archive.any` ⚠ | Projects | Archive any project | Archive any project and all its keys. | `projects.view.all` |  |  |
+| `provider_credentials.view` | Providers | View provider keys | See the organization's provider keys (metadata only, never secrets). |  |  |  |
+| `provider_credentials.create` | Providers | Add provider keys | Add provider keys to the organization. | `provider_credentials.view` | ✓ |  |
+| `provider_credentials.replace` | Providers | Change provider keys | Replace and rename provider keys, choose each provider's default and assign keys to projects. | `provider_credentials.view` | ✓ |  |
+| `provider_credentials.delete` ⚠ | Providers | Delete provider keys | Remove a provider key from the organization. | `provider_credentials.view` |  |  |
+| `providers.custom.view` | Providers | View custom providers | See the organization's custom providers, with their addresses and formats. |  |  |  |
+| `providers.custom.manage` ⚠ | Providers | Manage custom providers | Add, change and delete the organization's custom providers, the endpoints that get its requests and keys. | `providers.custom.view` | ✓ |  |
+| `mcp_servers.view` | MCP servers | View MCP servers | See the organization's MCP servers, their tools and how Kaeso signs in to them (never secrets). |  |  |  |
+| `mcp_servers.manage` ⚠ | MCP servers | Manage MCP servers | Add, sign in to, change and delete MCP servers, and approve their changed tools. | `mcp_servers.view` | ✓ |  |
+| `security.sso.manage` | Security | Manage SSO | Configure the organization's identity provider and the role of people who arrive through it. |  | ✓ |  |
+| `security.sso.require` ⚠ | Security | Require SSO | Require the accounts this organization manages to sign in only through its SSO. |  | ✓ |  |
+| `security.2fa.require` | Security | Require two-factor | Require two-factor authentication for members. |  | ✓ |  |
+| `security.key_policy.manage` | Security | Set key lifetime | Set the organization's maximum key lifetime. |  |  |  |
+| `security.allowed_networks.manage` | Security | Set allowed networks | Set the networks the organization's API keys may be used from. |  | ✓ |  |
+| `guardrails.view` | Security | View guardrails | See the organization's guardrails and the projects that use them (never their secrets). |  |  |  |
+| `guardrails.manage` ⚠ | Security | Manage guardrails | Add, change, test and delete guardrails, and choose the projects that use them. | `guardrails.view` | ✓ |  |
+| `platform_keys.view` | Keys | View platform keys | See the organization's platform keys (metadata). |  |  |  |
+| `platform_keys.create` ⚠ | Keys | Create platform keys | Create and rotate organization platform keys, which manage everything at org level. | `platform_keys.view` | ✓ |  |
+| `platform_keys.revoke` | Keys | Disable platform keys | Disable, enable or archive organization platform keys. | `platform_keys.view` |  |  |
+| `logs.settings.manage` ⚠ | Logs & data | Manage log settings | Set log retention and switch content logging and kept media on or off for the organization. |  | ✓ |  |
+| `logs.storage.view` | Logs & data | View log storage | See how many log entries exist and how much space they take. |  |  |  |
+| `logs.delete` ⚠ | Logs & data | Delete logs | Delete the organization's logs for a time range. | `logs.storage.view` | ✓ |  |
+| `usage.org.view` | Usage & billing | View org usage | See usage across all projects. |  |  |  |
+| `costs.org.view` | Usage & billing | View org costs | See costs across all projects. | `usage.org.view` |  |  |
+| `usage.share` | Usage & billing | Share usage | Share read-only links to the usage, member stats and budgets one can see, and revoke one's own. |  |  |  |
+| `usage.share.manage` ⚠ | Usage & billing | Manage shared links | See and revoke everyone's shared links, and choose who links may reach and for how long. | `usage.share` |  |  |
+| `billing.view` | Usage & billing | View billing | See plan, invoices and payment status (Kaeso Cloud). |  |  | ✓ |
+| `billing.manage` | Usage & billing | Manage billing | Change the plan and payment method (Kaeso Cloud). | `billing.view` |  | ✓ |
+| `audit_log.view` | Audit | View audit log | Read the organization's audit log. |  |  |  |
+| `audit_log.export` | Audit | Export audit log | Export the organization's audit log. | `audit_log.view` |  |  |
+| `org.limits.view` | Limits & budgets | View organization limits | See the organization's limits and budgets, which count across its projects. |  |  |  |
+| `org.limits.manage` | Limits & budgets | Manage organization limits | Add, change and remove the organization's limits and budgets. | `org.limits.view` |  |  |
+
+## Project rights
+
+| Right | Category | Name | Allows | Needs (beyond `project.view`) | Recent sign-in | Kaeso Cloud only |
+|---|---|---|---|---|:-:|:-:|
+| `project.view` | Project | View project | See the project and its settings. |  |  |  |
+| `project.update` | Project | Edit project | Rename the project and change its settings and picture. |  |  |  |
+| `project.archive` ⚠ | Project | Archive project | Archive this project and all its keys. |  |  |  |
+| `project.members.view` | Members & access | View members | See the project's members, their roles and their rights. |  |  |  |
+| `project.members.add` | Members & access | Add members | Add organization members to the project with a role you could grant yourself. | `project.members.view` |  |  |
+| `project.members.remove` | Members & access | Remove members | Remove members from the project and archive their keys in it. | `project.members.view` |  |  |
+| `project.members.rights.update` | Members & access | Change member roles | Change members' project roles and individual project rights. | `project.members.view` |  |  |
+| `service_accounts.view` | Members & access | View service accounts | See the project's service accounts and their rights. |  |  |  |
+| `service_accounts.create` | Members & access | Create service accounts | Create service accounts with rights you hold yourself. | `service_accounts.view` |  |  |
+| `service_accounts.rights.update` | Members & access | Change service accounts | Rename service accounts and change their roles and rights. | `service_accounts.view` |  |  |
+| `service_accounts.archive` | Members & access | Archive service accounts | Archive service accounts and their keys. | `service_accounts.view` |  |  |
+| `api.request` | Model use | Call models | Call the project's models through the Model API. |  |  |  |
+| `playground.use` | Model use | Use the Playground | Call the project's models from the console Playground. |  |  |  |
+| `keys.own.create` | Keys | Create own keys | Create and rotate API keys for oneself. |  |  |  |
+| `keys.own.manage` | Keys | Manage own keys | Disable, enable or archive one's own API keys. |  |  |  |
+| `keys.all.view` | Keys | View all keys | See every key in the project (metadata). |  |  |  |
+| `keys.all.manage` | Keys | Manage all keys | Disable, enable or archive anyone's keys in the project. | `keys.all.view` |  |  |
+| `keys.all.create` ⚠ | Keys | Create keys for members | Provision user-owned API keys for other eligible members of this project. | `project.view`, `project.members.view`, `keys.all.view` |  |  |
+| `service_accounts.keys.create` | Keys | Create service account keys | Create and rotate keys for the project's service accounts. | `service_accounts.view` |  |  |
+| `keys.platform_access.grant` ⚠ | Keys | Give keys platform access | Give a new key access to the Platform API. |  | ✓ |  |
+| `security.key_policy.project.manage` | Keys | Set key lifetime | Set the project's maximum key lifetime. |  |  |  |
+| `security.allowed_networks.project.manage` | Keys | Set allowed networks | Set the networks the project's API keys may be used from. |  | ✓ |  |
+| `models.view` | Models | View models | See the project's models, aliases and routing. |  |  |  |
+| `models.manage` | Models | Manage models | Add, change and remove models and aliases. | `models.view` |  |  |
+| `tools.view` | Tools | View tools | See the project's MCP servers and tools, and the clients connected to its portal. |  |  |  |
+| `tools.manage` | Tools | Manage tools | Choose the project's servers and tools, who may use them, and disconnect clients. | `tools.view` |  |  |
+| `tools.use` | Tools | Use tools | Call the project's tools through its MCP portal. | `tools.view` |  |  |
+| `limits.view` | Limits & budgets | View limits | See project, member and key limits, budgets and model access. |  |  |  |
+| `limits.manage` | Limits & budgets | Manage limits | Change project, member and key limits, budgets and model access. | `limits.view` |  |  |
+| `logs.metadata.view` | Logs & data | View request logs | See request logs: model, tokens, cost, latency, status and key. |  |  |  |
+| `logs.content.view` ⚠ | Logs & data | View prompts and outputs | See request and response bodies in the logs. | `logs.metadata.view` |  |  |
+| `logs.export` ⚠ | Logs & data | Export logs | Export the project's request logs. | `logs.metadata.view` |  |  |
+| `logs.feedback.manage` | Logs & data | Score requests | Give a logged request feedback scores and remove them. | `logs.metadata.view` |  |  |
+| `logs.content.manage` ⚠ | Logs & data | Switch content logging | Switch content logging and kept media on or off for this project. |  |  |  |
+| `sources.view` | Logs & data | View sources | See the project's sources, how each is set up and what it reported last (never keys). |  |  |  |
+| `sources.manage` | Logs & data | Manage sources | Add, change, disable and archive the project's sources and replace their keys. | `sources.view` |  |  |
+| `prompts.view` | Prompts & evals | View prompts | See the project's prompts, their versions and labels, and how each version is used. |  |  |  |
+| `prompts.manage` | Prompts & evals | Manage prompts | Add prompts and versions, move labels and archive prompts. | `prompts.view` |  |  |
+| `datasets.view` ⚠ | Prompts & evals | View datasets | See the project's datasets and their items, which hold prompts and replies, and export them. |  |  |  |
+| `datasets.manage` ⚠ | Prompts & evals | Manage datasets | Add, change, upload and archive datasets and their items. | `datasets.view` |  |  |
+| `datasets.logs.add` ⚠ | Prompts & evals | Add logged requests to datasets | Copy logged requests and their replies into the project's datasets. | `datasets.view`, `logs.content.view` |  |  |
+| `evals.view` ⚠ | Prompts & evals | View evals | See the project's evals with their replies, scores and costs, and export them. | `datasets.view` |  |  |
+| `evals.run` ⚠ | Prompts & evals | Run evals | Start and cancel evals, which call models as you and count against your limits. | `evals.view`, `datasets.view` |  |  |
+| `usage.view` | Usage & costs | View usage | See the project's usage. |  |  |  |
+| `costs.view` | Usage & costs | View costs | See the project's costs. | `usage.view` |  |  |
+| `project.audit_log.view` | Audit | View project audit log | Read the audit log of changes in this project. |  |  |  |
+
+## Built-in organization roles
+
+| Role | Id | Description |
+|---|---|---|
+| Owner | `owner` | Holds every right, now and in future releases; only owners manage owners. |
+| Admin | `admin` | Manages the organization and every project, except deleting it, transferring ownership and changing billing. |
+| Billing | `billing` | Manages billing and sees usage and costs across all projects. |
+| Developer | `developer` | Creates projects and sees usage, costs, provider keys and MCP servers; works in the projects they are added to. |
+| Auditor | `auditor` | Reads the whole organization for reviews, including the audit log and every project, and changes nothing; never sees prompts or outputs. |
+| Member | `member` | Sees the organization and its members; works in the projects they are added to. |
+
+## Built-in project roles
+
+| Role | Id | Description |
+|---|---|---|
+| Admin | `admin` | Manages the project: members, keys, service accounts, models, tools, limits, logs and settings. |
+| Developer | `developer` | Calls models and tools, chooses the project's tools, and reads the project, including prompts and outputs. |
+| Viewer | `viewer` | Reads the project's settings, models, tools, limits, keys, usage and log metadata, and uses its tools. |
+
+## Organization roles
+
+| Right | Owner | Admin | Billing | Developer | Auditor | Member |
+|---|:-:|:-:|:-:|:-:|:-:|:-:|
+| `org.view` | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
+| `org.update` | ✓ | ✓ |  |  |  |  |
+| `org.delete` | ✓ |  |  |  |  |  |
+| `org.ownership.transfer` | ✓ |  |  |  |  |  |
+| `webhooks.view` | ✓ | ✓ |  |  | ✓ |  |
+| `webhooks.manage` | ✓ | ✓ |  |  |  |  |
+| `members.view` | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
+| `members.invite` | ✓ | ✓ |  |  |  |  |
+| `members.invites.revoke` | ✓ | ✓ |  |  |  |  |
+| `members.remove` | ✓ | ✓ |  |  |  |  |
+| `members.rights.update` | ✓ | ✓ |  |  |  |  |
+| `roles.manage` | ✓ | ✓ |  |  |  |  |
+| `projects.view.all` | ✓ | ✓ | ✓ |  | ✓ |  |
+| `projects.create` | ✓ | ✓ |  | ✓ |  |  |
+| `projects.archive.any` | ✓ | ✓ |  |  |  |  |
+| `provider_credentials.view` | ✓ | ✓ |  | ✓ | ✓ |  |
+| `provider_credentials.create` | ✓ | ✓ |  |  |  |  |
+| `provider_credentials.replace` | ✓ | ✓ |  |  |  |  |
+| `provider_credentials.delete` | ✓ | ✓ |  |  |  |  |
+| `providers.custom.view` | ✓ | ✓ |  | ✓ | ✓ |  |
+| `providers.custom.manage` | ✓ | ✓ |  |  |  |  |
+| `mcp_servers.view` | ✓ | ✓ |  | ✓ | ✓ |  |
+| `mcp_servers.manage` | ✓ | ✓ |  |  |  |  |
+| `security.sso.manage` | ✓ | ✓ |  |  |  |  |
+| `security.sso.require` | ✓ | ✓ |  |  |  |  |
+| `security.2fa.require` | ✓ | ✓ |  |  |  |  |
+| `security.key_policy.manage` | ✓ | ✓ |  |  |  |  |
+| `security.allowed_networks.manage` | ✓ | ✓ |  |  |  |  |
+| `guardrails.view` | ✓ | ✓ |  | ✓ | ✓ |  |
+| `guardrails.manage` | ✓ | ✓ |  |  |  |  |
+| `platform_keys.view` | ✓ | ✓ |  |  | ✓ |  |
+| `platform_keys.create` | ✓ | ✓ |  |  |  |  |
+| `platform_keys.revoke` | ✓ | ✓ |  |  |  |  |
+| `logs.settings.manage` | ✓ | ✓ |  |  |  |  |
+| `logs.storage.view` | ✓ | ✓ | ✓ | ✓ | ✓ |  |
+| `logs.delete` | ✓ | ✓ |  |  |  |  |
+| `usage.org.view` | ✓ | ✓ | ✓ | ✓ | ✓ |  |
+| `costs.org.view` | ✓ | ✓ | ✓ | ✓ | ✓ |  |
+| `usage.share` | ✓ | ✓ | ✓ | ✓ |  | ✓ |
+| `usage.share.manage` | ✓ | ✓ |  |  |  |  |
+| `billing.view` | ✓ | ✓ | ✓ |  | ✓ |  |
+| `billing.manage` | ✓ |  | ✓ |  |  |  |
+| `audit_log.view` | ✓ | ✓ |  |  | ✓ |  |
+| `audit_log.export` | ✓ | ✓ |  |  | ✓ |  |
+| `org.limits.view` | ✓ | ✓ | ✓ | ✓ | ✓ |  |
+| `org.limits.manage` | ✓ | ✓ | ✓ |  |  |  |
+
+## Rights in every project, by organization role
+
+| Right | Owner | Admin | Billing | Developer | Auditor | Member |
+|---|:-:|:-:|:-:|:-:|:-:|:-:|
+| `project.view` | ✓ | ✓ |  |  | ✓ |  |
+| `project.update` | ✓ | ✓ |  |  |  |  |
+| `project.archive` | ✓ | ✓ |  |  |  |  |
+| `project.members.view` | ✓ | ✓ |  |  | ✓ |  |
+| `project.members.add` | ✓ | ✓ |  |  |  |  |
+| `project.members.remove` | ✓ | ✓ |  |  |  |  |
+| `project.members.rights.update` | ✓ | ✓ |  |  |  |  |
+| `service_accounts.view` | ✓ | ✓ |  |  | ✓ |  |
+| `service_accounts.create` | ✓ | ✓ |  |  |  |  |
+| `service_accounts.rights.update` | ✓ | ✓ |  |  |  |  |
+| `service_accounts.archive` | ✓ | ✓ |  |  |  |  |
+| `api.request` | ✓ | ✓ |  |  |  |  |
+| `playground.use` | ✓ | ✓ |  |  |  |  |
+| `keys.own.create` | ✓ | ✓ |  |  |  |  |
+| `keys.own.manage` | ✓ | ✓ |  |  |  |  |
+| `keys.all.view` | ✓ | ✓ |  |  | ✓ |  |
+| `keys.all.manage` | ✓ | ✓ |  |  |  |  |
+| `keys.all.create` | ✓ | ✓ |  |  |  |  |
+| `service_accounts.keys.create` | ✓ | ✓ |  |  |  |  |
+| `keys.platform_access.grant` | ✓ | ✓ |  |  |  |  |
+| `security.key_policy.project.manage` | ✓ | ✓ |  |  |  |  |
+| `security.allowed_networks.project.manage` | ✓ | ✓ |  |  |  |  |
+| `models.view` | ✓ | ✓ |  |  | ✓ |  |
+| `models.manage` | ✓ | ✓ |  |  |  |  |
+| `tools.view` | ✓ | ✓ |  |  | ✓ |  |
+| `tools.manage` | ✓ | ✓ |  |  |  |  |
+| `tools.use` | ✓ | ✓ |  |  |  |  |
+| `limits.view` | ✓ | ✓ |  |  | ✓ |  |
+| `limits.manage` | ✓ | ✓ |  |  |  |  |
+| `logs.metadata.view` | ✓ | ✓ |  |  | ✓ |  |
+| `logs.content.view` | ✓ | ✓ |  |  |  |  |
+| `logs.export` | ✓ | ✓ |  |  |  |  |
+| `logs.feedback.manage` | ✓ | ✓ |  |  |  |  |
+| `logs.content.manage` | ✓ | ✓ |  |  |  |  |
+| `sources.view` | ✓ | ✓ |  |  | ✓ |  |
+| `sources.manage` | ✓ | ✓ |  |  |  |  |
+| `prompts.view` | ✓ | ✓ |  |  | ✓ |  |
+| `prompts.manage` | ✓ | ✓ |  |  |  |  |
+| `datasets.view` | ✓ | ✓ |  |  |  |  |
+| `datasets.manage` | ✓ | ✓ |  |  |  |  |
+| `datasets.logs.add` | ✓ | ✓ |  |  |  |  |
+| `evals.view` | ✓ | ✓ |  |  |  |  |
+| `evals.run` | ✓ | ✓ |  |  |  |  |
+| `usage.view` | ✓ | ✓ |  |  | ✓ |  |
+| `costs.view` | ✓ | ✓ |  |  | ✓ |  |
+| `project.audit_log.view` | ✓ | ✓ |  |  | ✓ |  |
+
+## Project roles
+
+| Right | Admin | Developer | Viewer |
+|---|:-:|:-:|:-:|
+| `project.view` | ✓ | ✓ | ✓ |
+| `project.update` | ✓ |  |  |
+| `project.archive` | ✓ |  |  |
+| `project.members.view` | ✓ | ✓ | ✓ |
+| `project.members.add` | ✓ |  |  |
+| `project.members.remove` | ✓ |  |  |
+| `project.members.rights.update` | ✓ |  |  |
+| `service_accounts.view` | ✓ | ✓ | ✓ |
+| `service_accounts.create` | ✓ |  |  |
+| `service_accounts.rights.update` | ✓ |  |  |
+| `service_accounts.archive` | ✓ |  |  |
+| `api.request` | ✓ | ✓ |  |
+| `playground.use` | ✓ | ✓ |  |
+| `keys.own.create` | ✓ | ✓ |  |
+| `keys.own.manage` | ✓ | ✓ |  |
+| `keys.all.view` | ✓ | ✓ | ✓ |
+| `keys.all.manage` | ✓ |  |  |
+| `keys.all.create` | ✓ |  |  |
+| `service_accounts.keys.create` | ✓ |  |  |
+| `keys.platform_access.grant` | ✓ |  |  |
+| `security.key_policy.project.manage` | ✓ |  |  |
+| `security.allowed_networks.project.manage` | ✓ |  |  |
+| `models.view` | ✓ | ✓ | ✓ |
+| `models.manage` | ✓ |  |  |
+| `tools.view` | ✓ | ✓ | ✓ |
+| `tools.manage` | ✓ | ✓ |  |
+| `tools.use` | ✓ | ✓ | ✓ |
+| `limits.view` | ✓ | ✓ | ✓ |
+| `limits.manage` | ✓ |  |  |
+| `logs.metadata.view` | ✓ | ✓ | ✓ |
+| `logs.content.view` | ✓ | ✓ |  |
+| `logs.export` | ✓ |  |  |
+| `logs.feedback.manage` | ✓ | ✓ |  |
+| `logs.content.manage` | ✓ |  |  |
+| `sources.view` | ✓ | ✓ | ✓ |
+| `sources.manage` | ✓ | ✓ |  |
+| `prompts.view` | ✓ | ✓ | ✓ |
+| `prompts.manage` | ✓ | ✓ |  |
+| `datasets.view` | ✓ | ✓ |  |
+| `datasets.manage` | ✓ | ✓ |  |
+| `datasets.logs.add` | ✓ | ✓ |  |
+| `evals.view` | ✓ | ✓ |  |
+| `evals.run` | ✓ | ✓ |  |
+| `usage.view` | ✓ | ✓ | ✓ |
+| `costs.view` | ✓ | ✓ | ✓ |
+| `project.audit_log.view` | ✓ |  |  |
+
+## Instance rights
+
+| Right | Category | Name | Allows | Needs (beyond `instance.system.view`) | Recent sign-in | Kaeso Cloud only |
+|---|---|---|---|---|:-:|:-:|
+| `instance.system.view` | Instance | View the system | See the system and its model data, the instance settings and the update status. |  |  |  |
+| `instance.settings.manage` ⚠ | Instance | Change instance settings | Change general, mail, logging, time zone and account settings, send a test email, and fetch model data now. |  |  |  |
+| `instance.updates.manage` ⚠ | Instance | Manage updates | Look for new releases now, and change the update settings while updates are manual. |  |  |  |
+| `instance.updates.apply` ⚠ | Instance | Apply updates | Install a release now, turn automatic updates on, and choose when they install. | `instance.updates.manage` |  |  |
+| `instance.users.view` | Instance | View users | See every account of the instance and its organizations. |  |  |  |
+| `instance.users.manage` ⚠ | Instance | Manage users | Invite, deactivate and reactivate accounts, end their sessions and reset their two-factor. | `instance.users.view` |  |  |
+| `instance.orgs.view` | Instance | View organizations | See every organization with its members, projects and usage. |  |  |  |
+| `instance.orgs.manage` ⚠ | Instance | Manage organizations | Create and rename organizations, appoint owners and schedule or cancel their deletion. | `instance.orgs.view` |  |  |
+| `instance.audit_log.view` | Instance | View instance audit log | Read the instance audit log. |  |  |  |
+| `instance.audit_log.export` | Instance | Export instance audit log | Export the instance audit log. | `instance.audit_log.view` |  |  |
+
+## Account rights
+
+| Right | Category | Name | Allows | Needs (beyond `account.view`) | Recent sign-in | Kaeso Cloud only |
+|---|---|---|---|---|:-:|:-:|
+| `account.view` | Account | View the account | See the profile, organizations, notification settings and what's new. |  |  |  |
+| `account.update` | Account | Edit the profile | Change the name, picture, language and appearance. |  |  |  |
+| `account.keys.view` | Account | View personal keys | See the account's API keys in every project (metadata). |  |  |  |
+| `account.keys.manage` ⚠ | Account | Manage personal keys | Disable, enable or archive the account's API keys. | `account.keys.view` |  |  |
+| `account.notifications.manage` | Account | Change notifications | Choose which emails the account gets. |  |  |  |
+| `account.memberships.leave` ⚠ | Account | Leave organizations | Leave organizations the account belongs to. |  |  |  |
+
+## Agent presets
+
+| Preset | Id | Description | Instance preset |
+|---|---|---|---|
+| Observer | `observer` | Reads usage, costs, models, limits, log metadata and audit logs; never prompts or outputs. | Read |
+| Builder | `builder` | Works in projects like a developer and manages their models; sees personal keys. | None |
+| Operator | `operator` | Administers organizations and projects, except deleting, ownership and billing. | Configure |
+| Full access | `full` | Everything you can do that an agent may be given. | Admin |
+
+## Organization rights by agent preset
+
+| Right | Observer | Builder | Operator | Full access |
+|---|:-:|:-:|:-:|:-:|
+| `org.view` | ✓ | ✓ | ✓ | ✓ |
+| `org.update` |  |  | ✓ | ✓ |
+| `org.delete` |  |  |  | ✓ |
+| `org.ownership.transfer` |  |  |  |  |
+| `webhooks.view` | ✓ |  | ✓ | ✓ |
+| `webhooks.manage` |  |  |  |  |
+| `members.view` | ✓ | ✓ | ✓ | ✓ |
+| `members.invite` |  |  | ✓ | ✓ |
+| `members.invites.revoke` |  |  | ✓ | ✓ |
+| `members.remove` |  |  | ✓ | ✓ |
+| `members.rights.update` |  |  | ✓ | ✓ |
+| `roles.manage` |  |  | ✓ | ✓ |
+| `projects.view.all` | ✓ |  | ✓ | ✓ |
+| `projects.create` |  | ✓ | ✓ | ✓ |
+| `projects.archive.any` |  |  | ✓ | ✓ |
+| `provider_credentials.view` |  | ✓ | ✓ | ✓ |
+| `provider_credentials.create` |  |  | ✓ | ✓ |
+| `provider_credentials.replace` |  |  | ✓ | ✓ |
+| `provider_credentials.delete` |  |  | ✓ | ✓ |
+| `providers.custom.view` |  | ✓ | ✓ | ✓ |
+| `providers.custom.manage` |  |  | ✓ | ✓ |
+| `mcp_servers.view` | ✓ | ✓ | ✓ | ✓ |
+| `mcp_servers.manage` |  |  | ✓ | ✓ |
+| `security.sso.manage` |  |  |  |  |
+| `security.sso.require` |  |  |  |  |
+| `security.2fa.require` |  |  | ✓ | ✓ |
+| `security.key_policy.manage` |  |  | ✓ | ✓ |
+| `security.allowed_networks.manage` |  |  | ✓ | ✓ |
+| `guardrails.view` | ✓ | ✓ | ✓ | ✓ |
+| `guardrails.manage` |  |  | ✓ | ✓ |
+| `platform_keys.view` |  |  | ✓ | ✓ |
+| `platform_keys.create` |  |  | ✓ | ✓ |
+| `platform_keys.revoke` |  |  | ✓ | ✓ |
+| `logs.settings.manage` |  |  | ✓ | ✓ |
+| `logs.storage.view` | ✓ | ✓ | ✓ | ✓ |
+| `logs.delete` |  |  | ✓ | ✓ |
+| `usage.org.view` | ✓ | ✓ | ✓ | ✓ |
+| `costs.org.view` | ✓ | ✓ | ✓ | ✓ |
+| `usage.share` |  | ✓ | ✓ | ✓ |
+| `usage.share.manage` |  |  | ✓ | ✓ |
+| `billing.view` |  |  | ✓ | ✓ |
+| `billing.manage` |  |  |  | ✓ |
+| `audit_log.view` | ✓ |  | ✓ | ✓ |
+| `audit_log.export` |  |  | ✓ | ✓ |
+| `org.limits.view` | ✓ | ✓ | ✓ | ✓ |
+| `org.limits.manage` |  |  | ✓ | ✓ |
+
+## Project rights by agent preset
+
+| Right | Observer | Builder | Operator | Full access |
+|---|:-:|:-:|:-:|:-:|
+| `project.view` | ✓ | ✓ | ✓ | ✓ |
+| `project.update` |  |  | ✓ | ✓ |
+| `project.archive` |  |  | ✓ | ✓ |
+| `project.members.view` |  | ✓ | ✓ | ✓ |
+| `project.members.add` |  |  | ✓ | ✓ |
+| `project.members.remove` |  |  | ✓ | ✓ |
+| `project.members.rights.update` |  |  | ✓ | ✓ |
+| `service_accounts.view` |  | ✓ | ✓ | ✓ |
+| `service_accounts.create` |  |  | ✓ | ✓ |
+| `service_accounts.rights.update` |  |  | ✓ | ✓ |
+| `service_accounts.archive` |  |  | ✓ | ✓ |
+| `api.request` |  | ✓ | ✓ | ✓ |
+| `playground.use` |  | ✓ | ✓ | ✓ |
+| `keys.own.create` |  | ✓ | ✓ | ✓ |
+| `keys.own.manage` |  | ✓ | ✓ | ✓ |
+| `keys.all.view` |  | ✓ | ✓ | ✓ |
+| `keys.all.manage` |  |  | ✓ | ✓ |
+| `keys.all.create` |  |  | ✓ | ✓ |
+| `service_accounts.keys.create` |  |  | ✓ | ✓ |
+| `keys.platform_access.grant` |  |  | ✓ | ✓ |
+| `security.key_policy.project.manage` |  |  | ✓ | ✓ |
+| `security.allowed_networks.project.manage` |  |  | ✓ | ✓ |
+| `models.view` | ✓ | ✓ | ✓ | ✓ |
+| `models.manage` |  | ✓ | ✓ | ✓ |
+| `tools.view` | ✓ | ✓ | ✓ | ✓ |
+| `tools.manage` |  | ✓ | ✓ | ✓ |
+| `tools.use` |  |  |  |  |
+| `limits.view` | ✓ | ✓ | ✓ | ✓ |
+| `limits.manage` |  |  | ✓ | ✓ |
+| `logs.metadata.view` | ✓ | ✓ | ✓ | ✓ |
+| `logs.content.view` |  |  | ✓ | ✓ |
+| `logs.export` |  |  | ✓ | ✓ |
+| `logs.feedback.manage` |  | ✓ | ✓ | ✓ |
+| `logs.content.manage` |  |  | ✓ | ✓ |
+| `sources.view` |  | ✓ | ✓ | ✓ |
+| `sources.manage` |  | ✓ | ✓ | ✓ |
+| `prompts.view` | ✓ | ✓ | ✓ | ✓ |
+| `prompts.manage` |  | ✓ | ✓ | ✓ |
+| `datasets.view` |  |  | ✓ | ✓ |
+| `datasets.manage` |  |  | ✓ | ✓ |
+| `datasets.logs.add` |  |  | ✓ | ✓ |
+| `evals.view` |  |  | ✓ | ✓ |
+| `evals.run` |  |  | ✓ | ✓ |
+| `usage.view` | ✓ | ✓ | ✓ | ✓ |
+| `costs.view` | ✓ | ✓ | ✓ | ✓ |
+| `project.audit_log.view` | ✓ |  | ✓ | ✓ |
+
+## Account rights by agent preset
+
+| Right | Observer | Builder | Operator | Full access |
+|---|:-:|:-:|:-:|:-:|
+| `account.view` | ✓ | ✓ | ✓ | ✓ |
+| `account.update` |  |  | ✓ | ✓ |
+| `account.keys.view` |  | ✓ | ✓ | ✓ |
+| `account.keys.manage` |  |  |  | ✓ |
+| `account.notifications.manage` |  |  | ✓ | ✓ |
+| `account.memberships.leave` |  |  |  | ✓ |
+
+## Instance presets for agents
+
+| Right | None | Read | Configure | Admin |
+|---|:-:|:-:|:-:|:-:|
+| `instance.system.view` |  | ✓ | ✓ | ✓ |
+| `instance.settings.manage` |  |  | ✓ | ✓ |
+| `instance.updates.manage` |  |  | ✓ | ✓ |
+| `instance.updates.apply` |  |  |  | ✓ |
+| `instance.users.view` |  | ✓ | ✓ | ✓ |
+| `instance.users.manage` |  |  |  | ✓ |
+| `instance.orgs.view` |  | ✓ | ✓ | ✓ |
+| `instance.orgs.manage` |  |  |  | ✓ |
+| `instance.audit_log.view` |  | ✓ | ✓ | ✓ |
+| `instance.audit_log.export` |  |  |  | ✓ |
+
+## Never given to agents
+
+`org.ownership.transfer`, `webhooks.manage`, `security.sso.manage`, `security.sso.require`
+
+## Organization rights that reach into every project
+
+| Organization right | Project rights |
+|---|---|
+| `projects.view.all` | `project.view` |
+| `projects.archive.any` | `project.view`, `project.archive` |

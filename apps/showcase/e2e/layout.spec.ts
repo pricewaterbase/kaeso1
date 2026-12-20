@@ -1,0 +1,212 @@
+import { expect, test } from "@playwright/test";
+import { componentPages, examplePages, growToContent, nextFrame, open } from "./support";
+
+const pages = [...componentPages, ...examplePages];
+
+test.describe("phone width", () => {
+  test.use({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
+  for (const path of pages) {
+    test(path, async ({ page }) => {
+      await open(page, path);
+      await growToContent(page, 390);
+      const found = await page.evaluate(() => {
+        const out: string[] = [];
+        const overflow = document.documentElement.scrollWidth - innerWidth;
+        if (overflow > 0) out.push(`the page scrolls sideways by ${overflow}px`);
+        for (const pane of document.querySelectorAll("[data-preview]")) {
+          const box = pane.getBoundingClientRect();
+          for (const el of pane.querySelectorAll(".pv-stage *")) {
+            const r = el.getBoundingClientRect();
+            if (!r.width || !r.height) continue;
+            const cs = getComputedStyle(el);
+            if (el.tagName === "INPUT" && (cs.opacity === "0" || r.width <= 2)) continue;
+            if (cs.position === "fixed") continue;
+            let scroller = el.parentElement;
+            let contained = false;
+            while (scroller && scroller !== pane) {
+              if (/(auto|scroll|hidden|clip)/.test(getComputedStyle(scroller).overflowX)) {
+                contained = true;
+                break;
+              }
+              scroller = scroller.parentElement;
+            }
+            if (contained) continue;
+            if (r.right > box.right + 1 || r.left < box.left - 1) {
+              out.push(
+                `${pane.id || "preview"}: ${el.tagName.toLowerCase()} "${(el.textContent ?? "").trim().slice(0, 32)}" spans ${Math.round(r.left - box.left)}–${Math.round(r.right - box.left)} of ${Math.round(box.width)}px`,
+              );
+              break;
+            }
+          }
+        }
+        return out;
+      });
+      expect(found).toEqual([]);
+    });
+  }
+});
+
+for (const reducedMotion of ["no-preference", "reduce"] as const) {
+  test.describe(`no resize loops with ${reducedMotion}`, () => {
+    test.use({ reducedMotion });
+    for (const path of pages) {
+      test(path, async ({ page }) => {
+        await page.addInitScript(() => {
+          Object.assign(window, { resizeLoops: 0 });
+          window.addEventListener("error", (event) => {
+            if (String(event.message).includes("ResizeObserver loop")) {
+              Object.assign(window, { resizeLoops: (window as unknown as { resizeLoops: number }).resizeLoops + 1 });
+            }
+          });
+        });
+        await open(page, path);
+        for (const width of [1024, 390, 1440]) {
+          await page.setViewportSize({ width, height: 900 });
+          await nextFrame(page);
+        }
+        const triggers = page.locator("main [aria-haspopup='dialog']:visible");
+        const popups = page.locator(":is([role=dialog], [role=alertdialog]):visible");
+        const count = Math.min(await triggers.count(), 6);
+        for (let i = 0; i < count; i++) {
+          const before = await popups.count();
+          await triggers.nth(i).click({ timeout: 5000 });
+          await expect.poll(() => popups.count()).toBeGreaterThan(before);
+          await page.keyboard.type("g");
+          await nextFrame(page);
+          await page.keyboard.press("Escape");
+          await page.keyboard.press("Escape");
+          await expect(popups).toHaveCount(before);
+        }
+        expect(await page.evaluate(() => (window as unknown as { resizeLoops: number }).resizeLoops)).toBe(0);
+      });
+    }
+  });
+}
+
+test("the home page counts the components the sidebar lists, each with its own page", async ({ page }) => {
+  await open(page, "/");
+  const listed = page.locator('nav[data-sidebar-root] a[href^="/components/"]');
+  await expect(page.locator("main h1")).toContainText(String(componentPages.length));
+  await expect(listed).toHaveCount(componentPages.length);
+});
+
+test("table rows keep their padding when text and links wrap, and one-line rows stay 40px, like DataTable's", async ({ page }) => {
+  await open(page, "/components/table/examples");
+  const rows = await page.locator("main table tbody tr").evaluateAll((trs) =>
+    trs.map((tr) => {
+      const cells = [...tr.querySelectorAll("td")];
+      return {
+        height: tr.getBoundingClientRect().height,
+        wraps: cells.some((td) => {
+          const range = document.createRange();
+          range.selectNodeContents(td);
+          return range.getBoundingClientRect().height > parseFloat(getComputedStyle(td).lineHeight) * 1.5;
+        }),
+        padding: cells.map((td) => {
+          const range = document.createRange();
+          range.selectNodeContents(td);
+          const text = range.getBoundingClientRect();
+          const box = td.getBoundingClientRect();
+          return Math.min(text.top - box.top, box.bottom - text.bottom);
+        }),
+      };
+    }),
+  );
+  expect(rows.some((r) => r.wraps)).toBe(true);
+  for (const row of rows) {
+    if (!row.wraps) expect(row.height).toBe(40);
+    for (const padding of row.padding) expect(padding).toBeGreaterThanOrEqual(10);
+  }
+  const links = await page
+    .locator("main table a")
+    .evaluateAll((as) => as.map((a) => ({ display: getComputedStyle(a).display, fragments: a.getClientRects().length })));
+  expect(links.every((l) => l.display === "inline")).toBe(true);
+  expect(links.some((l) => l.fragments > 1)).toBe(true);
+});
+
+test("an id that copies itself shows in full beside a settings row when the row has room", async ({ page }) => {
+  await open(page, "/components/settings-group/states");
+  const text = page.locator("main button.cursor-copy", { hasText: "org_01m5btmm86ee096rh834eenxs1" }).first().locator("span").first();
+  await expect(text).toBeVisible();
+  const { scroll, client } = await text.evaluate((el) => ({ scroll: el.scrollWidth, client: el.clientWidth }));
+  expect(scroll).toBeLessThanOrEqual(client);
+});
+
+test("a list row in a card keeps a third of its width for the title, and a long badge marked to shrink gives way", async ({ page }) => {
+  await open(page, "/components/list/states");
+  const row = page.getByRole("grid", { name: "Invitations, a long project" }).locator("[data-row]").first();
+  const sizes = await row.evaluate((el) => {
+    const cut = (e: Element) => (e as HTMLElement).scrollWidth > (e as HTMLElement).clientWidth + 1;
+    const byText = (text: string) => [...el.querySelectorAll<HTMLElement>("span")].find((s) => s.textContent === text && !s.querySelector("span"))!;
+    const box = el.getBoundingClientRect();
+    const title = byText("priya.raman@northwind.example");
+    const subtitle = byText("Invited by Ada Okafor · expires in 21 days");
+    const lineHeight = parseFloat(getComputedStyle(subtitle).lineHeight);
+    return {
+      titleCut: cut(title),
+      titleWidth: title.parentElement!.getBoundingClientRect().width / box.width,
+      subtitleLines: Math.round(subtitle.getBoundingClientRect().height / lineHeight),
+      memberCut: cut(byText("Member")),
+      projectCut: cut(byText("Checkout assistant · Developer with production keys")),
+      outside: [...el.querySelectorAll("*")].filter((e) => {
+        const r = e.getBoundingClientRect();
+        return r.width > 1 && (r.left < box.left - 1 || r.right > box.right + 1);
+      }).length,
+    };
+  });
+  expect(sizes.titleCut).toBe(false);
+  expect(sizes.titleWidth).toBeGreaterThanOrEqual(0.3);
+  expect(sizes.subtitleLines).toBeLessThanOrEqual(2);
+  expect(sizes.memberCut).toBe(false);
+  expect(sizes.projectCut).toBe(true);
+  expect(sizes.outside).toBe(0);
+});
+
+test("a page header keeps a page's name whole beside more tabs than fit, and cuts only a title that would squeeze the tabs", async ({ page }) => {
+  await open(page, "/components/page-header/states");
+  const header = (title: string) =>
+    page
+      .locator("main header")
+      .filter({ has: page.getByRole("heading", { name: title, exact: true }) })
+      .first();
+  const sizes = (title: string) =>
+    header(title).evaluate((el) => {
+      const text = el.querySelector("h1 > *, h2 > *") as HTMLElement;
+      const list = el.querySelector("[role=tablist]") as HTMLElement;
+      return { cut: text.scrollWidth > text.clientWidth, tabs: list.getBoundingClientRect().width, scrolls: list.scrollWidth > list.clientWidth };
+    });
+  const analytics = await sizes("Analytics");
+  expect(analytics.cut).toBe(false);
+  expect(analytics.scrolls).toBe(true);
+  const long = await sizes("Anfrageprotokolle für alle Projekte dieser Organisation");
+  expect(long.cut).toBe(true);
+  expect(long.tabs).toBeGreaterThanOrEqual(160);
+});
+
+test("a dashboard spreads its cells and its totals by its own width, not the window's, and keeps every title whole", async ({ page }) => {
+  await open(page, "/components/dashboard/examples");
+  const grid = page.getByRole("group", { name: "Usage in the period" }).first();
+  const at = async (width: number) => {
+    await grid.evaluate((el, w) => {
+      (el.parentElement as HTMLElement).style.width = `${w}px`;
+    }, width);
+    await nextFrame(page);
+    return grid.evaluate((el) => {
+      const columns = (e: Element) => getComputedStyle(e).gridTemplateColumns.split(" ").length;
+      const cells = [...el.querySelectorAll(":scope > section")];
+      return {
+        columns: columns(el),
+        tabs: columns(el.querySelector("[role=tablist]")!),
+        fullWidth: cells.filter((c) => Math.abs(c.getBoundingClientRect().width - el.getBoundingClientRect().width) < 1).length,
+        cells: cells.length,
+        cut: [...el.querySelectorAll<HTMLElement>("h2, h2 *")].filter((h) => h.scrollWidth > h.clientWidth + 1).map((h) => h.textContent),
+      };
+    });
+  };
+  const narrow = await at(700);
+  expect(narrow).toMatchObject({ columns: 1, tabs: 2, cut: [] });
+  expect(narrow.fullWidth).toBe(narrow.cells);
+  const wide = await at(1000);
+  expect(wide).toMatchObject({ columns: 12, tabs: 4, cut: [] });
+  expect(wide.fullWidth).toBeLessThan(wide.cells);
+});

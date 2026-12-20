@@ -1,0 +1,552 @@
+use axum::http::header::USER_AGENT;
+use axum::http::{HeaderMap, HeaderName};
+use serde::{Deserialize, Serialize};
+
+/// The session, prompt and agent a client app says a request belongs to, such as the ones Claude
+/// Code sends in its `x-claude-code-*` headers.
+#[derive(Clone, Debug, Default, PartialEq, Eq, Hash, Serialize, Deserialize)]
+pub struct ClientSession {
+    pub session: String,
+    pub prompt: Option<String>,
+    /// Absent for the session's main agent.
+    pub agent: Option<String>,
+    /// Absent unless the agent was started by another one.
+    pub parent_agent: Option<String>,
+    /// Such as `Explore` or `general-purpose`.
+    pub agent_type: Option<String>,
+    /// Such as `main`, `subagent`, `workflow`, `compaction` or `auxiliary`.
+    pub request_class: Option<String>,
+}
+
+/// The headers a client sends them in, one row per client.
+struct Headers {
+    session: HeaderName,
+    prompt: HeaderName,
+    agent: HeaderName,
+    parent_agent: HeaderName,
+    agent_type: HeaderName,
+    request_class: HeaderName,
+}
+
+// Every request reads these, so their names are built once rather than parsed per lookup.
+static CLIENTS: [Headers; 2] = [
+    // https://code.claude.com/docs/en/llm-gateway-protocol#request-headers
+    Headers {
+        session: HeaderName::from_static("x-claude-code-session-id"),
+        prompt: HeaderName::from_static("x-claude-code-prompt-id"),
+        agent: HeaderName::from_static("x-claude-code-agent-id"),
+        parent_agent: HeaderName::from_static("x-claude-code-parent-agent-id"),
+        agent_type: HeaderName::from_static("x-claude-code-agent-type"),
+        request_class: HeaderName::from_static("x-claude-code-request-class"),
+    },
+    Headers {
+        session: HeaderName::from_static("kaeso-session-id"),
+        prompt: HeaderName::from_static("kaeso-prompt-id"),
+        agent: HeaderName::from_static("kaeso-agent-id"),
+        parent_agent: HeaderName::from_static("kaeso-parent-agent-id"),
+        agent_type: HeaderName::from_static("kaeso-agent-type"),
+        request_class: HeaderName::from_static("kaeso-request-class"),
+    },
+];
+static OPENCODE_SESSION: HeaderName = HeaderName::from_static("x-opencode-session-id");
+static OPENCODE_PARENT: HeaderName = HeaderName::from_static("x-opencode-parent-session-id");
+static CODEX_SESSION: HeaderName = HeaderName::from_static("session-id");
+static CODEX_THREAD: HeaderName = HeaderName::from_static("thread-id");
+static CODEX_PARENT_THREAD: HeaderName = HeaderName::from_static("x-codex-parent-thread-id");
+static CODEX_TURN: HeaderName = HeaderName::from_static("x-codex-turn-metadata");
+
+fn header<'a>(headers: &'a HeaderMap, name: &HeaderName) -> Option<&'a str> {
+    headers.get(name).and_then(|v| v.to_str().ok())
+}
+
+const MAX_ID: usize = 128;
+const MAX_NAME: usize = 64;
+const MAX_CLASS: usize = 32;
+// Codex's turn metadata can list its workspaces; a larger header isn't read.
+const MAX_CODEX_METADATA: usize = 16 * 1024;
+
+#[derive(Deserialize)]
+struct CodexTurn {
+    turn_id: Option<String>,
+    root_turn_id: Option<String>,
+    agent_name: Option<String>,
+    request_kind: Option<String>,
+}
+
+impl ClientSession {
+    /// The client session the request's headers name, if any. A value that isn't one is left out
+    /// and never refuses the request: the headers belong to the client, which the app can't change.
+    pub fn from_headers(headers: &HeaderMap) -> Option<ClientSession> {
+        let get = |name: &HeaderName| header(headers, name);
+        CLIENTS
+            .iter()
+            .find_map(|h| {
+                ClientSession::new(
+                    get(&h.session)?,
+                    get(&h.prompt),
+                    get(&h.agent),
+                    get(&h.parent_agent),
+                    get(&h.agent_type),
+                    get(&h.request_class),
+                )
+            })
+            .or_else(|| Self::opencode(headers))
+            .or_else(|| Self::codex(headers))
+    }
+
+    // OpenCode 1 and 2 send their session's id with every request, and a subagent's session
+    // also the session that started it; that one is the session, the subagent its agent.
+    fn opencode(headers: &HeaderMap) -> Option<ClientSession> {
+        let get = |name: &HeaderName| header(headers, name);
+        let own = get(&OPENCODE_SESSION)?;
+        get(&OPENCODE_PARENT)
+            .filter(|parent| parent.trim() != own.trim())
+            .and_then(|parent| {
+                ClientSession::new(parent, None, Some(own), None, None, Some("subagent"))
+            })
+            .or_else(|| ClientSession::new(own, None, None, None, None, None))
+    }
+
+    // Codex sends its session in `session-id`, the thread of the agent that asks in
+    // `thread-id`, the thread that started it in `x-codex-parent-thread-id`, and in the JSON of
+    // `x-codex-turn-metadata` the user's turn (`root_turn_id` for a subagent's), the agent's path
+    // under `/root` and the kind of request (openai/codex `codex-rs/core/src/turn_metadata.rs`).
+    // `session-id` is a common name, so it counts only from Codex's own user agent.
+    fn codex(headers: &HeaderMap) -> Option<ClientSession> {
+        let get = |name: &HeaderName| header(headers, name);
+        get(&USER_AGENT).filter(|ua| ua.starts_with("codex_"))?;
+        let session = get(&CODEX_SESSION)?;
+        let turn = get(&CODEX_TURN)
+            .filter(|m| m.len() <= MAX_CODEX_METADATA)
+            .and_then(|m| serde_json::from_str::<CodexTurn>(m).ok());
+        let agent = get(&CODEX_THREAD).filter(|thread| thread.trim() != session.trim());
+        let (prompt, agent_type, kind) = match &turn {
+            Some(t) => (
+                t.root_turn_id.as_deref().or(t.turn_id.as_deref()),
+                t.agent_name
+                    .as_deref()
+                    .map(|n| n.strip_prefix("/root/").unwrap_or(n))
+                    .filter(|n| *n != "/root"),
+                t.request_kind.as_deref(),
+            ),
+            None => (None, None, None),
+        };
+        let class = match kind {
+            Some("turn") if agent.is_some() => Some("subagent"),
+            Some("turn") => Some("main"),
+            other => other,
+        };
+        ClientSession::new(
+            session,
+            prompt,
+            agent,
+            get(&CODEX_PARENT_THREAD).filter(|parent| parent.trim() != session.trim()),
+            agent_type,
+            class,
+        )
+    }
+
+    /// A client session from the values a client reported, without those that aren't valid;
+    /// `None` without a valid session id.
+    pub fn new(
+        session: &str,
+        prompt: Option<&str>,
+        agent: Option<&str>,
+        parent_agent: Option<&str>,
+        agent_type: Option<&str>,
+        request_class: Option<&str>,
+    ) -> Option<ClientSession> {
+        Some(ClientSession {
+            session: id(session)?,
+            prompt: prompt.and_then(id),
+            agent: agent.and_then(id),
+            parent_agent: parent_agent.and_then(id),
+            agent_type: agent_type.and_then(|t| text(t, MAX_NAME)),
+            request_class: request_class.and_then(class),
+        })
+    }
+}
+
+// Codex shows a gateway's own refusal from 0.178 on (openai/codex#66999); earlier ones read the
+// same error as a ChatGPT plan's limit. Its user agent names it and its version, as in
+// `codex_cli_rs/0.179.0 (Mac OS 26.1.0; arm64)` or `codex_exec/0.178.0 (…)`.
+const CODEX_SHOWS_GATEWAY_REFUSALS: (u64, u64) = (0, 178);
+
+pub fn error_reader(headers: &HeaderMap) -> kaeso_codecs::ErrorReader {
+    let version = headers
+        .get(axum::http::header::USER_AGENT)
+        .and_then(|v| v.to_str().ok())
+        .filter(|ua| ua.starts_with("codex_"))
+        .and_then(|ua| ua.split_once('/'))
+        .and_then(|(_, rest)| {
+            let mut parts = rest
+                .split(|c: char| !c.is_ascii_digit())
+                .map(str::parse::<u64>);
+            Some((parts.next()?.ok()?, parts.next()?.ok()?))
+        });
+    match version {
+        Some(v) if v >= CODEX_SHOWS_GATEWAY_REFUSALS => kaeso_codecs::ErrorReader::Codex,
+        _ => kaeso_codecs::ErrorReader::App,
+    }
+}
+
+/// Ids are opaque: Claude Code sends random UUIDs, and a teammate agent's id is built from its
+/// name, so any printable ASCII up to the limit is kept as sent.
+fn id(value: &str) -> Option<String> {
+    text(value, MAX_ID)
+}
+
+/// Whether a session, prompt or agent id could have been kept, so a filter by one can match.
+pub fn valid_id(value: &str) -> bool {
+    id(value).is_some_and(|v| v == value)
+}
+
+/// Whether a request class could have been kept.
+pub fn valid_class(value: &str) -> bool {
+    class(value).is_some_and(|v| v == value)
+}
+
+fn text(value: &str, max: usize) -> Option<String> {
+    let value = value.trim();
+    ((1..=max).contains(&value.len()) && value.bytes().all(|b| (0x20..=0x7e).contains(&b)))
+        .then(|| value.to_owned())
+}
+
+fn class(value: &str) -> Option<String> {
+    let value = value.trim();
+    ((1..=MAX_CLASS).contains(&value.len())
+        && value
+            .bytes()
+            .all(|b| b.is_ascii_lowercase() || b.is_ascii_digit() || matches!(b, b'_' | b'-')))
+    .then(|| value.to_owned())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use axum::http::HeaderValue;
+
+    fn headers(pairs: &[(&'static str, &[u8])]) -> HeaderMap {
+        let mut h = HeaderMap::new();
+        for (name, value) in pairs {
+            h.insert(*name, HeaderValue::from_bytes(value).unwrap());
+        }
+        h
+    }
+
+    #[test]
+    fn codex_from_0_178_reads_errors_its_own_way_and_everyone_else_as_apps() {
+        use kaeso_codecs::ErrorReader;
+        let ua = "codex_cli_rs/0.179.0 (Mac OS 26.1.0; arm64) Ghostty/1.2.3";
+        for codex in [
+            headers(&[
+                ("originator", b"codex_exec"),
+                ("user-agent", b"codex_exec/0.178.0 (Debian 13.0.0; x86_64)"),
+            ]),
+            headers(&[("user-agent", ua.as_bytes())]),
+            headers(&[("user-agent", b"codex_desktop/1.2.0")]),
+        ] {
+            assert_eq!(error_reader(&codex), ErrorReader::Codex);
+        }
+        for app in [
+            headers(&[]),
+            headers(&[
+                ("originator", b"codex_exec"),
+                ("user-agent", b"codex_exec/0.177.2 (Debian 13.0.0; x86_64)"),
+            ]),
+            headers(&[("originator", b"codex_exec")]),
+            headers(&[("user-agent", b"codex-proxy/1.0")]),
+            headers(&[("user-agent", b"CodexBar/3.1")]),
+            headers(&[("user-agent", b"claude-cli/2.1.353 (external, cli)")]),
+            headers(&[("user-agent", b"OpenAI/Python 2.8.1")]),
+            headers(&[("originator", b"\xff\xfe")]),
+        ] {
+            assert_eq!(error_reader(&app), ErrorReader::App);
+        }
+    }
+
+    const SESSION: &str = "1f0c6a44-8c1e-4f43-b3f4-2a8f6bd0a0e1";
+
+    #[test]
+    fn a_main_agent_turn_names_its_session_prompt_and_class() {
+        let h = headers(&[
+            ("x-claude-code-session-id", SESSION.as_bytes()),
+            (
+                "x-claude-code-prompt-id",
+                b"0d6a9f6e-5b7f-4a0e-9a3c-6f1e2b8d4c21",
+            ),
+            ("x-claude-code-request-class", b"main"),
+        ]);
+        assert_eq!(
+            ClientSession::from_headers(&h),
+            Some(ClientSession {
+                session: SESSION.to_owned(),
+                prompt: Some("0d6a9f6e-5b7f-4a0e-9a3c-6f1e2b8d4c21".to_owned()),
+                agent: None,
+                parent_agent: None,
+                agent_type: None,
+                request_class: Some("main".to_owned()),
+            })
+        );
+    }
+
+    #[test]
+    fn a_nested_subagent_names_itself_its_parent_and_its_type() {
+        let h = headers(&[
+            ("x-claude-code-session-id", SESSION.as_bytes()),
+            ("x-claude-code-agent-id", b"agent-7c2e"),
+            ("x-claude-code-parent-agent-id", b"agent-41b9"),
+            ("x-claude-code-agent-type", b"Explore"),
+            ("x-claude-code-request-class", b"subagent"),
+        ]);
+        let s = ClientSession::from_headers(&h).unwrap();
+        assert_eq!(s.agent.as_deref(), Some("agent-7c2e"));
+        assert_eq!(s.parent_agent.as_deref(), Some("agent-41b9"));
+        assert_eq!(s.agent_type.as_deref(), Some("Explore"));
+        assert_eq!(s.request_class.as_deref(), Some("subagent"));
+    }
+
+    #[test]
+    fn a_teammate_keeps_its_name_based_id() {
+        let h = headers(&[
+            ("x-claude-code-session-id", SESSION.as_bytes()),
+            ("x-claude-code-agent-id", b"team:reviewer@alpha"),
+        ]);
+        assert_eq!(
+            ClientSession::from_headers(&h).unwrap().agent.as_deref(),
+            Some("team:reviewer@alpha")
+        );
+    }
+
+    #[test]
+    fn without_a_session_nothing_is_kept() {
+        let h = headers(&[
+            ("x-claude-code-prompt-id", b"0d6a9f6e"),
+            ("x-claude-code-request-class", b"main"),
+        ]);
+        assert_eq!(ClientSession::from_headers(&h), None);
+        assert_eq!(ClientSession::from_headers(&HeaderMap::new()), None);
+    }
+
+    #[test]
+    fn values_that_are_not_ids_are_left_out_and_never_refuse_the_request() {
+        let long = "a".repeat(MAX_ID + 1);
+        let h = headers(&[
+            (
+                "x-claude-code-session-id",
+                format!("  {SESSION}  ").as_bytes(),
+            ),
+            ("x-claude-code-prompt-id", long.as_bytes()),
+            ("x-claude-code-agent-id", b"caf\xc3\xa9"),
+            ("x-claude-code-parent-agent-id", b"   "),
+            ("x-claude-code-agent-type", b"tab\there"),
+            ("x-claude-code-request-class", b"Main Turn"),
+        ]);
+        assert_eq!(
+            ClientSession::from_headers(&h),
+            Some(ClientSession {
+                session: SESSION.to_owned(),
+                ..ClientSession::default()
+            })
+        );
+        let h = headers(&[("x-claude-code-session-id", long.as_bytes())]);
+        assert_eq!(ClientSession::from_headers(&h), None);
+    }
+
+    #[test]
+    fn opencode_names_its_session_in_both_its_versions() {
+        for ua in [
+            "opencode/1.19.6 ai-sdk/provider-utils/4.0.23 runtime/bun/1.4.4",
+            "opencode/latest/2.4.6/cli",
+        ] {
+            let h = headers(&[
+                ("user-agent", ua.as_bytes()),
+                ("x-opencode-session-id", b"ses_d6f52909fffeX7FajsLlXsvVWb"),
+                ("x-session-affinity", b"ses_d6f52909fffeX7FajsLlXsvVWb"),
+            ]);
+            assert_eq!(
+                ClientSession::from_headers(&h),
+                Some(ClientSession {
+                    session: "ses_d6f52909fffeX7FajsLlXsvVWb".to_owned(),
+                    ..ClientSession::default()
+                })
+            );
+        }
+    }
+
+    #[test]
+    fn an_opencode_subagent_joins_the_session_that_started_it() {
+        let h = headers(&[
+            ("x-opencode-session-id", b"ses_child"),
+            ("x-opencode-parent-session-id", b"ses_parent"),
+        ]);
+        assert_eq!(
+            ClientSession::from_headers(&h),
+            Some(ClientSession {
+                session: "ses_parent".to_owned(),
+                agent: Some("ses_child".to_owned()),
+                request_class: Some("subagent".to_owned()),
+                ..ClientSession::default()
+            })
+        );
+        let own = headers(&[
+            ("x-opencode-session-id", b"ses_child"),
+            ("x-opencode-parent-session-id", b"   "),
+        ]);
+        assert_eq!(
+            ClientSession::from_headers(&own),
+            Some(ClientSession {
+                session: "ses_child".to_owned(),
+                ..ClientSession::default()
+            })
+        );
+    }
+
+    #[test]
+    fn any_harness_can_name_its_session_prompt_and_agents_in_kaesos_own_headers() {
+        let h = headers(&[
+            ("kaeso-session-id", b"run-2026-12-20-01"),
+            ("kaeso-prompt-id", b"step-4"),
+            ("kaeso-agent-id", b"planner-2"),
+            ("kaeso-parent-agent-id", b"planner"),
+            ("kaeso-agent-type", b"Planner"),
+            ("kaeso-request-class", b"subagent"),
+        ]);
+        assert_eq!(
+            ClientSession::from_headers(&h),
+            Some(ClientSession {
+                session: "run-2026-12-20-01".to_owned(),
+                prompt: Some("step-4".to_owned()),
+                agent: Some("planner-2".to_owned()),
+                parent_agent: Some("planner".to_owned()),
+                agent_type: Some("Planner".to_owned()),
+                request_class: Some("subagent".to_owned()),
+            })
+        );
+    }
+
+    const CODEX_UA: &[u8] = b"codex_cli_rs/0.179.0 (Mac OS 26.1.0; arm64) Ghostty/1.2.3";
+    const CODEX_SESSION: &[u8] = b"01a2904e-510f-7c40-ae42-2273cb9fdbbd";
+
+    #[test]
+    fn codex_names_its_session_the_users_turn_and_the_kind_of_request() {
+        let meta = r#"{"installation_id":"e5f0cb6f","session_id":"01a2904e-510f-7c40-ae42-2273cb9fdbbd","thread_id":"01a2904e-510f-7c40-ae42-2273cb9fdbbd","agent_name":"/root","turn_id":"01a2904e-515f-7123-9d65-46f84acf4a1d","request_kind":"turn","workspaces":{"/home/ada/src/checkout-api":{"latest_git_commit_hash":"1ac55a2","has_changes":true}},"root_turn_id":"01a2904e-515f-7123-9d65-46f84acf4a1d"}"#;
+        let h = headers(&[
+            ("user-agent", CODEX_UA),
+            ("session-id", CODEX_SESSION),
+            ("thread-id", CODEX_SESSION),
+            ("x-codex-turn-metadata", meta.as_bytes()),
+        ]);
+        assert_eq!(
+            ClientSession::from_headers(&h),
+            Some(ClientSession {
+                session: "01a2904e-510f-7c40-ae42-2273cb9fdbbd".to_owned(),
+                prompt: Some("01a2904e-515f-7123-9d65-46f84acf4a1d".to_owned()),
+                agent: None,
+                parent_agent: None,
+                agent_type: None,
+                request_class: Some("main".to_owned()),
+            })
+        );
+    }
+
+    #[test]
+    fn a_codex_subagent_names_its_thread_its_parent_its_name_and_the_users_turn() {
+        let meta = r#"{"agent_name":"/root/explorer","turn_id":"turn-sub-1","root_turn_id":"turn-user-1","request_kind":"turn"}"#;
+        let h = headers(&[
+            ("user-agent", CODEX_UA),
+            ("session-id", CODEX_SESSION),
+            ("thread-id", b"01a2905f-0000-7000-8000-00000000beef"),
+            ("x-codex-parent-thread-id", CODEX_SESSION),
+            ("x-codex-turn-metadata", meta.as_bytes()),
+        ]);
+        let s = ClientSession::from_headers(&h).unwrap();
+        assert_eq!(s.prompt.as_deref(), Some("turn-user-1"));
+        assert_eq!(
+            s.agent.as_deref(),
+            Some("01a2905f-0000-7000-8000-00000000beef")
+        );
+        assert_eq!(
+            s.parent_agent, None,
+            "its parent is the main thread, not an agent"
+        );
+        assert_eq!(s.agent_type.as_deref(), Some("explorer"));
+
+        let nested = headers(&[
+            ("user-agent", CODEX_UA),
+            ("session-id", CODEX_SESSION),
+            ("thread-id", b"01a2906a-0000-7000-8000-00000000cafe"),
+            (
+                "x-codex-parent-thread-id",
+                b"01a2905f-0000-7000-8000-00000000beef",
+            ),
+            ("x-codex-turn-metadata", meta.as_bytes()),
+        ]);
+        assert_eq!(
+            ClientSession::from_headers(&nested)
+                .unwrap()
+                .parent_agent
+                .as_deref(),
+            Some("01a2905f-0000-7000-8000-00000000beef")
+        );
+        assert_eq!(s.request_class.as_deref(), Some("subagent"));
+
+        let compaction = headers(&[
+            ("user-agent", CODEX_UA),
+            ("session-id", CODEX_SESSION),
+            ("x-codex-turn-metadata", br#"{"request_kind":"compaction"}"#),
+        ]);
+        assert_eq!(
+            ClientSession::from_headers(&compaction)
+                .unwrap()
+                .request_class
+                .as_deref(),
+            Some("compaction")
+        );
+    }
+
+    #[test]
+    fn a_session_id_counts_only_from_codex_and_bad_metadata_is_left_out() {
+        let other = headers(&[("user-agent", b"my-app/1.0"), ("session-id", CODEX_SESSION)]);
+        assert_eq!(ClientSession::from_headers(&other), None);
+        let huge = format!(
+            r#"{{"turn_id":"t","pad":"{}"}}"#,
+            "x".repeat(MAX_CODEX_METADATA)
+        );
+        for meta in [
+            b"not json".as_slice(),
+            huge.as_bytes(),
+            br#"{"turn_id": 7}"#,
+        ] {
+            let h = headers(&[
+                ("user-agent", CODEX_UA),
+                ("session-id", CODEX_SESSION),
+                ("x-codex-turn-metadata", meta),
+            ]);
+            assert_eq!(
+                ClientSession::from_headers(&h),
+                Some(ClientSession {
+                    session: "01a2904e-510f-7c40-ae42-2273cb9fdbbd".to_owned(),
+                    ..ClientSession::default()
+                })
+            );
+        }
+    }
+
+    #[test]
+    fn claude_codes_headers_win_over_the_others() {
+        let h = headers(&[
+            ("x-claude-code-session-id", SESSION.as_bytes()),
+            ("kaeso-session-id", b"other"),
+            ("x-opencode-session-id", b"ses_other"),
+        ]);
+        assert_eq!(ClientSession::from_headers(&h).unwrap().session, SESSION);
+    }
+
+    #[test]
+    fn an_id_may_be_as_long_as_the_limit() {
+        let longest = "b".repeat(MAX_ID);
+        let h = headers(&[("x-claude-code-session-id", longest.as_bytes())]);
+        assert_eq!(ClientSession::from_headers(&h).unwrap().session, longest);
+    }
+}

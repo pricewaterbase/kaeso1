@@ -1,0 +1,22 @@
+---
+source: crates/kaeso-mail/src/templates.rs
+expression: "format!(\"Subject: {}\\n\\n{}\", r.subject, r.text)"
+---
+Subject: Checkout used 80% of its monthly spend budget
+
+Checkout used 80% of its monthly spend budget
+
+Checkout has used 80% of its monthly spend budget of 50 USD.
+
+Organization: Acme
+Project: Checkout
+Applies to: The whole project
+Budget: 50 USD per month
+Used: 40 USD (80%)
+Resets: 1 Dec 2026, 00:00 UTC
+
+Open limits:
+https://kaeso.example.com/auth/magic-link#token=kGq3VbX9yZ2mN7pR4sT8uW1aC5dE6fH0jK
+
+-- 
+Sent by Kaeso at kaeso.example.com; turn alerts off in your account's notification settings.

@@ -1,0 +1,88 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT o.content_logging AS org_content, p.content_logging AS project_content, o.keep_media AS org_media, p.keep_media AS project_media, o.metadata_retention_days AS metadata_days, o.content_retention_days AS content_days FROM projects p JOIN organizations o ON o.id = p.org_id WHERE p.id = $1",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "org_content",
+        "type_info": "Bool",
+        "origin": {
+          "Table": {
+            "table": "organizations",
+            "name": "content_logging"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "project_content",
+        "type_info": "Bool",
+        "origin": {
+          "Table": {
+            "table": "projects",
+            "name": "content_logging"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "org_media",
+        "type_info": "Bool",
+        "origin": {
+          "Table": {
+            "table": "organizations",
+            "name": "keep_media"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "project_media",
+        "type_info": "Bool",
+        "origin": {
+          "Table": {
+            "table": "projects",
+            "name": "keep_media"
+          }
+        }
+      },
+      {
+        "ordinal": 4,
+        "name": "metadata_days",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "organizations",
+            "name": "metadata_retention_days"
+          }
+        }
+      },
+      {
+        "ordinal": 5,
+        "name": "content_days",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "organizations",
+            "name": "content_retention_days"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false
+    ]
+  },
+  "hash": "50aa803b7807fb54bc699e7ed7b46c20a9d9e35d3658f9698429afd5c37f8a54"
+}

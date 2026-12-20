@@ -1,0 +1,165 @@
+import { describe, expect, it, vi } from "vitest";
+import { render, screen } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { Switch } from "./switch.js";
+import { Segmented } from "../segmented/segmented.js";
+import { icons } from "../../icons/vocabulary.js";
+
+describe("Switch", () => {
+  it("toggles with a click and reports its state", async () => {
+    const onChange = vi.fn();
+    render(<Switch label="Send budget alerts" onCheckedChange={onChange} />);
+    const s = screen.getByRole("switch", { name: "Send budget alerts" });
+    expect(s).toHaveAttribute("aria-checked", "false");
+    await userEvent.click(s);
+    expect(onChange).toHaveBeenLastCalledWith(true);
+    expect(s).toHaveAttribute("aria-checked", "true");
+  });
+
+  it("with a disabled reason, stays focusable and doesn't change", async () => {
+    const onChange = vi.fn();
+    render(<Switch aria-label="Require single sign-on" disabled disabledReason="Connect an identity provider first" onCheckedChange={onChange} />);
+    const s = screen.getByRole("switch", { name: "Require single sign-on" });
+    expect(s).toHaveAttribute("aria-disabled", "true");
+    expect(s).not.toHaveAttribute("disabled");
+    await userEvent.click(s);
+    expect(onChange).not.toHaveBeenCalled();
+    expect(s).toHaveAttribute("aria-checked", "false");
+  });
+
+  it("keeps focus when it becomes disabled with a reason while focused", () => {
+    const { rerender } = render(<Switch aria-label="Require single sign-on" />);
+    const s = screen.getByRole("switch", { name: "Require single sign-on" });
+    s.focus();
+    rerender(<Switch aria-label="Require single sign-on" disabled disabledReason="Connect an identity provider first" />);
+    expect(document.activeElement).toBe(s);
+    expect(s).toHaveAttribute("aria-disabled", "true");
+    rerender(<Switch aria-label="Require single sign-on" />);
+    expect(document.activeElement).toBe(s);
+  });
+
+  it("moves its thumb by its own travel per size, not Tailwind's translate that Safari replays on hover", () => {
+    render(
+      <>
+        <Switch size="sm" aria-label="Small" defaultChecked />
+        <Switch size="md" aria-label="Medium" defaultChecked />
+        <Switch size="lg" aria-label="Large" defaultChecked />
+      </>,
+    );
+    const thumbs = ["Small", "Medium", "Large"].map((name) => screen.getByRole("switch", { name }).firstElementChild as HTMLElement);
+    expect(thumbs.map((t) => t.style.getPropertyValue("--k-thumb-travel"))).toEqual(["12px", "16px", "20px"]);
+    for (const t of thumbs) {
+      expect(t).toHaveClass("choice-thumb");
+      expect(t.className).not.toMatch(/translate-x/);
+    }
+  });
+});
+
+describe("Segmented", () => {
+  it("moves the selection with the arrow keys", async () => {
+    const onChange = vi.fn();
+    render(
+      <Segmented
+        aria-label="Period"
+        defaultValue="7d"
+        onValueChange={onChange}
+        options={[
+          { value: "24h", label: "24h" },
+          { value: "7d", label: "7d" },
+          { value: "30d", label: "30d" },
+        ]}
+      />,
+    );
+    screen.getByRole("radio", { name: "7d" }).focus();
+    await userEvent.keyboard("{ArrowRight}");
+    expect(onChange).toHaveBeenLastCalledWith("30d");
+  });
+
+  const PRESETS = [
+    { value: "observer", label: "Observer" },
+    { value: "builder", label: "Builder" },
+    { value: "operator", label: "Operator" },
+    { value: "full", label: "Full access" },
+  ];
+  const room = (width: number) => {
+    const radios = (el: HTMLElement) => [...(el.parentElement?.querySelectorAll('[role="radio"]') ?? [])];
+    return [
+      vi.spyOn(HTMLElement.prototype, "offsetWidth", "get").mockImplementation(function (this: HTMLElement) {
+        return this.getAttribute("role") === "radio" ? 80 : 0;
+      }),
+      vi.spyOn(HTMLElement.prototype, "offsetLeft", "get").mockImplementation(function (this: HTMLElement) {
+        return radios(this).indexOf(this) * 80;
+      }),
+      vi.spyOn(HTMLElement.prototype, "clientWidth", "get").mockImplementation(function (this: HTMLElement) {
+        return this.getAttribute("role") === "radiogroup" ? width : 0;
+      }),
+    ];
+  };
+
+  it("stays still when its options fit", () => {
+    const spies = room(320);
+    try {
+      render(<Segmented aria-label="Most an agent may do" defaultValue="full" options={PRESETS} />);
+      const group = screen.getByRole("radiogroup", { name: "Most an agent may do" });
+      expect(group).toHaveClass("max-w-full");
+      expect(group).not.toHaveClass("overflow-x-auto");
+      expect(group.scrollLeft).toBe(0);
+    } finally {
+      for (const s of spies) s.mockRestore();
+    }
+  });
+
+  it("scrolls sideways when its options are wider than the room, keeping the chosen one in view", async () => {
+    const spies = room(200);
+    try {
+      render(<Segmented aria-label="Most an agent may do" defaultValue="full" options={PRESETS} />);
+      const group = screen.getByRole("radiogroup", { name: "Most an agent may do" });
+      expect(group).toHaveClass("max-w-full", "overflow-x-auto", "overflow-y-hidden");
+      expect(group.scrollLeft).toBe(120);
+      await userEvent.click(screen.getByRole("radio", { name: "Observer" }));
+      expect(group.scrollLeft).toBe(0);
+      await userEvent.click(screen.getByRole("radio", { name: "Builder" }));
+      expect(group.scrollLeft).toBe(0);
+    } finally {
+      for (const s of spies) s.mockRestore();
+    }
+  });
+
+  it("names a segment by its label, and an icon-only one by its aria-label", () => {
+    render(
+      <Segmented
+        aria-label="View"
+        options={[
+          { value: "list", label: "List", "aria-label": "Show as a list" },
+          { value: "board", icon: icons.board, "aria-label": "Board" },
+        ]}
+      />,
+    );
+    expect(screen.getByRole("radio", { name: "List" })).not.toHaveAttribute("aria-label");
+    expect(screen.getByRole("radio", { name: "Board" })).toBeInTheDocument();
+  });
+
+  it("names a switch by its label alone and describes it with its description", async () => {
+    const onChange = vi.fn();
+    render(<Switch label="Send budget alerts" description="An email when spend passes 80% of the budget." onCheckedChange={onChange} />);
+    const control = screen.getByRole("switch", { name: "Send budget alerts" });
+    expect(control).toHaveAccessibleDescription("An email when spend passes 80% of the budget.");
+    await userEvent.click(screen.getByText("An email when spend passes 80% of the budget."));
+    expect(onChange).toHaveBeenCalledWith(true);
+  });
+
+  it("draws the track and thumb from the shared choice utilities, rung like a field and ink when on", () => {
+    render(
+      <>
+        <Switch aria-label="Require two-factor authentication" />
+        <Switch aria-label="No limit" defaultChecked />
+      </>,
+    );
+    for (const name of ["Require two-factor authentication", "No limit"]) {
+      const track = screen.getByRole("switch", { name });
+      expect(track).toHaveClass("choice-track", "focus-ring");
+      expect(track).toHaveAttribute("data-choice");
+      expect(track.firstElementChild).toHaveClass("choice-thumb");
+    }
+  });
+});

@@ -1,0 +1,288 @@
+name: kaeso-dev
+
+x-node: &node
+  image: node:24.24.0-alpine@sha256:deb5d6677935319519001805859a80efb24b45a7e9e291f574809f3b938eba6f
+  working_dir: /stack
+  profiles: [console]
+  volumes:
+    - ../apps/console/stack:/stack:ro
+
+services:
+  postgres:
+    image: postgres:18.7-alpine@sha256:8b91ad9fee480dd9c050dd82285299bd6922db2a7cf19afb00fdb936ec561ce5
+    environment:
+      POSTGRES_USER: kaeso
+      POSTGRES_PASSWORD: kaeso
+      POSTGRES_DB: kaeso
+    ports:
+      - 127.0.0.1:${KAESO_POSTGRES_PORT:-55432}:5432
+    volumes:
+      - postgres:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "kaeso"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+  clickhouse:
+    image: clickhouse/clickhouse-server:26.3.79.6-alpine@sha256:54ca961b1102d35fae7d226e7917efced0cdfc110b94a12ea44e3bc8812668ca
+    environment:
+      CLICKHOUSE_USER: kaeso
+      CLICKHOUSE_PASSWORD: kaeso
+      CLICKHOUSE_DB: kaeso
+      CLICKHOUSE_DEFAULT_ACCESS_MANAGEMENT: "1"
+    configs:
+      - source: clickhouse
+        target: /etc/clickhouse-server/config.d/kaeso.xml
+    ports:
+      - 127.0.0.1:${KAESO_CLICKHOUSE_PORT:-58123}:8123
+    volumes:
+      - clickhouse:/var/lib/clickhouse
+    ulimits:
+      nofile:
+        soft: 262144
+        hard: 262144
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:8123/ping"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+  valkey:
+    image: valkey/valkey:9.2.2-alpine@sha256:ae04a5023e8dcdcf6aee74542ca38e1e55769bad888e7b2fb99c232b6a63b21a
+    ports:
+      - 127.0.0.1:${KAESO_VALKEY_PORT:-56379}:6379
+    healthcheck:
+      test: ["CMD", "valkey-cli", "ping"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+  mail:
+    image: axllent/mailpit:v1.35.1@sha256:1f1a10999bb1ff72519f4d2693b1e08d878dd90f3beeb6abb5ecf1889f960721
+    ports:
+      - 127.0.0.1:${KAESO_MAIL_SMTP_PORT:-51025}:1025
+      - 127.0.0.1:${KAESO_MAIL_PORT:-58025}:8025
+
+  gateway:
+    image: ${KAESO_GATEWAY_IMAGE:-kaeso-gateway:dev}
+    build:
+      context: ..
+      dockerfile: deploy/gateway.Dockerfile
+      target: gateway
+    profiles: [console]
+    environment: &gateway-environment
+      KAESO_PUBLIC_URL: ${KAESO_PUBLIC_URL:-http://localhost:3000}
+      KAESO_POSTGRES_URL: postgres://kaeso:kaeso@postgres:5432/kaeso
+      KAESO_CLICKHOUSE_URL: http://kaeso:kaeso@clickhouse:8123
+      KAESO_VALKEY_URL: redis://valkey:6379
+      KAESO_MASTER_KEYS_FILE: /run/kaeso/master_keys
+      KAESO_MAIL_TRANSPORT: smtp
+      KAESO_SMTP_HOST: mail
+      KAESO_SMTP_PORT: "1025"
+      KAESO_SMTP_TLS: none
+      KAESO_SMTP_FROM: Kaeso <kaeso@localhost>
+      KAESO_KPMR_SYNC: "false"
+      KAESO_PROVIDERS_OPENAI_BASE_URL: http://provider:8080
+      KAESO_PROVIDERS_ANTHROPIC_BASE_URL: http://provider:8080
+      KAESO_PROVIDERS_XAI_BASE_URL: http://provider:8080
+      KAESO_PROVIDERS_TOGETHERAI_BASE_URL: http://provider:8080
+      KAESO_AUTH_OIDC_ALLOW_PRIVATE_NETWORKS: "true"
+      KAESO_CUSTOM_PROVIDERS_ALLOWED_NETWORKS: 10.0.0.0/8,172.16.0.0/12,192.168.0.0/16
+      KAESO_MCP_SERVERS_ALLOWED_NETWORKS: 10.0.0.0/8,172.16.0.0/12,192.168.0.0/16
+      KAESO_LOGS_FLUSH_INTERVAL: 500ms
+      KAESO_USAGE_REPORT: "off"
+      KAESO_FEEDBACK: "false"
+      KAESO_UPDATES_RELEASES_URL: http://releases:8080/repos/logicplanes/kaeso/releases
+      KAESO_UPDATER_URL: http://releases:8080/updater/
+      KAESO_UPDATER_TOKEN: development-updater-token-not-a-secret
+      KAESO_LOG_FORMAT: json
+      SSL_CERT_FILE: /run/accounts/ca.pem
+    ports:
+      - 127.0.0.1:${KAESO_GATEWAY_PORT:-18080}:8080
+    volumes:
+      - master-key:/run/kaeso:ro
+      - accounts-ca:/run/accounts:ro
+    depends_on:
+      master-key:
+        condition: service_completed_successfully
+      postgres:
+        condition: service_healthy
+      clickhouse:
+        condition: service_healthy
+      valkey:
+        condition: service_healthy
+      mail:
+        condition: service_started
+      provider:
+        condition: service_healthy
+      mcp:
+        condition: service_healthy
+      releases:
+        condition: service_healthy
+      accounts:
+        condition: service_healthy
+
+  sso-database:
+    image: postgres:18.7-alpine@sha256:8b91ad9fee480dd9c050dd82285299bd6922db2a7cf19afb00fdb936ec561ce5
+    profiles: [sso]
+    environment:
+      PGPASSWORD: kaeso
+    command:
+      - sh
+      - -c
+      - >-
+        n=0; until pg_isready -h postgres -U kaeso -d kaeso -q; do n=$$((n + 1)); [ $$n -lt 60 ] || exit 1; sleep 1; done;
+        psql -h postgres -U kaeso -d kaeso -tAc "SELECT 1 FROM pg_database WHERE datname = 'kaeso_sso'" | grep -q 1 || psql -h postgres -U kaeso -d kaeso -c "CREATE DATABASE kaeso_sso"
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  gateway-sso:
+    image: ${KAESO_GATEWAY_IMAGE:-kaeso-gateway:dev}
+    pull_policy: never
+    profiles: [sso]
+    environment:
+      <<: *gateway-environment
+      KAESO_PUBLIC_URL: ${KAESO_SSO_PUBLIC_URL:-http://localhost:3001}
+      KAESO_POSTGRES_URL: postgres://kaeso:kaeso@postgres:5432/kaeso_sso
+      KAESO_CLICKHOUSE_DATABASE: kaeso_sso
+      KAESO_VALKEY_KEY_PREFIX: "sso:"
+      KAESO_AUTH_PASSWORD: "false"
+      KAESO_AUTH_MAGIC_LINK: "false"
+      # It shares the mock releases with the gateway the console's updates suite drives.
+      KAESO_UPDATES_CHECK: "false"
+    ports:
+      - 127.0.0.1:${KAESO_SSO_GATEWAY_PORT:-18081}:8080
+    volumes:
+      - master-key:/run/kaeso:ro
+      - accounts-ca:/run/accounts:ro
+    depends_on:
+      gateway:
+        condition: service_healthy
+      sso-database:
+        condition: service_completed_successfully
+
+  master-key:
+    <<: *node
+    command: ["node", "master-key.mjs", "/run/kaeso/master_keys"]
+    volumes:
+      - ../apps/console/stack:/stack:ro
+      - master-key:/run/kaeso
+
+  provider:
+    <<: *node
+    command: ["node", "provider.mjs"]
+    environment:
+      PORT: "8080"
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:8080/healthz"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+  mcp:
+    <<: *node
+    command: ["node", "mcp.mjs"]
+    environment:
+      PORT: "8080"
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:8080/healthz"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+  releases:
+    <<: *node
+    command: ["node", "releases.mjs"]
+    environment:
+      PORT: "8080"
+      UPDATER_TOKEN: development-updater-token-not-a-secret
+    volumes:
+      - ../apps/console/stack:/stack:ro
+      - ../package.json:/version/package.json:ro
+    ports:
+      - 127.0.0.1:${KAESO_RELEASES_PORT:-18092}:8080
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:8080/healthz"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+  accounts:
+    <<: *node
+    command: ["node", "accounts.mjs"]
+    environment:
+      PORT: "8080"
+    volumes:
+      - ../apps/console/stack:/stack:ro
+      - accounts-ca:/run/accounts
+    ports:
+      - 127.0.0.1:${KAESO_ACCOUNTS_PORT:-18093}:8080
+    networks:
+      default:
+        aliases:
+          - auth.openai.com
+          - api.openai.com
+          - auth.x.ai
+          - api.x.ai
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:8080/healthz"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+  idp:
+    <<: *node
+    command: ["node", "idp.mjs"]
+    environment:
+      PORT: ${KAESO_IDP_PORT:-18091}
+      ISSUER: http://idp.localhost:${KAESO_IDP_PORT:-18091}
+    ports:
+      - 127.0.0.1:${KAESO_IDP_PORT:-18091}:${KAESO_IDP_PORT:-18091}
+    networks:
+      default:
+        aliases:
+          - idp.localhost
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:${KAESO_IDP_PORT:-18091}/healthz"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+configs:
+  # The same ClickHouse settings as deploy/compose.yaml.
+  clickhouse:
+    content: |
+      <clickhouse>
+          <!-- Kaeso reads none of ClickHouse's own diagnostics tables. Writing and merging them took most
+          of an idle install's CPU and half its memory, and they were kept forever. -->
+          <asynchronous_metric_log remove="1"/>
+          <metric_log remove="1"/>
+          <part_log remove="1"/>
+          <processors_profile_log remove="1"/>
+          <query_metric_log remove="1"/>
+          <query_thread_log remove="1"/>
+          <query_views_log remove="1"/>
+          <trace_log remove="1"/>
+          <text_log remove="1"/>
+          <latency_log remove="1"/>
+          <session_log remove="1"/>
+          <opentelemetry_span_log remove="1"/>
+          <asynchronous_insert_log remove="1"/>
+          <background_schedule_pool_log remove="1"/>
+          <blob_storage_log remove="1"/>
+          <!-- Kept for an operator's questions: queries for a week, errors for a month. -->
+          <query_log>
+              <ttl>event_date + INTERVAL 7 DAY DELETE</ttl>
+          </query_log>
+          <error_log>
+              <ttl>event_date + INTERVAL 30 DAY DELETE</ttl>
+          </error_log>
+      </clickhouse>
+
+volumes:
+  master-key:
+  accounts-ca:
+  postgres:
+  clickhouse:

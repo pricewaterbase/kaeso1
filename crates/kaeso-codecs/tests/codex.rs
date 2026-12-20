@@ -1,0 +1,2165 @@
+#![cfg(test)]
+
+use std::path::Path;
+use std::sync::Arc;
+
+use kaeso_codecs::openai_chat::ChatProfile;
+use kaeso_codecs::openai_responses::ResponsesProfile;
+use kaeso_codecs::sse::{SseItem, parse_all};
+use kaeso_codecs::{EgressCtx, EncodeCtx, HeaderList, dispatch};
+use kaeso_kpp::{DialectId, KppError, Request, RequestKind};
+use serde_json::{Value, json};
+
+const A: DialectId = DialectId::AnthropicMessages;
+const C: DialectId = DialectId::OpenAiChat;
+const R: DialectId = DialectId::OpenAiResponses;
+
+fn fixture(dialect: DialectId, path: &str) -> Vec<u8> {
+    let file = Path::new(env!("CARGO_MANIFEST_DIR"))
+        .join("fixtures")
+        .join(dialect.as_str())
+        .join(path);
+    std::fs::read(file).unwrap()
+}
+
+fn codex(name: &str) -> Value {
+    serde_json::from_slice(&fixture(R, &format!("requests/{name}.json"))).unwrap()
+}
+
+fn decode(body: &Value) -> Request {
+    let mut req = dispatch::decode_request(
+        R,
+        RequestKind::Generate,
+        &serde_json::to_vec(body).unwrap(),
+        &HeaderList::new(),
+    )
+    .unwrap();
+    if let Request::Generate(g) = &mut req {
+        g.sampling.max_output_tokens.get_or_insert(4096);
+    }
+    req
+}
+
+fn xai(req: &Request) -> EgressCtx {
+    EgressCtx::new(req)
+        .with_provider("xai")
+        .with_responses_profile(
+            ResponsesProfile::compatible("SpaceX")
+                .xai_web_search()
+                .xai_input_items()
+                .without_null_reasoning_content()
+                .without_openai_encrypted_reasoning(),
+        )
+}
+
+fn openai(req: &Request) -> EgressCtx {
+    EgressCtx::new(req)
+        .with_provider("openai")
+        .with_responses_profile(ResponsesProfile::OPENAI)
+}
+
+fn mistral(req: &Request) -> EgressCtx {
+    EgressCtx::new(req)
+        .with_provider("mistral")
+        .with_chat_profile(ChatProfile::compatible("Mistral").system_role())
+}
+
+fn sent_with(target: DialectId, req: &Request, mut ctx: EgressCtx) -> (Value, Vec<String>) {
+    let body = send(target, req, &mut ctx).unwrap_or_else(|e| panic!("{target}: {e}"));
+    (body, ctx.left_out)
+}
+
+fn texts(blocks: &Value) -> Vec<&str> {
+    blocks
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|b| b["text"].as_str().unwrap())
+        .collect()
+}
+
+fn roles(messages: &Value) -> Vec<&str> {
+    messages
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|m| m["role"].as_str().unwrap())
+        .collect()
+}
+
+fn send(target: DialectId, req: &Request, ctx: &mut EgressCtx) -> Result<Value, KppError> {
+    dispatch::check(target, req, ctx)?;
+    let enc = dispatch::encode_request(target, req, ctx)?;
+    Ok(serde_json::from_slice(&enc.body).unwrap())
+}
+
+fn tool_names(target: DialectId, body: &Value) -> Vec<String> {
+    body["tools"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|t| match target {
+            C => t["function"]["name"]
+                .as_str()
+                .unwrap_or_default()
+                .to_owned(),
+            _ => t["name"]
+                .as_str()
+                .or(t["type"].as_str())
+                .unwrap_or_default()
+                .to_owned(),
+        })
+        .collect()
+}
+
+fn renamed(bytes: &[u8], from: &str, to: &str) -> Vec<u8> {
+    String::from_utf8(bytes.to_vec())
+        .unwrap()
+        .replace(from, to)
+        .into_bytes()
+}
+
+fn reply_items(provider: DialectId, body: &[u8], app: &Arc<Request>, ctx: &EgressCtx) -> Value {
+    let reply = dispatch::decode_response(provider, 200, &HeaderList::new(), body, ctx).unwrap();
+    let out =
+        dispatch::encode_response(R, &reply, &EncodeCtx::for_request(Arc::clone(app))).unwrap();
+    serde_json::from_slice::<Value>(&out).unwrap()["output"].clone()
+}
+
+fn stream_events(
+    provider: DialectId,
+    bytes: &[u8],
+    app: &Arc<Request>,
+    ctx: &EgressCtx,
+) -> Vec<Value> {
+    let mut dec = dispatch::stream_decoder(provider, ctx).unwrap();
+    let mut events = dec.feed(bytes);
+    events.extend(dec.finish());
+    let mut enc = dispatch::stream_encoder(R, &EncodeCtx::for_request(Arc::clone(app))).unwrap();
+    let mut out = Vec::new();
+    for e in &events {
+        out.extend(enc.encode(e).unwrap());
+    }
+    out.extend(enc.finish().unwrap());
+    parse_all(&out)
+        .unwrap()
+        .into_iter()
+        .filter_map(|i| match i {
+            SseItem::Event(e) => serde_json::from_str(&e.data).ok(),
+            _ => None,
+        })
+        .collect()
+}
+
+fn calls(items: &[Value]) -> Vec<Value> {
+    items
+        .iter()
+        .filter(|i| i["type"] == "function_call")
+        .map(|i| json!({"name": i["name"], "namespace": i["namespace"]}))
+        .collect()
+}
+
+fn done_items(events: &[Value]) -> Vec<Value> {
+    events
+        .iter()
+        .filter(|e| e["type"] == "response.output_item.done")
+        .map(|e| e["item"].clone())
+        .collect()
+}
+
+#[test]
+fn namespace_tools_flatten_for_every_target_without_namespaces() {
+    let req = decode(&codex("codex-namespace-tools"));
+    let flat = [
+        "exec_command",
+        "multi_agent_v1__spawn_agent",
+        "multi_agent_v1__wait_agent",
+        "mcp__fake__echo",
+    ];
+    for (target, mut ctx) in [
+        (A, EgressCtx::new(&req)),
+        (C, EgressCtx::new(&req)),
+        (R, xai(&req)),
+    ] {
+        let sent = send(target, &req, &mut ctx).unwrap_or_else(|e| panic!("{target}: {e}"));
+        assert_eq!(&tool_names(target, &sent)[..4], flat, "{target}");
+        let text = sent.to_string();
+        assert!(!text.contains("namespace\""), "{target}: {sent}");
+        assert_eq!(
+            sent.get("client_metadata").is_some(),
+            target == R,
+            "only the same format keeps `client_metadata`: {target}"
+        );
+        let call = match target {
+            A => sent["messages"][2]["content"][0]["name"].clone(),
+            C => sent["messages"][3]["tool_calls"][0]["function"]["name"].clone(),
+            _ => sent["input"][2]["name"].clone(),
+        };
+        assert_eq!(call, "mcp__fake__echo", "{target}: {sent}");
+    }
+    let echo = match send(A, &req, &mut EgressCtx::new(&req)).unwrap()["tools"][3]["description"]
+        .as_str()
+    {
+        Some(d) => d.to_owned(),
+        None => panic!("the flattened tool has no description"),
+    };
+    assert_eq!(echo, "Tools in the mcp__fake namespace.\n\nEcho text back");
+}
+
+#[test]
+fn a_namespace_description_reaches_the_model_once() {
+    let req = decode(&codex("codex-namespace-tools"));
+    let spawn = "Spawn a sub-agent for a well-scoped task. Returns the spawned agent id plus the user-facing nickname when available.";
+    let wait = "Wait for agents to reach a final status. Completed statuses may include the agent's final message. Returns empty status when timed out. Once the agent reaches a final status, a notification message will be received containing the same completed status.";
+    for (target, mut ctx) in [
+        (A, EgressCtx::new(&req)),
+        (C, EgressCtx::new(&req)),
+        (R, xai(&req)),
+    ] {
+        let sent = send(target, &req, &mut ctx).unwrap_or_else(|e| panic!("{target}: {e}"));
+        let descriptions: Vec<Value> = sent["tools"].as_array().unwrap()[1..3]
+            .iter()
+            .map(|t| match target {
+                C => t["function"]["description"].clone(),
+                _ => t["description"].clone(),
+            })
+            .collect();
+        assert_eq!(
+            descriptions,
+            [
+                json!(format!(
+                    "Tools for spawning and managing sub-agents.\n\n{spawn}"
+                )),
+                json!(wait),
+            ],
+            "{target}"
+        );
+        assert_eq!(
+            sent.to_string()
+                .matches("Tools for spawning and managing sub-agents.")
+                .count(),
+            1,
+            "{target}: {sent}"
+        );
+    }
+}
+
+#[test]
+fn openai_keeps_namespaces_and_client_metadata() {
+    let body = codex("codex-namespace-tools");
+    let req = decode(&body);
+    let sent = send(R, &req, &mut openai(&req)).unwrap();
+    let mut want = body.clone();
+    want["max_output_tokens"] = json!(4096);
+    assert_eq!(sent, want);
+}
+
+#[test]
+fn namespaced_calls_come_back_with_their_namespace() {
+    let app = Arc::new(decode(&codex("codex-namespace-tools")));
+    let want = vec![json!({"name": "echo", "namespace": "mcp__fake"})];
+
+    let mut ctx = xai(&app);
+    send(R, &app, &mut ctx).unwrap();
+    let body = fixture(R, "providers/xai/responses/recorded-tools-function.json");
+    let body = renamed(&body, "\"get_current_weather\"", "\"mcp__fake__echo\"");
+    let items = reply_items(R, &body, &app, &ctx);
+    assert_eq!(calls(items.as_array().unwrap()), want, "xAI reply");
+    let sse = fixture(R, "providers/xai/streams/recorded-function-call-stream.sse");
+    let sse = renamed(&sse, "\"get_weather\"", "\"mcp__fake__echo\"");
+    let events = stream_events(R, &sse, &app, &ctx);
+    assert_eq!(calls(&done_items(&events)), want, "xAI stream");
+    let added: Vec<Value> = events
+        .iter()
+        .filter(|e| {
+            e["type"] == "response.output_item.added" && e["item"]["type"] == "function_call"
+        })
+        .map(|e| e["item"]["namespace"].clone())
+        .collect();
+    assert_eq!(added, vec![json!("mcp__fake")]);
+
+    let mut ctx = EgressCtx::new(&app).with_provider("anthropic");
+    send(A, &app, &mut ctx).unwrap();
+    let body = fixture(A, "responses/tools-single.json");
+    let body = renamed(&body, "\"get_weather\"", "\"mcp__fake__echo\"");
+    let items = reply_items(A, &body, &app, &ctx);
+    assert_eq!(calls(items.as_array().unwrap()), want, "Anthropic reply");
+    let sse = renamed(
+        &fixture(A, "streams/tools-single.sse"),
+        "\"get_weather\"",
+        "\"mcp__fake__echo\"",
+    );
+    let events = stream_events(A, &sse, &app, &ctx);
+    assert_eq!(calls(&done_items(&events)), want, "Anthropic stream");
+}
+
+#[test]
+fn calls_the_app_did_not_namespace_keep_their_name() {
+    let app = Arc::new(decode(&codex("codex-namespace-tools")));
+    let ctx = xai(&app);
+    let body = fixture(R, "providers/xai/responses/recorded-tools-function.json");
+    let items = reply_items(R, &body, &app, &ctx);
+    assert_eq!(
+        calls(items.as_array().unwrap()),
+        vec![json!({"name": "get_current_weather", "namespace": null})]
+    );
+}
+
+#[test]
+fn a_flattened_name_that_is_taken_is_refused() {
+    let mut body = codex("codex-namespace-tools");
+    body["tools"].as_array_mut().unwrap().push(json!({
+        "type": "function",
+        "name": "mcp__fake__echo",
+        "parameters": {"type": "object"},
+    }));
+    let req = decode(&body);
+    let e = send(A, &req, &mut EgressCtx::new(&req)).unwrap_err();
+    assert_eq!(e.unsupported_feature(), Some("namespace tool"));
+    assert_eq!(e.param.as_deref(), Some("tools[4]"));
+    assert!(e.message.contains("`mcp__fake__echo`"), "{}", e.message);
+    assert!(send(R, &req, &mut EgressCtx::new(&req)).is_ok());
+}
+
+#[test]
+fn namespaces_with_fields_kaeso_does_not_know_are_refused() {
+    let mut body = codex("codex-namespace-tools");
+    body["tools"][2]["defer_loading"] = json!(true);
+    let req = decode(&body);
+    let e = send(A, &req, &mut EgressCtx::new(&req)).unwrap_err();
+    assert_eq!(e.unsupported_feature(), Some("tools[2].defer_loading"));
+    assert_eq!(e.param.as_deref(), Some("tools[2].defer_loading"));
+    body["tools"][2]
+        .as_object_mut()
+        .unwrap()
+        .remove("defer_loading");
+    body["tools"][2]["tools"][0]["defer_loading"] = json!(true);
+    let req = decode(&body);
+    let e = send(A, &req, &mut EgressCtx::new(&req)).unwrap_err();
+    assert_eq!(e.param.as_deref(), Some("tools[2].tools[0].defer_loading"));
+    assert!(send(R, &req, &mut EgressCtx::new(&req)).is_ok());
+}
+
+#[test]
+fn hosted_web_search_becomes_anthropics_server_tool() {
+    let mut body = codex("codex-namespace-tools");
+    body["tools"][3] = json!({
+        "type": "web_search",
+        "external_web_access": true,
+        "search_context_size": "medium",
+        "filters": {"allowed_domains": ["docs.kaeso.app"]},
+        "user_location": {"type": "approximate", "city": "Berlin", "country": "DE", "region": null, "timezone": "Europe/Berlin"},
+    });
+    let req = decode(&body);
+    let sent = send(A, &req, &mut EgressCtx::new(&req)).unwrap();
+    assert_eq!(
+        sent["tools"][4],
+        json!({
+            "type": "web_search_20250305",
+            "name": "web_search",
+            "allowed_domains": ["docs.kaeso.app"],
+            "user_location": {"type": "approximate", "city": "Berlin", "country": "DE", "timezone": "Europe/Berlin"},
+        })
+    );
+}
+
+#[test]
+fn web_search_settings_claude_cannot_honour_are_refused() {
+    for (field, value, param) in [
+        (
+            "search_context_size",
+            json!("high"),
+            "tools[3].search_context_size",
+        ),
+        (
+            "filters",
+            json!({"blocked_domains": ["example.com"]}),
+            "tools[3].filters.blocked_domains",
+        ),
+        (
+            "user_location",
+            json!({"type": "exact"}),
+            "tools[3].user_location.type",
+        ),
+    ] {
+        let mut body = codex("codex-namespace-tools");
+        body["tools"][3][field] = value;
+        let req = decode(&body);
+        let e = send(A, &req, &mut EgressCtx::new(&req)).unwrap_err();
+        assert_eq!(e.param.as_deref(), Some(param), "{field}");
+        assert!(e.message.contains("Anthropic Messages"), "{}", e.message);
+    }
+    let mut body = codex("codex-namespace-tools");
+    body["tools"][3]["external_web_access"] = json!("yes");
+    let req = decode(&body);
+    let e = send(A, &req, &mut EgressCtx::new(&req)).unwrap_err();
+    assert_eq!(e.param.as_deref(), Some("tools[3].external_web_access"));
+    assert!(e.message.contains("`true` or `false`"), "{}", e.message);
+}
+
+#[test]
+fn a_cached_only_web_search_is_left_out_where_search_is_always_live() {
+    let mut body = codex("codex-developer-resume");
+    body["tools"][1]["external_web_access"] = json!(false);
+    let req = decode(&body);
+    for (target, ctx) in [(A, EgressCtx::new(&req)), (R, xai(&req))] {
+        let (sent, left_out) = sent_with(target, &req, ctx);
+        assert_eq!(tool_names(target, &sent), ["exec_command"], "{target}");
+        assert_eq!(left_out, ["tools[1]"], "{target}");
+    }
+    let (sent, left_out) = sent_with(R, &req, openai(&req));
+    assert_eq!(sent["tools"][1], body["tools"][1]);
+    assert!(left_out.is_empty());
+}
+
+#[test]
+fn every_hosted_search_type_is_treated_as_web_search() {
+    for ty in [
+        "web_search_preview",
+        "web_search_preview_2025_03_11",
+        "web_search_2025_08_26",
+    ] {
+        let mut body = codex("codex-developer-resume");
+        body["tools"][1] = json!({"type": ty, "search_context_size": "medium"});
+        let req = decode(&body);
+        let (sent, _) = sent_with(A, &req, EgressCtx::new(&req));
+        assert_eq!(sent["tools"][1]["type"], "web_search_20250305", "{ty}");
+        let (sent, _) = sent_with(R, &req, xai(&req));
+        assert_eq!(sent["tools"][1], json!({"type": "web_search"}), "{ty}");
+        let (sent, left_out) = sent_with(C, &req, mistral(&req));
+        assert_eq!(tool_names(C, &sent), ["exec_command"], "{ty}");
+        assert_eq!(left_out, ["tools[1]"], "{ty}");
+    }
+}
+
+#[test]
+fn image_results_are_left_out_for_claude_and_asked_of_xai() {
+    let mut body = codex("codex-developer-resume");
+    body["tools"][1]["search_content_types"] = json!(["text", "image"]);
+    let req = decode(&body);
+    let (sent, left_out) = sent_with(A, &req, EgressCtx::new(&req));
+    assert_eq!(
+        sent["tools"][1],
+        json!({"type": "web_search_20250305", "name": "web_search"})
+    );
+    assert_eq!(left_out, ["tools[1].search_content_types"]);
+    let (sent, left_out) = sent_with(R, &req, xai(&req));
+    assert_eq!(
+        sent["tools"][1],
+        json!({"type": "web_search", "enable_image_search": true})
+    );
+    assert!(left_out.is_empty());
+
+    body["tools"][1]["search_content_types"] = json!(["text"]);
+    let req = decode(&body);
+    assert!(sent_with(A, &req, EgressCtx::new(&req)).1.is_empty());
+}
+
+#[test]
+fn claudes_web_searches_reach_the_app_as_web_search_calls() {
+    let app = Arc::new(decode(&codex("codex-namespace-tools")));
+    let ctx = EgressCtx::new(&app).with_provider("anthropic");
+    let want = json!({
+        "id": "ws_kaeso_msg01R2R14PadDFvMb1xgawpzvm_1",
+        "type": "web_search_call",
+        "status": "completed",
+        "action": {"type": "search", "query": "claude shannon birth date"},
+    });
+    let items = reply_items(
+        A,
+        &fixture(A, "responses/web-search-server-tool.json"),
+        &app,
+        &ctx,
+    );
+    assert_eq!(items[1], want);
+    assert_eq!(items.as_array().unwrap().len(), 3, "{items}");
+
+    let events = stream_events(
+        A,
+        &fixture(A, "streams/web-search-server-tool.sse"),
+        &app,
+        &ctx,
+    );
+    let search: Vec<&str> = events
+        .iter()
+        .filter(|e| e["item_id"] == want["id"] || e["item"]["id"] == want["id"])
+        .map(|e| e["type"].as_str().unwrap())
+        .collect();
+    assert_eq!(
+        search,
+        [
+            "response.output_item.added",
+            "response.web_search_call.in_progress",
+            "response.web_search_call.searching",
+            "response.web_search_call.completed",
+            "response.output_item.done",
+        ]
+    );
+    assert_eq!(done_items(&events)[1], want);
+}
+
+#[test]
+fn a_search_without_results_stays_in_progress() {
+    let app = Arc::new(decode(&codex("codex-namespace-tools")));
+    let ctx = EgressCtx::new(&app).with_provider("anthropic");
+    let items = reply_items(A, &fixture(A, "responses/pause-turn.json"), &app, &ctx);
+    let statuses: Vec<&Value> = items
+        .as_array()
+        .unwrap()
+        .iter()
+        .filter(|i| i["type"] == "web_search_call")
+        .map(|i| &i["status"])
+        .collect();
+    assert_eq!(statuses, [&json!("completed"), &json!("in_progress")]);
+}
+
+#[test]
+fn earlier_web_searches_are_left_out_for_claude() {
+    let req = decode(&codex("codex-web-search-resume"));
+    let sent = send(A, &req, &mut EgressCtx::new(&req)).unwrap();
+    let turns: Vec<(&str, &str)> = sent["messages"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|m| {
+            (
+                m["role"].as_str().unwrap(),
+                m["content"][0]["text"].as_str().unwrap(),
+            )
+        })
+        .collect();
+    assert_eq!(
+        &turns[1..],
+        [
+            ("user", "When was Claude Shannon born?"),
+            ("assistant", "Claude Shannon was born on April 30, 1916."),
+            ("user", "And where?"),
+        ]
+    );
+}
+
+#[test]
+fn web_searches_kaeso_reported_are_left_out_for_openai_and_others_kept() {
+    let body = codex("codex-web-search-resume");
+    let req = decode(&body);
+    let sent = send(R, &req, &mut EgressCtx::new(&req)).unwrap();
+    assert_eq!(sent["input"][2], body["input"][2]);
+
+    let mut ours = body.clone();
+    ours["input"][2]["id"] = json!("ws_kaeso_msg01R2R14PadDFvMb1xgawpzvm_1");
+    let req = decode(&ours);
+    let (sent, left_out) = sent_with(R, &req, EgressCtx::new(&req));
+    assert_eq!(
+        left_out,
+        ["web_search_call ws_kaeso_msg01R2R14PadDFvMb1xgawpzvm_1"]
+    );
+    let types: Vec<&str> = sent["input"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|i| i["type"].as_str().unwrap())
+        .collect();
+    assert_eq!(types, ["message", "message", "message", "message"]);
+}
+
+fn decode_as(dialect: DialectId, body: &Value) -> Request {
+    dispatch::decode_request(
+        dialect,
+        RequestKind::Generate,
+        &serde_json::to_vec(body).unwrap(),
+        &HeaderList::new(),
+    )
+    .unwrap()
+}
+
+fn content_types(message: &Value) -> Vec<&str> {
+    message["content"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|b| b["type"].as_str().unwrap())
+        .collect()
+}
+
+#[test]
+fn leading_developer_messages_become_claudes_system_prompt() {
+    let body = codex("codex-developer-resume");
+    let req = decode(&body);
+    let Request::Generate(g) = &req else {
+        panic!("not a generation")
+    };
+    assert_eq!(
+        g.system.len(),
+        4,
+        "the decoder hoists items with an `id` too"
+    );
+    let (sent, _) = sent_with(A, &req, EgressCtx::new(&req));
+    let developer: Vec<&str> = body["input"].as_array().unwrap()[..2]
+        .iter()
+        .flat_map(|m| texts(&m["content"]))
+        .collect();
+    assert_eq!(texts(&sent["system"]), developer);
+    assert_eq!(
+        roles(&sent["messages"]),
+        ["user", "user", "assistant", "user"]
+    );
+}
+
+#[test]
+fn instructions_lead_the_hoisted_developer_messages() {
+    let mut body = codex("codex-developer-resume");
+    body["instructions"] = json!("Answer briefly.");
+    let req = decode(&body);
+    let (sent, _) = sent_with(A, &req, EgressCtx::new(&req));
+    let system = texts(&sent["system"]);
+    assert_eq!(system[0], "Answer briefly.");
+    assert_eq!(system[1], body["input"][0]["content"][0]["text"]);
+    assert_eq!(system.len(), 5);
+}
+
+#[test]
+fn openai_gets_codex_requests_unchanged() {
+    for name in ["codex-developer-resume", "codex-model-switch"] {
+        let body = codex(name);
+        let req = decode(&body);
+        let (sent, left_out) = sent_with(R, &req, openai(&req));
+        let mut want = body.clone();
+        want["max_output_tokens"] = json!(4096);
+        assert_eq!(sent, want, "{name}");
+        assert!(left_out.is_empty(), "{name}");
+    }
+}
+
+#[test]
+fn later_developer_messages_join_the_next_user_turn_for_claude() {
+    let body = codex("codex-model-switch");
+    let req = decode(&body);
+    let (sent, _) = sent_with(A, &req, EgressCtx::new(&req));
+    assert_eq!(texts(&sent["system"]).len(), 4);
+    assert!(!roles(&sent["messages"]).contains(&"system"), "{sent}");
+    let last = sent["messages"].as_array().unwrap().last().unwrap();
+    let text = texts(&last["content"]);
+    assert!(text[0].starts_with("<model_switch>"), "{text:?}");
+    assert!(text[1].starts_with("<collaboration_mode>"), "{text:?}");
+    assert_eq!(text[2], "What did you write? Reply with only it.");
+}
+
+#[test]
+fn a_later_developer_message_without_a_user_turn_after_it_follows_the_tool_results() {
+    let mut body = codex("codex-model-switch");
+    let input = body["input"].as_array_mut().unwrap();
+    let developer: Vec<Value> = input[12..14].to_vec();
+    input.truncate(11);
+    input.extend(developer);
+    let req = decode(&body);
+    let (sent, _) = sent_with(A, &req, EgressCtx::new(&req));
+    let last = sent["messages"].as_array().unwrap().last().unwrap();
+    assert_eq!(last["role"], "user");
+    assert_eq!(content_types(last), ["tool_result", "text", "text"]);
+
+    let mut body = codex("codex-developer-resume");
+    let input = body["input"].as_array_mut().unwrap();
+    input.pop();
+    input.push(json!({"type": "message", "role": "developer", "content": "Be brief."}));
+    let req = decode(&body);
+    let (sent, _) = sent_with(A, &req, EgressCtx::new(&req));
+    let last = sent["messages"].as_array().unwrap().last().unwrap();
+    assert_eq!(last["role"], "user");
+    assert_eq!(texts(&last["content"]), ["Be brief."]);
+}
+
+#[test]
+fn a_developer_message_before_a_final_assistant_message_keeps_it_a_prefill_for_claude() {
+    let body = json!({
+        "model": "m",
+        "input": [
+            {"role": "user", "content": "Write a haiku."},
+            {"role": "developer", "content": "Keep it under ten words."},
+            {"role": "assistant", "content": "Autumn"},
+        ],
+    });
+    let req = decode(&body);
+    let (sent, _) = sent_with(A, &req, EgressCtx::new(&req));
+    assert_eq!(roles(&sent["messages"]), ["user", "assistant"]);
+    assert_eq!(
+        texts(&sent["messages"][0]["content"]),
+        ["Write a haiku.", "Keep it under ten words."]
+    );
+}
+
+#[test]
+fn leading_developer_items_the_decoder_keeps_become_claudes_system_prompt() {
+    let body = json!({
+        "model": "m",
+        "input": [
+            {"type": "message", "role": "developer", "status": "completed", "content": "You are terse."},
+            {"role": "user", "content": "Hi"},
+        ],
+    });
+    let req = decode(&body);
+    let Request::Generate(g) = &req else {
+        panic!("not a generation")
+    };
+    assert!(
+        g.system.is_empty(),
+        "the decoder keeps an item with a `status`"
+    );
+    let (sent, _) = sent_with(A, &req, EgressCtx::new(&req));
+    assert_eq!(texts(&sent["system"]), ["You are terse."]);
+    assert_eq!(roles(&sent["messages"]), ["user"]);
+}
+
+#[test]
+fn chat_models_get_developer_messages_where_chat_completions_takes_them() {
+    let body = json!({
+        "model": "m",
+        "input": [
+            {"role": "user", "content": "List the files."},
+            {"type": "function_call", "call_id": "call_1", "name": "exec_command", "arguments": "{\"cmd\":\"ls\"}"},
+            {"role": "developer", "content": "Approvals are now off."},
+            {"type": "function_call_output", "call_id": "call_1", "output": "a.txt"},
+            {"role": "user", "content": "Thanks."},
+            {"role": "developer", "content": "Reply in one word."},
+        ],
+    });
+    let req = decode(&body);
+    let (sent, _) = sent_with(C, &req, mistral(&req));
+    assert_eq!(
+        roles(&sent["messages"]),
+        ["user", "assistant", "tool", "system", "user", "system"]
+    );
+    assert_eq!(sent["messages"][3]["content"], "Approvals are now off.");
+}
+
+#[test]
+fn a_developer_message_between_parallel_results_follows_the_last_result_for_chat_models() {
+    let body = codex("codex-developer-between-results");
+    let req = decode(&body);
+    let (sent, _) = sent_with(C, &req, mistral(&req));
+    let messages = sent["messages"].as_array().unwrap();
+    let tail: Vec<(&str, Option<&str>)> = messages[messages.len() - 5..]
+        .iter()
+        .map(|m| (m["role"].as_str().unwrap(), m["tool_call_id"].as_str()))
+        .collect();
+    assert_eq!(
+        tail,
+        [
+            ("tool", Some("toolu_01GtrXhD5GoEnUhCCW1fRitv")),
+            ("assistant", None),
+            ("tool", Some("toolu_016JRGCFdy7aegTehRXRsbmH")),
+            ("tool", Some("toolu_01HqEcvnD295JaWcncws9Yuh")),
+            ("system", None),
+        ]
+    );
+    let developer = &body["input"][10]["content"][0]["text"];
+    assert_eq!(messages.last().unwrap()["content"], *developer);
+}
+
+#[test]
+fn chat_system_messages_reach_claude_as_system_prompt_and_user_turn_text() {
+    let body = json!({
+        "model": "m",
+        "max_tokens": 1024,
+        "messages": [
+            {"role": "system", "content": "You are a coding assistant."},
+            {"role": "developer", "content": "Prefer small diffs."},
+            {"role": "user", "content": "Fix the bug."},
+            {"role": "assistant", "content": "Done."},
+            {"role": "system", "content": "Reminder: reply with a diff."},
+            {"role": "user", "content": "And the test?"},
+        ],
+    });
+    let req = decode_as(C, &body);
+    let (sent, _) = sent_with(A, &req, EgressCtx::new(&req));
+    assert_eq!(
+        texts(&sent["system"]),
+        ["You are a coding assistant.", "Prefer small diffs."]
+    );
+    assert_eq!(roles(&sent["messages"]), ["user", "assistant", "user"]);
+    assert_eq!(
+        texts(&sent["messages"][2]["content"]),
+        ["Reminder: reply with a diff.", "And the test?"]
+    );
+}
+
+#[test]
+fn anthropic_system_messages_stay_messages() {
+    let body = json!({
+        "model": "claude-sonnet-5-5",
+        "max_tokens": 1024,
+        "messages": [
+            {"role": "system", "content": "Be brief."},
+            {"role": "user", "content": "Hi"},
+            {"role": "assistant", "content": "Hello."},
+            {"role": "user", "content": "Bye"},
+            {"role": "system", "content": "Say goodbye."},
+        ],
+    });
+    let req = decode_as(A, &body);
+    let (sent, _) = sent_with(A, &req, EgressCtx::new(&req));
+    assert_eq!(sent, body);
+}
+
+#[test]
+fn chat_models_get_hoisted_developer_messages_as_their_system_prompt() {
+    let req = decode(&codex("codex-model-switch"));
+    let (sent, _) = sent_with(C, &req, mistral(&req));
+    let roles = roles(&sent["messages"]);
+    assert_eq!(roles[0], "system");
+    assert_eq!(
+        roles.iter().filter(|r| **r == "system").count(),
+        3,
+        "{roles:?}"
+    );
+}
+
+#[test]
+fn chat_models_get_codex_requests_without_hosted_web_search() {
+    let req = decode(&codex("codex-developer-resume"));
+    let (sent, left_out) = sent_with(C, &req, mistral(&req));
+    assert_eq!(tool_names(C, &sent), ["exec_command"]);
+    assert_eq!(left_out, ["tools[1]"]);
+
+    let body = codex("codex-web-search-resume");
+    let req = decode(&body);
+    let (sent, left_out) = sent_with(C, &req, mistral(&req));
+    assert!(!sent.to_string().contains("web_search"), "{sent}");
+    let search = format!(
+        "web_search_call {}",
+        body["input"][2]["id"].as_str().unwrap()
+    );
+    assert_eq!(left_out, ["tools[3]".to_owned(), search.clone()]);
+    let (_, left_out) = sent_with(A, &req, EgressCtx::new(&req));
+    assert_eq!(left_out, [search]);
+}
+
+#[test]
+fn chat_models_refuse_a_forced_hosted_web_search() {
+    let mut body = codex("codex-developer-resume");
+    body["tool_choice"] = json!({"type": "web_search"});
+    let req = decode(&body);
+    let e = send(C, &req, &mut mistral(&req)).unwrap_err();
+    assert_eq!(e.param.as_deref(), Some("tool_choice"), "{e}");
+}
+
+#[test]
+fn tool_settings_go_with_web_search_when_it_was_the_only_tool() {
+    let mut body = codex("codex-developer-resume");
+    body["tools"].as_array_mut().unwrap().remove(0);
+    let req = decode(&body);
+    let (sent, left_out) = sent_with(C, &req, mistral(&req));
+    for key in ["tools", "tool_choice", "parallel_tool_calls"] {
+        assert!(sent.get(key).is_none(), "{key}: {sent}");
+    }
+    assert_eq!(left_out, ["tools[0]", "tool_choice", "parallel_tool_calls"]);
+
+    for choice in [
+        json!("required"),
+        json!({"type": "function", "name": "exec_command"}),
+    ] {
+        body["tool_choice"] = choice;
+        let req = decode(&body);
+        let e = send(C, &req, &mut mistral(&req)).unwrap_err();
+        assert_eq!(e.unsupported_feature(), Some("tool_choice"));
+        assert_eq!(e.param.as_deref(), Some("tool_choice"));
+    }
+}
+
+#[test]
+fn a_tool_choice_that_asks_for_a_search_left_out_is_refused() {
+    for choice in [
+        json!({"type": "web_search"}),
+        json!({"type": "allowed_tools", "mode": "auto", "tools": [{"type": "web_search"}, {"type": "function", "name": "exec_command"}]}),
+    ] {
+        let mut body = codex("codex-developer-resume");
+        body["tools"][1]["external_web_access"] = json!(false);
+        body["tool_choice"] = choice;
+        let req = decode(&body);
+        for (target, mut ctx) in [
+            (R, xai(&req)),
+            (A, EgressCtx::new(&req)),
+            (C, mistral(&req)),
+        ] {
+            let e = send(target, &req, &mut ctx).unwrap_err();
+            assert_eq!(e.param.as_deref(), Some("tool_choice"), "{target}: {e}");
+        }
+    }
+}
+
+#[test]
+fn gpt_tool_history_reaches_claude_and_chat_models_as_tool_calls() {
+    let mut body = codex("codex-model-switch");
+    let script = body["input"][9]["input"].clone();
+    let action =
+        json!({"type": "exec", "command": ["cat", "proof.txt"], "env": {}, "timeout_ms": 10000});
+    body["input"].as_array_mut().unwrap().splice(
+        11..11,
+        [
+            json!({"type": "local_shell_call", "id": "lsh_1", "call_id": "call_shell_1", "status": "completed", "action": action}),
+            json!({"type": "function_call_output", "call_id": "call_shell_1", "output": "OK"}),
+        ],
+    );
+    let req = decode(&body);
+    let (sent, _) = sent_with(A, &req, EgressCtx::new(&req));
+    let blocks: Vec<&Value> = sent["messages"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .flat_map(|m| m["content"].as_array().unwrap())
+        .collect();
+    let uses: Vec<Value> = blocks
+        .iter()
+        .filter(|b| b["type"] == "tool_use" || b["type"] == "tool_result")
+        .map(|b| {
+            json!([
+                b["type"],
+                b["id"].as_str().or(b["tool_use_id"].as_str()),
+                b["name"]
+            ])
+        })
+        .collect();
+    assert_eq!(
+        uses,
+        [
+            json!(["tool_use", "call_8T8RbkBlHo4KilFkd28euzyo", "exec"]),
+            json!(["tool_result", "call_8T8RbkBlHo4KilFkd28euzyo", null]),
+            json!(["tool_use", "call_shell_1", "local_shell"]),
+            json!(["tool_result", "call_shell_1", null]),
+        ]
+    );
+    let exec = blocks.iter().find(|b| b["name"] == "exec").unwrap();
+    assert_eq!(exec["input"], json!({"input": script}));
+    let shell = blocks.iter().find(|b| b["name"] == "local_shell").unwrap();
+    assert_eq!(shell["input"], action);
+
+    let (sent, _) = sent_with(C, &req, mistral(&req));
+    let calls: Vec<(&str, &str)> = sent["messages"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .flat_map(|m| m["tool_calls"].as_array().into_iter().flatten())
+        .map(|c| {
+            (
+                c["id"].as_str().unwrap(),
+                c["function"]["name"].as_str().unwrap(),
+            )
+        })
+        .collect();
+    assert_eq!(
+        calls,
+        [
+            ("call_8T8RbkBlHo4KilFkd28euzyo", "exec"),
+            ("call_shell_1", "local_shell")
+        ]
+    );
+    assert!(!sent.to_string().contains("\"phase\""), "{sent}");
+}
+
+#[test]
+fn gpt_6_assistant_messages_with_a_phase_reach_every_target() {
+    let body = codex("codex-model-switch");
+    let req = decode(&body);
+    let (sent, _) = sent_with(A, &req, EgressCtx::new(&req));
+    let assistant: Vec<&str> = sent["messages"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .filter(|m| m["role"] == "assistant")
+        .flat_map(|m| m["content"].as_array().unwrap())
+        .filter_map(|b| b["text"].as_str())
+        .collect();
+    assert_eq!(assistant.len(), 3, "{sent}");
+    assert!(!sent.to_string().contains("phase"), "{sent}");
+    let (sent, _) = sent_with(C, &req, EgressCtx::new(&req));
+    assert!(!sent.to_string().contains("\"phase\""), "{sent}");
+    let (sent, _) = sent_with(R, &req, xai(&req));
+    assert_eq!(sent["input"][6]["phase"], "commentary");
+}
+
+#[test]
+fn verbosity_reaches_chat_models_that_take_it_and_is_left_out_elsewhere() {
+    let mut body = codex("codex-developer-resume");
+    body["tools"].as_array_mut().unwrap().pop();
+    body["text"] = json!({"verbosity": "low"});
+    let req = decode(&body);
+    let (sent, left_out) = sent_with(C, &req, EgressCtx::new(&req));
+    assert_eq!(sent["verbosity"], "low");
+    assert!(left_out.is_empty());
+    for (target, ctx) in [(C, mistral(&req)), (A, EgressCtx::new(&req))] {
+        let (sent, left_out) = sent_with(target, &req, ctx);
+        assert!(!sent.to_string().contains("verbosity"), "{target}: {sent}");
+        assert_eq!(left_out, ["text.verbosity"], "{target}");
+    }
+}
+
+#[test]
+fn a_codex_cache_key_is_left_out_for_a_chat_provider_without_one() {
+    let req = decode(&codex("codex-developer-resume"));
+    let (sent, left_out) = sent_with(C, &req, mistral(&req));
+    assert_eq!(
+        sent["prompt_cache_key"],
+        "019a0e5b-7c06-7000-8000-000000000006"
+    );
+    assert!(
+        !left_out.iter().any(|l| l == "prompt_cache_key"),
+        "{left_out:?}"
+    );
+    let groq = EgressCtx::new(&req)
+        .with_provider("groq")
+        .with_chat_profile(ChatProfile::compatible("Groq").without_cache_key());
+    let (sent, left_out) = sent_with(C, &req, groq);
+    assert!(sent.get("prompt_cache_key").is_none(), "{sent}");
+    assert!(
+        left_out.iter().any(|l| l == "prompt_cache_key"),
+        "{left_out:?}"
+    );
+}
+
+#[test]
+fn codexs_parallel_tool_calls_is_left_out_where_the_provider_refuses_the_field() {
+    let mut body = codex("codex-developer-resume");
+    assert_eq!(body["parallel_tool_calls"], true);
+    let moonshot = |req: &Request| {
+        EgressCtx::new(req)
+            .with_provider("moonshotai")
+            .with_chat_profile(
+                ChatProfile::compatible("Moonshot").refusing(&["parallel_tool_calls"]),
+            )
+    };
+    let req = decode(&body);
+    let (sent, left_out) = sent_with(C, &req, moonshot(&req));
+    assert!(sent.get("parallel_tool_calls").is_none(), "{sent}");
+    assert!(
+        left_out.iter().any(|l| l == "parallel_tool_calls"),
+        "{left_out:?}"
+    );
+    let (sent, _) = sent_with(C, &req, mistral(&req));
+    assert_eq!(sent["parallel_tool_calls"], true);
+    body["parallel_tool_calls"] = json!(false);
+    let req = decode(&body);
+    let err = send(C, &req, &mut moonshot(&req)).unwrap_err();
+    assert_eq!(err.param.as_deref(), Some("parallel_tool_calls"));
+}
+
+#[test]
+fn xai_gets_its_own_web_search_fields() {
+    let mut body = codex("codex-developer-resume");
+    body["tools"][1] = json!({
+        "type": "web_search",
+        "external_web_access": true,
+        "search_context_size": "medium",
+        "filters": {"allowed_domains": ["docs.kaeso.app"]},
+        "enable_image_understanding": true,
+    });
+    let req = decode(&body);
+    let (sent, _) = sent_with(R, &req, xai(&req));
+    assert_eq!(
+        sent["tools"][1],
+        json!({
+            "type": "web_search",
+            "filters": {"allowed_domains": ["docs.kaeso.app"]},
+            "enable_image_understanding": true,
+        })
+    );
+    let (sent, _) = sent_with(R, &req, openai(&req));
+    assert_eq!(sent["tools"][1], body["tools"][1]);
+}
+
+#[test]
+fn web_search_fields_xai_has_no_equivalent_for_are_refused() {
+    for (field, value, param) in [
+        (
+            "search_context_size",
+            json!("high"),
+            "tools[1].search_context_size",
+        ),
+        (
+            "user_location",
+            json!({"type": "approximate", "city": "Berlin"}),
+            "tools[1].user_location",
+        ),
+        (
+            "filters",
+            json!({"allowed_domains": ["a.example", "b.example", "c.example", "d.example", "e.example", "f.example"]}),
+            "tools[1].filters.allowed_domains",
+        ),
+        (
+            "filters",
+            json!({"allowed_domains": ["a.example"], "excluded_domains": ["b.example"]}),
+            "tools[1].filters",
+        ),
+    ] {
+        let mut body = codex("codex-developer-resume");
+        body["tools"][1][field] = value;
+        let req = decode(&body);
+        let e = send(R, &req, &mut xai(&req)).unwrap_err();
+        assert_eq!(e.param.as_deref(), Some(param), "{field}: {e}");
+        assert!(e.message.contains("SpaceX"), "{}", e.message);
+    }
+}
+
+#[test]
+fn xai_gets_a_gpt_thread_without_openais_encrypted_reasoning() {
+    let refused = codex("reasoning-encrypted");
+    let gpt_reasoning = refused["input"][1].clone();
+    let mut body = codex("codex-model-switch");
+    body["input"]
+        .as_array_mut()
+        .unwrap()
+        .insert(6, gpt_reasoning.clone());
+    let req = decode(&body);
+
+    let (sent, _) = sent_with(R, &req, xai(&req));
+    let without = decode(&codex("codex-model-switch"));
+    assert_eq!(sent, sent_with(R, &without, xai(&without)).0);
+    let (sent, _) = sent_with(R, &req, openai(&req));
+    assert_eq!(sent["input"][6], gpt_reasoning);
+
+    let req = decode(&refused);
+    let (sent, _) = sent_with(R, &req, xai(&req));
+    assert_eq!(
+        sent["input"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .map(|i| i["type"].as_str().unwrap_or("message"))
+            .collect::<Vec<_>>(),
+        ["message", "function_call", "function_call_output"]
+    );
+}
+
+#[test]
+fn custom_responses_providers_get_requests_as_openai_does_but_without_namespaces() {
+    let body = codex("codex-namespace-tools");
+    let req = decode(&body);
+    let ctx = EgressCtx::new(&req).with_responses_profile(ResponsesProfile::compatible("OpenAI"));
+    let (sent, _) = sent_with(R, &req, ctx);
+    let search = sent["tools"].as_array().unwrap().last().unwrap();
+    assert_eq!(search, &body["tools"][3]);
+    assert!(!sent.to_string().contains("\"namespace\""), "{sent}");
+
+    let ctx = EgressCtx::new(&req)
+        .with_responses_profile(ResponsesProfile::compatible("OpenAI"))
+        .with_tool_namespaces(true);
+    let (sent, _) = sent_with(R, &req, ctx);
+    assert_eq!(
+        sent["tools"][1], body["tools"][1],
+        "the request's own setting wins"
+    );
+}
+
+#[test]
+fn every_tool_left_out_has_a_row_on_the_cross_format_page() {
+    for language in ["en", "de", "zh-CN"] {
+        let page = std::fs::read_to_string(format!(
+            "{}/../../apps/docs/content/{language}/development/kpp/cross-format.md",
+            env!("CARGO_MANIFEST_DIR")
+        ))
+        .unwrap();
+        let rows: Vec<&str> = page.lines().filter(|l| l.starts_with("| `")).collect();
+        for (origin, tool, target, _) in kaeso_codecs::cross::TOOLS_LEFT_OUT {
+            let cells = [
+                format!("`{tool}`"),
+                format!("`{}`", origin.as_str()),
+                format!("`{}`", target.as_str()),
+            ];
+            assert!(
+                rows.iter()
+                    .any(|r| cells.iter().all(|c| r.contains(c.as_str()))),
+                "{language}: no row for {tool} from {origin} to {target}"
+            );
+        }
+    }
+}
+
+#[test]
+fn xai_gets_codexs_second_turn_as_the_request_it_answered() {
+    let xai_fixture = |path: &str| -> Value {
+        serde_json::from_slice(&fixture(R, &format!("providers/xai/{path}"))).unwrap()
+    };
+    let app = Arc::new(decode_as(R, &xai_fixture("requests/codex-turn-one.json")));
+    let reply = reply_items(
+        R,
+        &fixture(R, "providers/xai/responses/recorded-codex-turn-one.json"),
+        &app,
+        &xai(&app),
+    );
+    let codex = xai_fixture("requests/codex-turn-two-null-content.json");
+    assert_eq!(
+        reply[0]["encrypted_content"], codex["input"][4]["encrypted_content"],
+        "Codex sends back the reasoning item it received"
+    );
+    let req = decode_as(R, &codex);
+    let (sent, left_out) = sent_with(R, &req, xai(&req));
+    assert_eq!(sent, xai_fixture("requests/codex-turn-two.json"));
+    assert!(left_out.is_empty());
+}
+
+#[test]
+fn claude_gets_excluded_domains_as_blocked_domains_and_no_image_options() {
+    let mut body = codex("codex-developer-resume");
+    body["tools"][1] = json!({
+        "type": "web_search",
+        "filters": {"allowed_domains": [], "excluded_domains": ["spam.example"]},
+        "enable_image_understanding": true,
+        "enable_image_search": false,
+    });
+    let req = decode(&body);
+    let (sent, left_out) = sent_with(A, &req, EgressCtx::new(&req));
+    assert_eq!(
+        sent["tools"][1],
+        json!({"type": "web_search_20250305", "name": "web_search", "blocked_domains": ["spam.example"]})
+    );
+    assert_eq!(left_out, ["tools[1].enable_image_understanding"]);
+
+    body["tools"][1]["filters"]["allowed_domains"] = json!(["docs.kaeso.app"]);
+    let req = decode(&body);
+    let e = send(A, &req, &mut EgressCtx::new(&req)).unwrap_err();
+    assert_eq!(e.param.as_deref(), Some("tools[1].filters"), "{e}");
+}
+
+#[test]
+fn only_documented_verbosity_values_cross_formats() {
+    let mut body = codex("codex-developer-resume");
+    body["tools"].as_array_mut().unwrap().pop();
+    body["text"] = json!({"verbosity": "loud"});
+    let req = decode(&body);
+    for (target, mut ctx) in [
+        (A, EgressCtx::new(&req)),
+        (C, EgressCtx::new(&req)),
+        (C, mistral(&req)),
+    ] {
+        let e = send(target, &req, &mut ctx).unwrap_err();
+        assert_eq!(
+            e.unsupported_feature(),
+            Some("text.verbosity"),
+            "{target}: {e}"
+        );
+    }
+}
+
+fn xai_request(name: &str) -> Value {
+    serde_json::from_slice(&fixture(R, &format!("providers/xai/requests/{name}.json"))).unwrap()
+}
+
+fn items(sent: &Value) -> Vec<(String, String)> {
+    sent["input"]
+        .as_array()
+        .into_iter()
+        .flatten()
+        .map(|i| {
+            (
+                i["type"].as_str().unwrap_or("message").to_owned(),
+                i["role"].as_str().unwrap_or_default().to_owned(),
+            )
+        })
+        .collect()
+}
+
+#[test]
+fn xai_gets_a_codex_subagents_task_as_a_user_message() {
+    let body = xai_request("codex-multi-agent");
+    let req = decode_as(R, &body);
+    let mut ctx = xai(&req);
+    let sent = send(R, &req, &mut ctx).unwrap();
+    let wire = sent.to_string();
+    assert!(
+        !wire.contains("agent_message") && !wire.contains("encrypted_content\":\"Trace"),
+        "{sent}"
+    );
+    let task = sent["input"].as_array().unwrap().last().unwrap();
+    assert_eq!(
+        items(&json!({ "input": [task] })),
+        [("message".to_owned(), "user".to_owned())],
+        "{task}"
+    );
+    let text = task["content"]
+        .as_str()
+        .or(task["content"][0]["text"].as_str())
+        .unwrap();
+    assert!(
+        text.starts_with("Message Type: NEW_TASK\nTask name: /root/request_path\nSender: /root"),
+        "{text}"
+    );
+    assert!(
+        text.ends_with(
+            "Trace how a request moves through the Kaeso gateway, read-only. Name the files."
+        ),
+        "{text}"
+    );
+    assert_eq!(
+        ctx.adapted,
+        ["agent message amsg_01a188a5-ab91-72a2-b8ce-f9e63128b6d1"]
+    );
+}
+
+#[test]
+fn xai_gets_the_root_agents_own_agent_messages_as_its_own() {
+    let body = xai_request("codex-multi-agent-root");
+    let req = decode_as(R, &body);
+    let (sent, _) = sent_with(R, &req, xai(&req));
+    let tail: Vec<(String, String)> = items(&sent).into_iter().rev().take(2).collect();
+    assert_eq!(
+        tail,
+        [
+            ("message".to_owned(), "user".to_owned()),
+            ("message".to_owned(), "assistant".to_owned())
+        ],
+        "the subagent's answer is a user message; the root's task to it is the root's own: {sent}"
+    );
+    let input = sent["input"].as_array().unwrap();
+    let own = &input[input.len() - 2];
+    let text = own["content"]
+        .as_str()
+        .or(own["content"][0]["text"].as_str())
+        .unwrap();
+    assert!(text.starts_with("Message Type: NEW_TASK"), "{own}");
+}
+
+#[test]
+fn openai_gets_codex_agent_messages_as_sent() {
+    for name in ["codex-multi-agent", "codex-multi-agent-root"] {
+        let body = xai_request(name);
+        let req = decode_as(R, &body);
+        let (sent, left_out) = sent_with(R, &req, openai(&req));
+        assert_eq!(sent["input"], body["input"], "{name}");
+        assert!(left_out.is_empty(), "{name}");
+    }
+}
+
+#[test]
+fn every_other_provider_gets_codex_agent_messages_as_messages() {
+    let body = xai_request("codex-multi-agent-root");
+    let req = decode(&body);
+    let (sent, _) = sent_with(A, &req, EgressCtx::new(&req));
+    assert!(!sent.to_string().contains("agent_message"), "{sent}");
+    assert_eq!(roles(&sent["messages"]).last(), Some(&"user"), "{sent}");
+    let (sent, _) = sent_with(C, &req, mistral(&req));
+    assert!(!sent.to_string().contains("agent_message"), "{sent}");
+    let ctx = EgressCtx::new(&req).with_responses_profile(ResponsesProfile::compatible("Groq"));
+    let (sent, _) = sent_with(R, &req, ctx);
+    assert!(!sent.to_string().contains("agent_message"), "{sent}");
+}
+
+#[test]
+fn xai_is_refused_input_items_it_doesnt_take_before_they_are_sent() {
+    let mut body = xai_request("codex-multi-agent");
+    body["input"]
+        .as_array_mut()
+        .unwrap()
+        .push(json!({"type": "item_reference", "id": "msg_earlier"}));
+    let req = decode_as(R, &body);
+    let e = send(R, &req, &mut xai(&req)).unwrap_err();
+    assert!(
+        e.message.contains("SpaceX") && e.message.contains("`item_reference`"),
+        "{e}"
+    );
+    assert_eq!(e.param.as_deref(), Some("input"));
+    assert!(send(R, &req, &mut openai(&req)).is_ok());
+
+    let mut body = xai_request("codex-multi-agent");
+    let action = json!({"type": "exec", "command": ["ls"], "env": {}});
+    body["input"].as_array_mut().unwrap().extend([
+        json!({"type": "local_shell_call", "id": "lsh_1", "call_id": "call_shell_1", "status": "completed", "action": action}),
+        json!({"type": "local_shell_call_output", "id": "call_shell_1", "output": "crates"}),
+    ]);
+    let req = decode_as(R, &body);
+    let (sent, _) = sent_with(R, &req, xai(&req));
+    let kinds: Vec<String> = items(&sent).into_iter().map(|(t, _)| t).collect();
+    assert_eq!(
+        kinds[kinds.len() - 2..],
+        ["function_call", "function_call_output"],
+        "{sent}"
+    );
+}
+
+#[test]
+fn every_xai_fixture_reaches_xai_with_item_types_it_takes() {
+    let dir = Path::new(env!("CARGO_MANIFEST_DIR")).join("fixtures/openai_responses");
+    let mut files: Vec<std::path::PathBuf> = std::fs::read_dir(dir.join("requests"))
+        .unwrap()
+        .chain(std::fs::read_dir(dir.join("providers/xai/requests")).unwrap())
+        .map(|e| e.unwrap().path())
+        .filter(|p| p.extension().is_some_and(|e| e == "json"))
+        .collect();
+    files.sort();
+    for file in files {
+        let body: Value = serde_json::from_slice(&std::fs::read(&file).unwrap()).unwrap();
+        let Ok(req) = dispatch::decode_request(
+            R,
+            RequestKind::Generate,
+            &serde_json::to_vec(&body).unwrap(),
+            &HeaderList::new(),
+        ) else {
+            continue;
+        };
+        let mut ctx = xai(&req);
+        let Ok(sent) = send(R, &req, &mut ctx) else {
+            continue;
+        };
+        for (ty, _) in items(&sent) {
+            assert!(
+                kaeso_codecs::openai_responses::XAI_INPUT_ITEMS.contains(&ty.as_str()),
+                "{}: SpaceX would refuse a `{ty}` input item",
+                file.display()
+            );
+        }
+    }
+}
+
+#[test]
+fn an_encrypted_agent_message_is_refused_off_openai() {
+    let mut body = xai_request("codex-multi-agent");
+    let task = body["input"].as_array_mut().unwrap().last_mut().unwrap();
+    task["content"][1]["encrypted_content"] = json!("gAAAAABn".repeat(16));
+    let req = decode_as(R, &body);
+    let e = send(R, &req, &mut xai(&req)).unwrap_err();
+    assert!(e.message.contains("only OpenAI can read it"), "{e}");
+    assert!(send(R, &req, &mut openai(&req)).is_ok());
+}
+
+#[test]
+fn tool_choice_without_tools_reaches_only_openai() {
+    let mut body = xai_request("codex-multi-agent");
+    body["tools"] = json!([]);
+    let req = decode_as(R, &body);
+    let mut ctx = xai(&req);
+    let sent = send(R, &req, &mut ctx).unwrap();
+    assert!(sent.get("tool_choice").is_none(), "{sent}");
+    assert_eq!(ctx.left_out, ["tool_choice"]);
+    let (sent, _) = sent_with(R, &req, openai(&req));
+    assert_eq!(sent["tool_choice"], "auto");
+
+    body["tool_choice"] = json!({"type": "function", "name": "exec_command"});
+    let req = decode_as(R, &body);
+    for target in [R, C, A] {
+        let mut ctx = if target == R {
+            xai(&req)
+        } else {
+            EgressCtx::new(&req)
+        };
+        let e = send(target, &req, &mut ctx).unwrap_err();
+        assert_eq!(e.param.as_deref(), Some("tool_choice"), "{target}: {e}");
+    }
+}
+
+const G: DialectId = DialectId::Gemini;
+const PATCH: &str = "*** Begin Patch\n*** Update File: hello.py\n@@\n-def greet():\n-    return \"hi\"\n+def greet(name):\n+    return f\"hi {name}\"\n*** End Patch\n";
+
+fn function_tool(target: DialectId, sent: &Value, i: usize) -> (Value, Value) {
+    if target == G {
+        let f = &sent["tools"][0]["functionDeclarations"][i];
+        let schema = match f.get("parametersJsonSchema") {
+            Some(s) => s.clone(),
+            None => f["parameters"].clone(),
+        };
+        return (f["description"].clone(), schema);
+    }
+    let t = &sent["tools"][i];
+    match target {
+        C => (
+            t["function"]["description"].clone(),
+            t["function"]["parameters"].clone(),
+        ),
+        A => (t["description"].clone(), t["input_schema"].clone()),
+        _ => {
+            assert_eq!(t["type"], "function", "{sent}");
+            (t["description"].clone(), t["parameters"].clone())
+        }
+    }
+}
+
+fn names_sent(target: DialectId, sent: &Value) -> Vec<String> {
+    if target != G {
+        return tool_names(target, sent);
+    }
+    sent["tools"][0]["functionDeclarations"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|f| f["name"].as_str().unwrap_or_default().to_owned())
+        .collect()
+}
+
+#[test]
+fn freeform_tools_become_function_tools_for_every_target_without_them() {
+    let body = codex("codex-freeform-apply-patch");
+    let grammar = body["tools"][1]["format"]["definition"]
+        .as_str()
+        .unwrap()
+        .to_owned();
+    let req = decode(&body);
+    for (target, mut ctx) in [
+        (A, EgressCtx::new(&req)),
+        (C, mistral(&req)),
+        (G, EgressCtx::new(&req)),
+        (R, xai(&req)),
+    ] {
+        let sent = send(target, &req, &mut ctx).unwrap_or_else(|e| panic!("{target}: {e}"));
+        assert_eq!(
+            names_sent(target, &sent)[..2],
+            ["exec_command", "apply_patch"],
+            "{target}"
+        );
+        let (description, schema) = function_tool(target, &sent, 1);
+        let description = description.as_str().unwrap_or_default().to_owned();
+        assert!(
+            description.starts_with("The `apply_patch` tool can be used to edit files."),
+            "{target}: {description}"
+        );
+        assert!(
+            description.contains("put the whole text in `input`"),
+            "{target}"
+        );
+        assert!(
+            description.ends_with(&format!("Lark grammar:\n\n{grammar}")),
+            "{target}"
+        );
+        assert_eq!(schema["required"], json!(["input"]), "{target}: {schema}");
+        assert_eq!(
+            schema["properties"]["input"]["type"]
+                .as_str()
+                .map(str::to_lowercase),
+            Some("string".to_owned()),
+            "{target}: {schema}"
+        );
+        assert!(
+            ctx.adapted.contains(&"tools[1]".to_owned()),
+            "{target}: {:?}",
+            ctx.adapted
+        );
+        assert!(
+            !sent.to_string().contains("\"grammar\""),
+            "{target}: {sent}"
+        );
+    }
+}
+
+#[test]
+fn freeform_calls_in_the_conversation_carry_their_input() {
+    let req = decode(&codex("codex-freeform-apply-patch"));
+    let sent = send(A, &req, &mut EgressCtx::new(&req)).unwrap();
+    let call = &sent["messages"][1]["content"][0];
+    assert_eq!(call["type"], "tool_use");
+    assert_eq!(call["name"], "apply_patch");
+    assert_eq!(
+        call["input"]["input"].as_str().unwrap(),
+        "*** Begin Patch\n*** Add File: hello.py\n+def greet():\n+    return \"hi\"\n*** End Patch\n"
+    );
+    let sent = send(R, &req, &mut xai(&req)).unwrap();
+    assert_eq!(
+        sent["input"].as_array().unwrap()[2..4],
+        [
+            json!({
+                "type": "function_call",
+                "call_id": "call_ap1",
+                "name": "apply_patch",
+                "arguments": serde_json::to_string(&json!({
+                    "input": "*** Begin Patch\n*** Add File: hello.py\n+def greet():\n+    return \"hi\"\n*** End Patch\n"
+                })).unwrap(),
+            }),
+            json!({
+                "type": "function_call_output",
+                "call_id": "call_ap1",
+                "output": "Success. Updated the following files:\nA hello.py\n",
+            }),
+        ],
+        "SpaceX gets apply_patch as the function it declares"
+    );
+}
+
+#[test]
+fn openai_gets_freeform_tools_as_sent() {
+    let body = codex("codex-freeform-apply-patch");
+    let req = decode(&body);
+    let mut ctx = openai(&req);
+    let sent = send(R, &req, &mut ctx).unwrap();
+    assert_eq!(sent["tools"][1], body["tools"][1]);
+    assert!(ctx.adapted.is_empty(), "{:?}", ctx.adapted);
+}
+
+fn custom_calls(items: &[Value]) -> Vec<Value> {
+    items
+        .iter()
+        .filter(|i| i["type"] == "custom_tool_call" || i["type"] == "function_call")
+        .map(|i| {
+            let mut i = i.clone();
+            let id = i["id"].as_str().unwrap_or_default().to_owned();
+            assert!(
+                id.starts_with("ctc_") || i["type"] == "function_call",
+                "{i}"
+            );
+            i.as_object_mut().unwrap().remove("id");
+            i
+        })
+        .collect()
+}
+
+#[test]
+fn freeform_calls_come_back_as_custom_tool_calls() {
+    let app = Arc::new(decode(&codex("codex-freeform-apply-patch")));
+    let mut ctx = EgressCtx::new(&app).with_provider("anthropic");
+    send(A, &app, &mut ctx).unwrap();
+    let mut body: Value =
+        serde_json::from_slice(&fixture(A, "responses/tools-single.json")).unwrap();
+    let call = body["content"]
+        .as_array_mut()
+        .unwrap()
+        .iter_mut()
+        .find(|b| b["type"] == "tool_use")
+        .unwrap();
+    call["name"] = json!("apply_patch");
+    call["input"] = json!({ "input": PATCH });
+    let call_id = call["id"].clone();
+    let items = reply_items(A, &serde_json::to_vec(&body).unwrap(), &app, &ctx);
+    let want = vec![json!({
+        "type": "custom_tool_call",
+        "call_id": call_id,
+        "name": "apply_patch",
+        "input": PATCH,
+    })];
+    assert_eq!(
+        custom_calls(items.as_array().unwrap()),
+        want,
+        "Anthropic reply"
+    );
+
+    let half = PATCH.len() / 2;
+    let args = serde_json::to_string(&json!({ "input": PATCH })).unwrap();
+    let (a, b) = args.split_at(args.find("greet(name)").unwrap_or(half));
+    let sse = [
+        json!({"type": "message_start", "message": {"id": "msg_1", "type": "message", "role": "assistant", "model": "claude-sonnet-5-5", "content": [], "stop_reason": null, "stop_sequence": null, "usage": {"input_tokens": 10, "output_tokens": 1}}}),
+        json!({"type": "content_block_start", "index": 0, "content_block": {"type": "tool_use", "id": "toolu_ap2", "name": "apply_patch", "input": {}}}),
+        json!({"type": "content_block_delta", "index": 0, "delta": {"type": "input_json_delta", "partial_json": a}}),
+        json!({"type": "content_block_delta", "index": 0, "delta": {"type": "input_json_delta", "partial_json": b}}),
+        json!({"type": "content_block_stop", "index": 0}),
+        json!({"type": "message_delta", "delta": {"stop_reason": "tool_use", "stop_sequence": null}, "usage": {"output_tokens": 40}}),
+        json!({"type": "message_stop"}),
+    ]
+    .iter()
+    .map(|e| format!("event: {}\ndata: {e}\n\n", e["type"].as_str().unwrap()))
+    .collect::<String>();
+    let events = stream_events(A, sse.as_bytes(), &app, &ctx);
+    let types: Vec<&str> = events.iter().map(|e| e["type"].as_str().unwrap()).collect();
+    assert!(
+        !types
+            .iter()
+            .any(|t| t.starts_with("response.function_call")),
+        "{types:?}"
+    );
+    let input_events: Vec<Value> = events
+        .iter()
+        .filter(|e| {
+            e["type"]
+                .as_str()
+                .unwrap()
+                .starts_with("response.custom_tool_call_input")
+        })
+        .map(|e| json!({"type": e["type"], "delta": e["delta"], "input": e["input"]}))
+        .collect();
+    assert_eq!(
+        input_events,
+        vec![
+            json!({"type": "response.custom_tool_call_input.delta", "delta": PATCH, "input": null}),
+            json!({"type": "response.custom_tool_call_input.done", "delta": null, "input": PATCH}),
+        ]
+    );
+    let added: Vec<Value> = events
+        .iter()
+        .filter(|e| e["type"] == "response.output_item.added")
+        .map(|e| e["item"].clone())
+        .collect();
+    assert_eq!(added[0]["type"], "custom_tool_call", "{added:?}");
+    assert_eq!(added[0]["input"], "", "{added:?}");
+    assert_eq!(
+        custom_calls(&done_items(&events)),
+        vec![
+            json!({"type": "custom_tool_call", "call_id": "toolu_ap2", "name": "apply_patch", "input": PATCH})
+        ],
+        "Anthropic stream"
+    );
+
+    let mut ctx = xai(&app);
+    send(R, &app, &mut ctx).unwrap();
+    let mut body: Value = serde_json::from_slice(&fixture(
+        R,
+        "providers/xai/responses/recorded-tools-function.json",
+    ))
+    .unwrap();
+    for item in body["output"].as_array_mut().unwrap() {
+        if item["type"] == "function_call" {
+            item["name"] = json!("apply_patch");
+            item["arguments"] = json!(serde_json::to_string(&json!({ "input": PATCH })).unwrap());
+        }
+    }
+    let items = reply_items(R, &serde_json::to_vec(&body).unwrap(), &app, &ctx);
+    let calls = custom_calls(items.as_array().unwrap());
+    assert!(!calls.is_empty());
+    for c in calls {
+        assert_eq!(c["type"], "custom_tool_call", "{c}");
+        assert_eq!(c["input"], PATCH, "{c}");
+        assert!(
+            c.get("arguments").is_none() && c.get("status").is_none(),
+            "{c}"
+        );
+    }
+}
+
+#[test]
+fn a_call_without_an_input_string_keeps_its_arguments_as_input() {
+    let app = Arc::new(decode(&codex("codex-freeform-apply-patch")));
+    let mut ctx = EgressCtx::new(&app).with_provider("anthropic");
+    send(A, &app, &mut ctx).unwrap();
+    let mut body: Value =
+        serde_json::from_slice(&fixture(A, "responses/tools-single.json")).unwrap();
+    for b in body["content"].as_array_mut().unwrap() {
+        if b["type"] == "tool_use" {
+            b["name"] = json!("apply_patch");
+            b["input"] = json!({"patch": "x"});
+        }
+    }
+    let items = reply_items(A, &serde_json::to_vec(&body).unwrap(), &app, &ctx);
+    let call = custom_calls(items.as_array().unwrap()).remove(0);
+    assert_eq!(call["input"], "{\"patch\":\"x\"}");
+}
+
+#[test]
+fn a_freeform_tool_choice_names_the_function() {
+    let mut body = codex("codex-freeform-apply-patch");
+    body["tool_choice"] = json!({"type": "custom", "name": "apply_patch"});
+    let req = decode(&body);
+    let sent = send(C, &req, &mut mistral(&req)).unwrap();
+    assert_eq!(
+        sent["tool_choice"],
+        json!({"type": "function", "function": {"name": "apply_patch"}})
+    );
+    let sent = send(R, &req, &mut openai(&req)).unwrap();
+    assert_eq!(sent["tool_choice"], body["tool_choice"]);
+}
+
+#[test]
+fn freeform_tools_with_fields_kaeso_does_not_know_are_refused() {
+    let mut body = codex("codex-freeform-apply-patch");
+    body["tools"][1]["defer_loading"] = json!(true);
+    let req = decode(&body);
+    let e = send(A, &req, &mut EgressCtx::new(&req)).unwrap_err();
+    assert_eq!(e.unsupported_feature(), Some("tools[1].defer_loading"));
+    assert_eq!(e.param.as_deref(), Some("tools[1].defer_loading"));
+    assert!(send(R, &req, &mut openai(&req)).is_ok());
+}
+
+#[test]
+fn a_regex_or_text_format_is_described_too() {
+    let mut body = codex("codex-freeform-apply-patch");
+    body["tools"][1]["format"] =
+        json!({"type": "grammar", "syntax": "regex", "definition": "^[a-z]+$"});
+    let req = decode(&body);
+    let sent = send(A, &req, &mut EgressCtx::new(&req)).unwrap();
+    assert!(
+        sent["tools"][1]["description"]
+            .as_str()
+            .unwrap()
+            .ends_with("regular expression:\n\n^[a-z]+$")
+    );
+    body["tools"][1]["format"] = json!({"type": "text"});
+    body["tools"][1]
+        .as_object_mut()
+        .unwrap()
+        .remove("description");
+    let req = decode(&body);
+    let sent = send(A, &req, &mut EgressCtx::new(&req)).unwrap();
+    assert_eq!(
+        sent["tools"][1]["description"],
+        "This tool takes free text: put the whole text in `input`, as the tool reads it."
+    );
+}
+
+#[test]
+fn parallel_freeform_and_function_calls_stay_one_turn() {
+    let mut body = codex("codex-freeform-apply-patch");
+    body["input"] = json!([
+        {"type": "message", "role": "user", "content": [{"type": "input_text", "text": "Fix the greeting and run it."}]},
+        {"type": "custom_tool_call", "call_id": "toolu_ap", "name": "apply_patch", "input": PATCH},
+        {"type": "function_call", "call_id": "toolu_ex", "name": "exec_command", "arguments": "{\"cmd\":\"python3 hello.py\"}"},
+        {"type": "custom_tool_call_output", "call_id": "toolu_ap", "output": "Success."},
+        {"type": "function_call_output", "call_id": "toolu_ex", "output": "hi"},
+        {"type": "message", "role": "user", "content": [{"type": "input_text", "text": "Now greet by name."}]}
+    ]);
+    let req = decode(&body);
+    let sent = send(C, &req, &mut mistral(&req)).unwrap();
+    let shape: Vec<Value> = sent["messages"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|m| json!({"role": m["role"], "calls": m["tool_calls"].as_array().map(Vec::len), "id": m["tool_call_id"]}))
+        .collect();
+    assert_eq!(
+        shape,
+        vec![
+            json!({"role": "system", "calls": null, "id": null}),
+            json!({"role": "user", "calls": null, "id": null}),
+            json!({"role": "assistant", "calls": 2, "id": null}),
+            json!({"role": "tool", "calls": null, "id": "toolu_ap"}),
+            json!({"role": "tool", "calls": null, "id": "toolu_ex"}),
+            json!({"role": "user", "calls": null, "id": null}),
+        ],
+        "{sent}"
+    );
+    let sent = send(A, &req, &mut EgressCtx::new(&req)).unwrap();
+    let turns: Vec<Value> = sent["messages"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|m| json!({"role": m["role"], "types": m["content"].as_array().unwrap().iter().map(|b| b["type"].clone()).collect::<Vec<_>>()}))
+        .collect();
+    assert_eq!(
+        turns,
+        vec![
+            json!({"role": "user", "types": ["text"]}),
+            json!({"role": "assistant", "types": ["tool_use", "tool_use"]}),
+            json!({"role": "user", "types": ["tool_result", "tool_result", "text"]}),
+        ],
+        "{sent}"
+    );
+}
+
+#[test]
+fn a_freeform_call_with_its_arguments_only_in_the_finished_item_ends_its_input() {
+    let app = Arc::new(decode(&codex("codex-freeform-apply-patch")));
+    let mut ctx = xai(&app);
+    send(R, &app, &mut ctx).unwrap();
+    let args = r#"{\"city\":\"Boston\",\"unit\":\"celsius\"}"#;
+    let input = serde_json::to_string(&json!({ "input": "hello" })).unwrap();
+    let input = serde_json::to_string(&input).unwrap();
+    let sse = String::from_utf8(fixture(
+        R,
+        "providers/xai/streams/recorded-function-call-stream.sse",
+    ))
+    .unwrap()
+    .split("\n\n")
+    .filter(|e| !e.contains("response.function_call_arguments."))
+    .map(|e| format!("{e}\n\n"))
+    .collect::<String>()
+    .replace("get_weather", "apply_patch")
+    .replace(&format!("\"{args}\""), &input);
+    assert!(sse.contains(r#"{\"input\":\"hello\"}"#), "{sse}");
+    let events = stream_events(R, sse.as_bytes(), &app, &ctx);
+    let input_events: Vec<Value> = events
+        .iter()
+        .filter(|e| {
+            e["type"]
+                .as_str()
+                .unwrap()
+                .starts_with("response.custom_tool_call_input")
+        })
+        .map(|e| json!({"type": e["type"], "delta": e["delta"], "input": e["input"]}))
+        .collect();
+    assert_eq!(
+        input_events,
+        vec![
+            json!({"type": "response.custom_tool_call_input.delta", "delta": "hello", "input": null}),
+            json!({"type": "response.custom_tool_call_input.done", "delta": null, "input": "hello"}),
+        ]
+    );
+}
+
+#[test]
+fn a_replayed_freeform_call_reaches_responses_providers_without_kaesos_item_id() {
+    let app = Arc::new(decode(&codex("codex-freeform-apply-patch")));
+    let mut ctx = EgressCtx::new(&app).with_provider("anthropic");
+    send(A, &app, &mut ctx).unwrap();
+    let mut reply: Value =
+        serde_json::from_slice(&fixture(A, "responses/tools-single.json")).unwrap();
+    for b in reply["content"].as_array_mut().unwrap() {
+        if b["type"] == "tool_use" {
+            b["name"] = json!("apply_patch");
+            b["input"] = json!({ "input": PATCH });
+        }
+    }
+    let items = reply_items(A, &serde_json::to_vec(&reply).unwrap(), &app, &ctx);
+    let call = items
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|i| i["type"] == "custom_tool_call")
+        .unwrap()
+        .clone();
+    assert!(
+        call["id"].as_str().unwrap().starts_with("ctc_kaeso_"),
+        "{call}"
+    );
+    let mut body = codex("codex-freeform-apply-patch");
+    body["input"] = json!([
+        {"type": "message", "role": "user", "content": [{"type": "input_text", "text": "Fix the greeting."}]},
+        call.clone(),
+        {"type": "custom_tool_call_output", "call_id": call["call_id"], "output": "Success."},
+    ]);
+    let req = decode(&body);
+    let sent = send(R, &req, &mut openai(&req)).unwrap();
+    let mut want = call.clone();
+    want.as_object_mut().unwrap().remove("id");
+    let replayed: Vec<&Value> = sent["input"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .filter(|i| i["type"] == "custom_tool_call")
+        .collect();
+    assert_eq!(replayed, [&want], "OpenAI");
+    let sent = send(R, &req, &mut xai(&req)).unwrap();
+    assert!(!sent.to_string().contains("ctc_kaeso_"), "{sent}");
+    let calls: Vec<&Value> = sent["input"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .filter(|i| i["type"].as_str().unwrap_or_default().ends_with("call"))
+        .collect();
+    assert_eq!(
+        calls,
+        [&json!({
+            "type": "function_call",
+            "call_id": call["call_id"],
+            "name": "apply_patch",
+            "arguments": serde_json::to_string(&json!({ "input": PATCH })).unwrap(),
+        })],
+        "SpaceX"
+    );
+}
+
+// xAI's Responses API reads `custom_tool_call` items only with an `id`, which Kaeso leaves out
+// of its own (422 `invalid "custom_tool_call" item: missing field id`), and the request declares
+// the freeform tool as a function anyway.
+fn assert_sent_as_functions(sent: &Value, calls: &[(&Value, &str)]) {
+    let input = sent["input"].as_array().unwrap();
+    for (ty, _) in items(sent) {
+        assert!(
+            kaeso_codecs::openai_responses::XAI_INPUT_ITEMS.contains(&ty.as_str())
+                && !ty.starts_with("custom_tool_call"),
+            "SpaceX gets a `{ty}` item: {sent}"
+        );
+    }
+    assert!(!sent.to_string().contains("ctc_kaeso_"), "{sent}");
+    let sent_calls: Vec<&Value> = input
+        .iter()
+        .filter(|i| i["type"] == "function_call" && i["name"] == "apply_patch")
+        .collect();
+    let want: Vec<Value> = calls
+        .iter()
+        .map(|(call_id, patch)| {
+            json!({
+                "type": "function_call",
+                "call_id": call_id,
+                "name": "apply_patch",
+                "arguments": serde_json::to_string(&json!({ "input": patch })).unwrap(),
+            })
+        })
+        .collect();
+    assert_eq!(sent_calls, want.iter().collect::<Vec<_>>(), "{sent}");
+    for (call_id, _) in calls {
+        let at = |ty: &str| {
+            input
+                .iter()
+                .position(|i| i["type"] == ty && &&i["call_id"] == call_id)
+                .unwrap_or_else(|| panic!("no {ty} for {call_id}: {sent}"))
+        };
+        assert!(at("function_call") < at("function_call_output"), "{sent}");
+    }
+}
+
+fn xai_apply_patch_stream(patch: &str) -> String {
+    let args = r#"{\"city\":\"Boston\",\"unit\":\"celsius\"}"#;
+    let input = serde_json::to_string(&json!({ "input": patch })).unwrap();
+    String::from_utf8(fixture(
+        R,
+        "providers/xai/streams/recorded-function-call-stream.sse",
+    ))
+    .unwrap()
+    .replace("get_weather", "apply_patch")
+    .replace(
+        &format!("\"{args}\""),
+        &serde_json::to_string(&input).unwrap(),
+    )
+}
+
+fn custom_call(items: &[Value]) -> Value {
+    let call = items
+        .iter()
+        .find(|i| i["type"] == "custom_tool_call")
+        .unwrap_or_else(|| panic!("no custom_tool_call in {items:?}"))
+        .clone();
+    assert!(
+        call["id"].as_str().unwrap().starts_with("ctc_kaeso_"),
+        "{call}"
+    );
+    call
+}
+
+fn patch_output(call: &Value, n: u32) -> Value {
+    json!({
+        "type": "custom_tool_call_output",
+        "id": format!("ctco_019a0e5c-7e0{n}-7000-8000-00000000000{n}"),
+        "call_id": call["call_id"],
+        "output": "Exit code: 0\nWall time: 0 seconds\nOutput:\nSuccess. Updated the following files:\nM hello.py\n",
+    })
+}
+
+fn user_turn(text: &str) -> Value {
+    json!({"type": "message", "role": "user", "content": [{"type": "input_text", "text": text}]})
+}
+
+#[test]
+fn codex_continues_on_grok_after_grok_called_apply_patch() {
+    let mut body = codex("codex-freeform-apply-patch");
+    body["model"] = json!("grok-4.7");
+    body["input"] = json!([
+        body["input"][0].clone(),
+        user_turn("Fix the greeting in hello.py."),
+    ]);
+    let app = Arc::new(decode(&body));
+    let mut ctx = xai(&app);
+    send(R, &app, &mut ctx).unwrap();
+    let done = done_items(&stream_events(
+        R,
+        xai_apply_patch_stream(PATCH).as_bytes(),
+        &app,
+        &ctx,
+    ));
+    let call = custom_call(&done);
+    assert_eq!(call["input"], PATCH);
+
+    let input = body["input"].as_array_mut().unwrap();
+    input.extend(done.iter().cloned());
+    input.push(patch_output(&call, 1));
+    let req = decode(&body);
+    let sent = send(R, &req, &mut xai(&req)).unwrap();
+    assert_sent_as_functions(&sent, &[(&call["call_id"], PATCH)]);
+
+    input_push(&mut body, user_turn("Run the tests."));
+    let req = decode(&body);
+    let sent = send(R, &req, &mut xai(&req)).unwrap();
+    assert_sent_as_functions(&sent, &[(&call["call_id"], PATCH)]);
+}
+
+fn input_push(body: &mut Value, item: Value) {
+    body["input"].as_array_mut().unwrap().push(item);
+}
+
+const PATCH_TWO: &str = "*** Begin Patch\n*** Update File: hello.py\n@@\n def greet(name):\n-    return f\"hi {name}\"\n+    return f\"Hello, {name}!\"\n*** End Patch\n";
+
+#[test]
+fn a_codex_thread_moves_from_grok_to_claude_and_back_with_its_patches() {
+    let mut body = codex("codex-freeform-apply-patch");
+    body["input"] = json!([body["input"][0].clone(), user_turn("Greet by name.")]);
+
+    body["model"] = json!("grok-4.7");
+    let app = Arc::new(decode(&body));
+    let mut ctx = xai(&app);
+    let sent = send(R, &app, &mut ctx).unwrap();
+    assert_eq!(sent["tools"][1]["type"], "function");
+    let done = done_items(&stream_events(
+        R,
+        xai_apply_patch_stream(PATCH).as_bytes(),
+        &app,
+        &ctx,
+    ));
+    let grok_call = custom_call(&done);
+    for item in done {
+        input_push(&mut body, item);
+    }
+    input_push(&mut body, patch_output(&grok_call, 1));
+    input_push(&mut body, user_turn("Now say hello."));
+
+    body["model"] = json!("claude-sonnet-5-5");
+    let app = Arc::new(decode(&body));
+    let mut ctx = EgressCtx::new(&app).with_provider("anthropic");
+    let sent = send(A, &app, &mut ctx).unwrap();
+    let uses: Vec<(&Value, &Value)> = sent["messages"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .flat_map(|m| m["content"].as_array().unwrap())
+        .filter(|b| b["type"] == "tool_use")
+        .map(|b| (&b["id"], &b["input"]["input"]))
+        .collect();
+    assert_eq!(uses, [(&grok_call["call_id"], &json!(PATCH))], "{sent}");
+    let mut reply: Value =
+        serde_json::from_slice(&fixture(A, "responses/tools-single.json")).unwrap();
+    for b in reply["content"].as_array_mut().unwrap() {
+        if b["type"] == "tool_use" {
+            b["name"] = json!("apply_patch");
+            b["input"] = json!({ "input": PATCH_TWO });
+        }
+    }
+    let items = reply_items(A, &serde_json::to_vec(&reply).unwrap(), &app, &ctx);
+    let items = items.as_array().unwrap();
+    let claude_call = custom_call(items);
+    assert_eq!(claude_call["input"], PATCH_TWO);
+    for item in items {
+        input_push(&mut body, item.clone());
+    }
+    input_push(&mut body, patch_output(&claude_call, 2));
+    input_push(&mut body, user_turn("Thanks. Anything left?"));
+
+    body["model"] = json!("grok-4.7");
+    let req = decode(&body);
+    let sent = send(R, &req, &mut xai(&req)).unwrap();
+    assert_sent_as_functions(
+        &sent,
+        &[
+            (&grok_call["call_id"], PATCH),
+            (&claude_call["call_id"], PATCH_TWO),
+        ],
+    );
+
+    let sent = send(R, &req, &mut openai(&req)).unwrap();
+    let replayed: Vec<(&Value, &Value, bool)> = sent["input"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .filter(|i| i["type"] == "custom_tool_call")
+        .map(|i| (&i["call_id"], &i["input"], i.get("id").is_none()))
+        .collect();
+    assert_eq!(
+        replayed,
+        [
+            (&grok_call["call_id"], &json!(PATCH), true),
+            (&claude_call["call_id"], &json!(PATCH_TWO), true),
+        ],
+        "OpenAI gets the calls as Codex sent them, without Kaeso's ids"
+    );
+    let outputs = sent["input"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .filter(|i| i["type"] == "custom_tool_call_output")
+        .count();
+    assert_eq!(outputs, 2, "{sent}");
+}
+
+#[test]
+fn a_converted_call_keeps_its_namespace_and_fields_kaeso_does_not_know() {
+    let mut body = codex("codex-freeform-apply-patch");
+    body["input"][2]["namespace"] = json!("files");
+    body["input"][2]["phase"] = json!("commentary");
+    body["input"][2]["id"] = json!("ctc_0992021c1dd245b3016addf907047887d2b589ae84d5e2e8a9");
+    body["input"][2]["status"] = json!("completed");
+    body["input"][3]["id"] = json!("ctco_019a0e5c-7d07-7000-8000-000000000007");
+    body["input"][3]["output"] = json!([{"type": "input_text", "text": "Success."}]);
+    let req = decode(&body);
+    let sent = send(R, &req, &mut xai(&req)).unwrap();
+    let call = &sent["input"][2];
+    assert_eq!(call["type"], "function_call");
+    assert_eq!(call["name"], "files__apply_patch");
+    assert_eq!(call["phase"], "commentary");
+    assert!(
+        call.get("id").is_none() && call.get("status").is_none(),
+        "{call}"
+    );
+    assert_eq!(
+        sent["input"][3],
+        json!({
+            "type": "function_call_output",
+            "call_id": "call_ap1",
+            "output": [{"type": "input_text", "text": "Success."}],
+        })
+    );
+}

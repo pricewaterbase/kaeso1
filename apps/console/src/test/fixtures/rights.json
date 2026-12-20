@@ -1,0 +1,1154 @@
+{
+  "org": {
+    "categories": [
+      {
+        "id": "organization",
+        "name": "Organization",
+        "rights": [
+          {
+            "id": "org.view",
+            "scope": "org",
+            "name": "View organization",
+            "description": "See the organization, its settings and its roles.",
+            "sensitive": false,
+            "recent_sign_in": false,
+            "cloud_only": false,
+            "owner_only": false,
+            "needs": []
+          },
+          {
+            "id": "org.update",
+            "scope": "org",
+            "name": "Edit organization",
+            "description": "Rename the organization and change its picture and general settings.",
+            "sensitive": false,
+            "recent_sign_in": false,
+            "cloud_only": false,
+            "owner_only": false,
+            "needs": ["org.view"]
+          },
+          {
+            "id": "org.delete",
+            "scope": "org",
+            "name": "Delete organization",
+            "description": "Schedule the organization for deletion, or restore it while it waits.",
+            "sensitive": true,
+            "recent_sign_in": true,
+            "cloud_only": false,
+            "owner_only": false,
+            "needs": ["org.view"]
+          },
+          {
+            "id": "org.ownership.transfer",
+            "scope": "org",
+            "name": "Transfer ownership",
+            "description": "Make another member an owner in your place; only owners hold it.",
+            "sensitive": true,
+            "recent_sign_in": true,
+            "cloud_only": false,
+            "owner_only": true,
+            "needs": ["org.view", "members.view"]
+          },
+          {
+            "id": "webhooks.view",
+            "scope": "org",
+            "name": "View webhooks",
+            "description": "See the organization's webhooks, what they receive and their last deliveries (never secrets).",
+            "sensitive": false,
+            "recent_sign_in": false,
+            "cloud_only": false,
+            "owner_only": false,
+            "needs": ["org.view"]
+          },
+          {
+            "id": "webhooks.manage",
+            "scope": "org",
+            "name": "Manage webhooks",
+            "description": "Add, change, test and delete webhooks, and rotate their signing secrets.",
+            "sensitive": true,
+            "recent_sign_in": true,
+            "cloud_only": false,
+            "owner_only": false,
+            "needs": ["org.view", "webhooks.view"]
+          }
+        ]
+      },
+      {
+        "id": "members",
+        "name": "Members & access",
+        "rights": [
+          {
+            "id": "members.view",
+            "scope": "org",
+            "name": "View members",
+            "description": "See members, their roles and their rights.",
+            "sensitive": false,
+            "recent_sign_in": false,
+            "cloud_only": false,
+            "owner_only": false,
+            "needs": ["org.view"]
+          },
+          {
+            "id": "members.invite",
+            "scope": "org",
+            "name": "Invite members",
+            "description": "Invite people by email with a role you could grant yourself.",
+            "sensitive": false,
+            "recent_sign_in": false,
+            "cloud_only": false,
+            "owner_only": false,
+            "needs": ["org.view", "members.view"]
+          },
+          {
+            "id": "members.invites.revoke",
+            "scope": "org",
+            "name": "Cancel invites",
+            "description": "Cancel pending invitations.",
+            "sensitive": false,
+            "recent_sign_in": false,
+            "cloud_only": false,
+            "owner_only": false,
+            "needs": ["org.view", "members.view"]
+          },
+          {
+            "id": "members.remove",
+            "scope": "org",
+            "name": "Remove members",
+            "description": "Remove members from the organization and archive their keys in it.",
+            "sensitive": true,
+            "recent_sign_in": false,
+            "cloud_only": false,
+            "owner_only": false,
+            "needs": ["org.view", "members.view"]
+          },
+          {
+            "id": "members.rights.update",
+            "scope": "org",
+            "name": "Change member roles",
+            "description": "Change members' org roles and individual org rights.",
+            "sensitive": false,
+            "recent_sign_in": false,
+            "cloud_only": false,
+            "owner_only": false,
+            "needs": ["org.view", "members.view"]
+          },
+          {
+            "id": "roles.manage",
+            "scope": "org",
+            "name": "Manage roles",
+            "description": "Create, edit and delete the organization's custom roles.",
+            "sensitive": false,
+            "recent_sign_in": false,
+            "cloud_only": false,
+            "owner_only": false,
+            "needs": ["org.view"]
+          }
+        ]
+      },
+      {
+        "id": "projects",
+        "name": "Projects",
+        "rights": [
+          {
+            "id": "projects.view.all",
+            "scope": "org",
+            "name": "View all projects",
+            "description": "See every project, including ones the member isn't in.",
+            "sensitive": false,
+            "recent_sign_in": false,
+            "cloud_only": false,
+            "owner_only": false,
+            "needs": ["org.view"]
+          },
+          {
+            "id": "projects.create",
+            "scope": "org",
+            "name": "Create projects",
+            "description": "Create projects; the creator becomes their admin.",
+            "sensitive": false,
+            "recent_sign_in": false,
+            "cloud_only": false,
+            "owner_only": false,
+            "needs": ["org.view"]
+          },
+          {
+            "id": "projects.archive.any",
+            "scope": "org",
+            "name": "Archive any project",
+            "description": "Archive any project and all its keys.",
+            "sensitive": true,
+            "recent_sign_in": false,
+            "cloud_only": false,
+            "owner_only": false,
+            "needs": ["org.view", "projects.view.all"]
+          }
+        ]
+      },
+      {
+        "id": "providers",
+        "name": "Providers",
+        "rights": [
+          {
+            "id": "provider_credentials.view",
+            "scope": "org",
+            "name": "View provider keys",
+            "description": "See the organization's provider keys (metadata only, never secrets).",
+            "sensitive": false,
+            "recent_sign_in": false,
+            "cloud_only": false,
+            "owner_only": false,
+            "needs": ["org.view"]
+          },
+          {
+            "id": "provider_credentials.create",
+            "scope": "org",
+            "name": "Add provider keys",
+            "description": "Add provider keys to the organization.",
+            "sensitive": false,
+            "recent_sign_in": true,
+            "cloud_only": false,
+            "owner_only": false,
+            "needs": ["org.view", "provider_credentials.view"]
+          },
+          {
+            "id": "provider_credentials.replace",
+            "scope": "org",
+            "name": "Change provider keys",
+            "description": "Replace and rename provider keys, choose each provider's default and assign keys to projects.",
+            "sensitive": false,
+            "recent_sign_in": true,
+            "cloud_only": false,
+            "owner_only": false,
+            "needs": ["org.view", "provider_credentials.view"]
+          },
+          {
+            "id": "provider_credentials.delete",
+            "scope": "org",
+            "name": "Delete provider keys",
+            "description": "Remove a provider key from the organization.",
+            "sensitive": true,
+            "recent_sign_in": false,
+            "cloud_only": false,
+            "owner_only": false,
+            "needs": ["org.view", "provider_credentials.view"]
+          },
+          {
+            "id": "providers.custom.view",
+            "scope": "org",
+            "name": "View custom providers",
+            "description": "See the organization's custom providers, with their addresses and formats.",
+            "sensitive": false,
+            "recent_sign_in": false,
+            "cloud_only": false,
+            "owner_only": false,
+            "needs": ["org.view"]
+          },
+          {
+            "id": "providers.custom.manage",
+            "scope": "org",
+            "name": "Manage custom providers",
+            "description": "Add, change and delete the organization's custom providers, the endpoints that get its requests and keys.",
+            "sensitive": true,
+            "recent_sign_in": true,
+            "cloud_only": false,
+            "owner_only": false,
+            "needs": ["org.view", "providers.custom.view"]
+          }
+        ]
+      },
+      {
+        "id": "mcp_servers",
+        "name": "MCP servers",
+        "rights": [
+          {
+            "id": "mcp_servers.view",
+            "scope": "org",
+            "name": "View MCP servers",
+            "description": "See the organization's MCP servers, their tools and how Kaeso signs in to them (never secrets).",
+            "sensitive": false,
+            "recent_sign_in": false,
+            "cloud_only": false,
+            "owner_only": false,
+            "needs": ["org.view"]
+          },
+          {
+            "id": "mcp_servers.manage",
+            "scope": "org",
+            "name": "Manage MCP servers",
+            "description": "Add, sign in to, change and delete MCP servers, and approve their changed tools.",
+            "sensitive": true,
+            "recent_sign_in": true,
+            "cloud_only": false,
+            "owner_only": false,
+            "needs": ["org.view", "mcp_servers.view"]
+          }
+        ]
+      },
+      {
+        "id": "security",
+        "name": "Security",
+        "rights": [
+          {
+            "id": "security.sso.manage",
+            "scope": "org",
+            "name": "Manage SSO",
+            "description": "Configure the organization's identity provider and the role of people who arrive through it.",
+            "sensitive": false,
+            "recent_sign_in": true,
+            "cloud_only": false,
+            "owner_only": false,
+            "needs": ["org.view"]
+          },
+          {
+            "id": "security.sso.require",
+            "scope": "org",
+            "name": "Require SSO",
+            "description": "Require the accounts this organization manages to sign in only through its SSO.",
+            "sensitive": true,
+            "recent_sign_in": true,
+            "cloud_only": false,
+            "owner_only": false,
+            "needs": ["org.view"]
+          },
+          {
+            "id": "security.2fa.require",
+            "scope": "org",
+            "name": "Require two-factor",
+            "description": "Require two-factor authentication for members.",
+            "sensitive": false,
+            "recent_sign_in": true,
+            "cloud_only": false,
+            "owner_only": false,
+            "needs": ["org.view"]
+          },
+          {
+            "id": "security.key_policy.manage",
+            "scope": "org",
+            "name": "Set key lifetime",
+            "description": "Set the organization's maximum key lifetime.",
+            "sensitive": false,
+            "recent_sign_in": false,
+            "cloud_only": false,
+            "owner_only": false,
+            "needs": ["org.view"]
+          },
+          {
+            "id": "security.allowed_networks.manage",
+            "scope": "org",
+            "name": "Set allowed networks",
+            "description": "Set the networks the organization's API keys may be used from.",
+            "sensitive": false,
+            "recent_sign_in": false,
+            "cloud_only": false,
+            "owner_only": false,
+            "needs": ["org.view"]
+          },
+          {
+            "id": "guardrails.view",
+            "scope": "org",
+            "name": "View guardrails",
+            "description": "See the organization's guardrails and the projects that use them (never their secrets).",
+            "sensitive": false,
+            "recent_sign_in": false,
+            "cloud_only": false,
+            "owner_only": false,
+            "needs": ["org.view"]
+          },
+          {
+            "id": "guardrails.manage",
+            "scope": "org",
+            "name": "Manage guardrails",
+            "description": "Add, change, test and delete guardrails, and choose the projects that use them.",
+            "sensitive": true,
+            "recent_sign_in": true,
+            "cloud_only": false,
+            "owner_only": false,
+            "needs": ["org.view", "guardrails.view"]
+          }
+        ]
+      },
+      {
+        "id": "keys",
+        "name": "Keys",
+        "rights": [
+          {
+            "id": "platform_keys.view",
+            "scope": "org",
+            "name": "View platform keys",
+            "description": "See the organization's platform keys (metadata).",
+            "sensitive": false,
+            "recent_sign_in": false,
+            "cloud_only": false,
+            "owner_only": false,
+            "needs": ["org.view"]
+          },
+          {
+            "id": "platform_keys.create",
+            "scope": "org",
+            "name": "Create platform keys",
+            "description": "Create and rotate organization platform keys, which manage everything at org level.",
+            "sensitive": true,
+            "recent_sign_in": true,
+            "cloud_only": false,
+            "owner_only": false,
+            "needs": ["org.view", "platform_keys.view"]
+          },
+          {
+            "id": "platform_keys.revoke",
+            "scope": "org",
+            "name": "Disable platform keys",
+            "description": "Disable, enable or archive organization platform keys.",
+            "sensitive": false,
+            "recent_sign_in": false,
+            "cloud_only": false,
+            "owner_only": false,
+            "needs": ["org.view", "platform_keys.view"]
+          }
+        ]
+      },
+      {
+        "id": "logs",
+        "name": "Logs & data",
+        "rights": [
+          {
+            "id": "logs.settings.manage",
+            "scope": "org",
+            "name": "Manage log settings",
+            "description": "Set log retention and switch content logging and kept media on or off for the organization.",
+            "sensitive": true,
+            "recent_sign_in": true,
+            "cloud_only": false,
+            "owner_only": false,
+            "needs": ["org.view"]
+          },
+          {
+            "id": "logs.storage.view",
+            "scope": "org",
+            "name": "View log storage",
+            "description": "See how many log entries exist and how much space they take.",
+            "sensitive": false,
+            "recent_sign_in": false,
+            "cloud_only": false,
+            "owner_only": false,
+            "needs": ["org.view"]
+          },
+          {
+            "id": "logs.delete",
+            "scope": "org",
+            "name": "Delete logs",
+            "description": "Delete the organization's logs for a time range.",
+            "sensitive": true,
+            "recent_sign_in": true,
+            "cloud_only": false,
+            "owner_only": false,
+            "needs": ["org.view", "logs.storage.view"]
+          }
+        ]
+      },
+      {
+        "id": "usage",
+        "name": "Usage & billing",
+        "rights": [
+          {
+            "id": "usage.org.view",
+            "scope": "org",
+            "name": "View org usage",
+            "description": "See usage across all projects.",
+            "sensitive": false,
+            "recent_sign_in": false,
+            "cloud_only": false,
+            "owner_only": false,
+            "needs": ["org.view"]
+          },
+          {
+            "id": "costs.org.view",
+            "scope": "org",
+            "name": "View org costs",
+            "description": "See costs across all projects.",
+            "sensitive": false,
+            "recent_sign_in": false,
+            "cloud_only": false,
+            "owner_only": false,
+            "needs": ["org.view", "usage.org.view"]
+          },
+          {
+            "id": "usage.share",
+            "scope": "org",
+            "name": "Share usage",
+            "description": "Share read-only links to the usage, member stats and budgets one can see, and revoke one's own.",
+            "sensitive": false,
+            "recent_sign_in": false,
+            "cloud_only": false,
+            "owner_only": false,
+            "needs": ["org.view"]
+          },
+          {
+            "id": "usage.share.manage",
+            "scope": "org",
+            "name": "Manage shared links",
+            "description": "See and revoke everyone's shared links, and choose who links may reach and for how long.",
+            "sensitive": true,
+            "recent_sign_in": false,
+            "cloud_only": false,
+            "owner_only": false,
+            "needs": ["org.view", "usage.share"]
+          },
+          {
+            "id": "billing.view",
+            "scope": "org",
+            "name": "View billing",
+            "description": "See plan, invoices and payment status (Kaeso Cloud).",
+            "sensitive": false,
+            "recent_sign_in": false,
+            "cloud_only": true,
+            "owner_only": false,
+            "needs": ["org.view"]
+          },
+          {
+            "id": "billing.manage",
+            "scope": "org",
+            "name": "Manage billing",
+            "description": "Change the plan and payment method (Kaeso Cloud).",
+            "sensitive": false,
+            "recent_sign_in": false,
+            "cloud_only": true,
+            "owner_only": false,
+            "needs": ["org.view", "billing.view"]
+          }
+        ]
+      },
+      {
+        "id": "audit",
+        "name": "Audit",
+        "rights": [
+          {
+            "id": "audit_log.view",
+            "scope": "org",
+            "name": "View audit log",
+            "description": "Read the organization's audit log.",
+            "sensitive": false,
+            "recent_sign_in": false,
+            "cloud_only": false,
+            "owner_only": false,
+            "needs": ["org.view"]
+          },
+          {
+            "id": "audit_log.export",
+            "scope": "org",
+            "name": "Export audit log",
+            "description": "Export the organization's audit log.",
+            "sensitive": false,
+            "recent_sign_in": false,
+            "cloud_only": false,
+            "owner_only": false,
+            "needs": ["org.view", "audit_log.view"]
+          }
+        ]
+      },
+      {
+        "id": "limits",
+        "name": "Limits & budgets",
+        "rights": [
+          {
+            "id": "org.limits.view",
+            "scope": "org",
+            "name": "View organization limits",
+            "description": "See the organization's limits and budgets, which count across its projects.",
+            "sensitive": false,
+            "recent_sign_in": false,
+            "cloud_only": false,
+            "owner_only": false,
+            "needs": []
+          },
+          {
+            "id": "org.limits.manage",
+            "scope": "org",
+            "name": "Manage organization limits",
+            "description": "Add, change and remove the organization's limits and budgets.",
+            "sensitive": false,
+            "recent_sign_in": false,
+            "cloud_only": false,
+            "owner_only": false,
+            "needs": ["org.limits.view"]
+          }
+        ]
+      }
+    ]
+  },
+  "project": {
+    "categories": [
+      {
+        "id": "project",
+        "name": "Project",
+        "rights": [
+          {
+            "id": "project.view",
+            "scope": "project",
+            "name": "View project",
+            "description": "See the project and its settings.",
+            "sensitive": false,
+            "recent_sign_in": false,
+            "cloud_only": false,
+            "owner_only": false,
+            "needs": []
+          },
+          {
+            "id": "project.update",
+            "scope": "project",
+            "name": "Edit project",
+            "description": "Rename the project and change its settings and picture.",
+            "sensitive": false,
+            "recent_sign_in": false,
+            "cloud_only": false,
+            "owner_only": false,
+            "needs": ["project.view"]
+          },
+          {
+            "id": "project.archive",
+            "scope": "project",
+            "name": "Archive project",
+            "description": "Archive this project and all its keys.",
+            "sensitive": true,
+            "recent_sign_in": false,
+            "cloud_only": false,
+            "owner_only": false,
+            "needs": ["project.view"]
+          }
+        ]
+      },
+      {
+        "id": "members",
+        "name": "Members & access",
+        "rights": [
+          {
+            "id": "project.members.view",
+            "scope": "project",
+            "name": "View members",
+            "description": "See the project's members, their roles and their rights.",
+            "sensitive": false,
+            "recent_sign_in": false,
+            "cloud_only": false,
+            "owner_only": false,
+            "needs": ["project.view"]
+          },
+          {
+            "id": "project.members.add",
+            "scope": "project",
+            "name": "Add members",
+            "description": "Add organization members to the project with a role you could grant yourself.",
+            "sensitive": false,
+            "recent_sign_in": false,
+            "cloud_only": false,
+            "owner_only": false,
+            "needs": ["project.view", "project.members.view"]
+          },
+          {
+            "id": "project.members.remove",
+            "scope": "project",
+            "name": "Remove members",
+            "description": "Remove members from the project and archive their keys in it.",
+            "sensitive": false,
+            "recent_sign_in": false,
+            "cloud_only": false,
+            "owner_only": false,
+            "needs": ["project.view", "project.members.view"]
+          },
+          {
+            "id": "project.members.rights.update",
+            "scope": "project",
+            "name": "Change member roles",
+            "description": "Change members' project roles and individual project rights.",
+            "sensitive": false,
+            "recent_sign_in": false,
+            "cloud_only": false,
+            "owner_only": false,
+            "needs": ["project.view", "project.members.view"]
+          },
+          {
+            "id": "service_accounts.view",
+            "scope": "project",
+            "name": "View service accounts",
+            "description": "See the project's service accounts and their rights.",
+            "sensitive": false,
+            "recent_sign_in": false,
+            "cloud_only": false,
+            "owner_only": false,
+            "needs": ["project.view"]
+          },
+          {
+            "id": "service_accounts.create",
+            "scope": "project",
+            "name": "Create service accounts",
+            "description": "Create service accounts with rights you hold yourself.",
+            "sensitive": false,
+            "recent_sign_in": false,
+            "cloud_only": false,
+            "owner_only": false,
+            "needs": ["project.view", "service_accounts.view"]
+          },
+          {
+            "id": "service_accounts.rights.update",
+            "scope": "project",
+            "name": "Change service accounts",
+            "description": "Rename service accounts and change their roles and rights.",
+            "sensitive": false,
+            "recent_sign_in": false,
+            "cloud_only": false,
+            "owner_only": false,
+            "needs": ["project.view", "service_accounts.view"]
+          },
+          {
+            "id": "service_accounts.archive",
+            "scope": "project",
+            "name": "Archive service accounts",
+            "description": "Archive service accounts and their keys.",
+            "sensitive": false,
+            "recent_sign_in": false,
+            "cloud_only": false,
+            "owner_only": false,
+            "needs": ["project.view", "service_accounts.view"]
+          }
+        ]
+      },
+      {
+        "id": "model_use",
+        "name": "Model use",
+        "rights": [
+          {
+            "id": "api.request",
+            "scope": "project",
+            "name": "Call models",
+            "description": "Call the project's models through the Model API.",
+            "sensitive": false,
+            "recent_sign_in": false,
+            "cloud_only": false,
+            "owner_only": false,
+            "needs": ["project.view"]
+          },
+          {
+            "id": "playground.use",
+            "scope": "project",
+            "name": "Use the Playground",
+            "description": "Call the project's models from the console Playground.",
+            "sensitive": false,
+            "recent_sign_in": false,
+            "cloud_only": false,
+            "owner_only": false,
+            "needs": ["project.view"]
+          }
+        ]
+      },
+      {
+        "id": "keys",
+        "name": "Keys",
+        "rights": [
+          {
+            "id": "keys.own.create",
+            "scope": "project",
+            "name": "Create own keys",
+            "description": "Create and rotate API keys for oneself.",
+            "sensitive": false,
+            "recent_sign_in": false,
+            "cloud_only": false,
+            "owner_only": false,
+            "needs": ["project.view"]
+          },
+          {
+            "id": "keys.own.manage",
+            "scope": "project",
+            "name": "Manage own keys",
+            "description": "Disable, enable or archive one's own API keys.",
+            "sensitive": false,
+            "recent_sign_in": false,
+            "cloud_only": false,
+            "owner_only": false,
+            "needs": ["project.view"]
+          },
+          {
+            "id": "keys.all.view",
+            "scope": "project",
+            "name": "View all keys",
+            "description": "See every key in the project (metadata).",
+            "sensitive": false,
+            "recent_sign_in": false,
+            "cloud_only": false,
+            "owner_only": false,
+            "needs": ["project.view"]
+          },
+          {
+            "id": "keys.all.create",
+            "scope": "project",
+            "name": "Create keys for members",
+            "description": "Provision user-owned API keys for other eligible members of this project.",
+            "sensitive": true,
+            "recent_sign_in": false,
+            "cloud_only": false,
+            "owner_only": false,
+            "needs": ["project.view", "project.members.view", "keys.all.view"]
+          },
+          {
+            "id": "keys.all.manage",
+            "scope": "project",
+            "name": "Manage all keys",
+            "description": "Disable, enable or archive anyone's keys in the project.",
+            "sensitive": false,
+            "recent_sign_in": false,
+            "cloud_only": false,
+            "owner_only": false,
+            "needs": ["project.view", "keys.all.view"]
+          },
+          {
+            "id": "service_accounts.keys.create",
+            "scope": "project",
+            "name": "Create service account keys",
+            "description": "Create and rotate keys for the project's service accounts.",
+            "sensitive": false,
+            "recent_sign_in": false,
+            "cloud_only": false,
+            "owner_only": false,
+            "needs": ["project.view", "service_accounts.view"]
+          },
+          {
+            "id": "keys.platform_access.grant",
+            "scope": "project",
+            "name": "Give keys platform access",
+            "description": "Give a new key access to the Platform API.",
+            "sensitive": true,
+            "recent_sign_in": true,
+            "cloud_only": false,
+            "owner_only": false,
+            "needs": ["project.view"]
+          },
+          {
+            "id": "security.key_policy.project.manage",
+            "scope": "project",
+            "name": "Set key lifetime",
+            "description": "Set the project's maximum key lifetime.",
+            "sensitive": false,
+            "recent_sign_in": false,
+            "cloud_only": false,
+            "owner_only": false,
+            "needs": ["project.view"]
+          },
+          {
+            "id": "security.allowed_networks.project.manage",
+            "scope": "project",
+            "name": "Set allowed networks",
+            "description": "Set the networks the project's API keys may be used from.",
+            "sensitive": false,
+            "recent_sign_in": false,
+            "cloud_only": false,
+            "owner_only": false,
+            "needs": ["project.view"]
+          }
+        ]
+      },
+      {
+        "id": "models",
+        "name": "Models",
+        "rights": [
+          {
+            "id": "models.view",
+            "scope": "project",
+            "name": "View models",
+            "description": "See the project's models, aliases and routing.",
+            "sensitive": false,
+            "recent_sign_in": false,
+            "cloud_only": false,
+            "owner_only": false,
+            "needs": ["project.view"]
+          },
+          {
+            "id": "models.manage",
+            "scope": "project",
+            "name": "Manage models",
+            "description": "Add, change and remove models and aliases.",
+            "sensitive": false,
+            "recent_sign_in": false,
+            "cloud_only": false,
+            "owner_only": false,
+            "needs": ["project.view", "models.view"]
+          }
+        ]
+      },
+      {
+        "id": "tools",
+        "name": "Tools",
+        "rights": [
+          {
+            "id": "tools.view",
+            "scope": "project",
+            "name": "View tools",
+            "description": "See the project's MCP servers and tools, and the clients connected to its portal.",
+            "sensitive": false,
+            "recent_sign_in": false,
+            "cloud_only": false,
+            "owner_only": false,
+            "needs": ["project.view"]
+          },
+          {
+            "id": "tools.manage",
+            "scope": "project",
+            "name": "Manage tools",
+            "description": "Choose the project's servers and tools, who may use them, and disconnect clients.",
+            "sensitive": false,
+            "recent_sign_in": false,
+            "cloud_only": false,
+            "owner_only": false,
+            "needs": ["project.view", "tools.view"]
+          },
+          {
+            "id": "tools.use",
+            "scope": "project",
+            "name": "Use tools",
+            "description": "Call the project's tools through its MCP portal.",
+            "sensitive": false,
+            "recent_sign_in": false,
+            "cloud_only": false,
+            "owner_only": false,
+            "needs": ["project.view", "tools.view"]
+          }
+        ]
+      },
+      {
+        "id": "limits",
+        "name": "Limits & budgets",
+        "rights": [
+          {
+            "id": "limits.view",
+            "scope": "project",
+            "name": "View limits",
+            "description": "See project, member and key limits, budgets and model access.",
+            "sensitive": false,
+            "recent_sign_in": false,
+            "cloud_only": false,
+            "owner_only": false,
+            "needs": ["project.view"]
+          },
+          {
+            "id": "limits.manage",
+            "scope": "project",
+            "name": "Manage limits",
+            "description": "Change project, member and key limits, budgets and model access.",
+            "sensitive": false,
+            "recent_sign_in": false,
+            "cloud_only": false,
+            "owner_only": false,
+            "needs": ["project.view", "limits.view"]
+          }
+        ]
+      },
+      {
+        "id": "logs",
+        "name": "Logs & data",
+        "rights": [
+          {
+            "id": "logs.metadata.view",
+            "scope": "project",
+            "name": "View request logs",
+            "description": "See request logs: model, tokens, cost, latency, status and key.",
+            "sensitive": false,
+            "recent_sign_in": false,
+            "cloud_only": false,
+            "owner_only": false,
+            "needs": ["project.view"]
+          },
+          {
+            "id": "logs.content.view",
+            "scope": "project",
+            "name": "View prompts and outputs",
+            "description": "See request and response bodies in the logs.",
+            "sensitive": true,
+            "recent_sign_in": false,
+            "cloud_only": false,
+            "owner_only": false,
+            "needs": ["project.view", "logs.metadata.view"]
+          },
+          {
+            "id": "logs.export",
+            "scope": "project",
+            "name": "Export logs",
+            "description": "Export the project's request logs.",
+            "sensitive": true,
+            "recent_sign_in": false,
+            "cloud_only": false,
+            "owner_only": false,
+            "needs": ["project.view", "logs.metadata.view"]
+          },
+          {
+            "id": "logs.feedback.manage",
+            "scope": "project",
+            "name": "Score requests",
+            "description": "Give a logged request feedback scores and remove them.",
+            "sensitive": false,
+            "recent_sign_in": false,
+            "cloud_only": false,
+            "owner_only": false,
+            "needs": ["project.view", "logs.metadata.view"]
+          },
+          {
+            "id": "logs.content.manage",
+            "scope": "project",
+            "name": "Switch content logging",
+            "description": "Switch content logging and kept media on or off for this project.",
+            "sensitive": true,
+            "recent_sign_in": false,
+            "cloud_only": false,
+            "owner_only": false,
+            "needs": ["project.view"]
+          },
+          {
+            "id": "sources.view",
+            "scope": "project",
+            "name": "View sources",
+            "description": "See the project's sources, how each is set up and what it reported last (never keys).",
+            "sensitive": false,
+            "recent_sign_in": false,
+            "cloud_only": false,
+            "owner_only": false,
+            "needs": ["project.view"]
+          },
+          {
+            "id": "sources.manage",
+            "scope": "project",
+            "name": "Manage sources",
+            "description": "Add, change, disable and archive the project's sources and replace their keys.",
+            "sensitive": false,
+            "recent_sign_in": false,
+            "cloud_only": false,
+            "owner_only": false,
+            "needs": ["project.view", "sources.view"]
+          }
+        ]
+      },
+      {
+        "id": "prompts",
+        "name": "Prompts & evals",
+        "rights": [
+          {
+            "id": "prompts.view",
+            "scope": "project",
+            "name": "View prompts",
+            "description": "See the project's prompts, their versions and labels, and how each version is used.",
+            "sensitive": false,
+            "recent_sign_in": false,
+            "cloud_only": false,
+            "owner_only": false,
+            "needs": ["project.view"]
+          },
+          {
+            "id": "prompts.manage",
+            "scope": "project",
+            "name": "Manage prompts",
+            "description": "Add prompts and versions, move labels and archive prompts.",
+            "sensitive": false,
+            "recent_sign_in": false,
+            "cloud_only": false,
+            "owner_only": false,
+            "needs": ["project.view", "prompts.view"]
+          },
+          {
+            "id": "datasets.view",
+            "scope": "project",
+            "name": "View datasets",
+            "description": "See the project's datasets and their items, which hold prompts and replies, and export them.",
+            "sensitive": true,
+            "recent_sign_in": false,
+            "cloud_only": false,
+            "owner_only": false,
+            "needs": ["project.view"]
+          },
+          {
+            "id": "datasets.manage",
+            "scope": "project",
+            "name": "Manage datasets",
+            "description": "Add, change, upload and archive datasets and their items.",
+            "sensitive": true,
+            "recent_sign_in": false,
+            "cloud_only": false,
+            "owner_only": false,
+            "needs": ["project.view", "datasets.view"]
+          },
+          {
+            "id": "datasets.logs.add",
+            "scope": "project",
+            "name": "Add logged requests to datasets",
+            "description": "Copy logged requests and their replies into the project's datasets.",
+            "sensitive": true,
+            "recent_sign_in": false,
+            "cloud_only": false,
+            "owner_only": false,
+            "needs": ["project.view", "datasets.view", "logs.content.view"]
+          },
+          {
+            "id": "evals.view",
+            "scope": "project",
+            "name": "View evals",
+            "description": "See the project's evals with their replies, scores and costs, and export them.",
+            "sensitive": true,
+            "recent_sign_in": false,
+            "cloud_only": false,
+            "owner_only": false,
+            "needs": ["project.view", "datasets.view"]
+          },
+          {
+            "id": "evals.run",
+            "scope": "project",
+            "name": "Run evals",
+            "description": "Start and cancel evals, which call models as you and count against your limits.",
+            "sensitive": true,
+            "recent_sign_in": false,
+            "cloud_only": false,
+            "owner_only": false,
+            "needs": ["project.view", "evals.view", "datasets.view"]
+          }
+        ]
+      },
+      {
+        "id": "usage",
+        "name": "Usage & costs",
+        "rights": [
+          {
+            "id": "usage.view",
+            "scope": "project",
+            "name": "View usage",
+            "description": "See the project's usage.",
+            "sensitive": false,
+            "recent_sign_in": false,
+            "cloud_only": false,
+            "owner_only": false,
+            "needs": ["project.view"]
+          },
+          {
+            "id": "costs.view",
+            "scope": "project",
+            "name": "View costs",
+            "description": "See the project's costs.",
+            "sensitive": false,
+            "recent_sign_in": false,
+            "cloud_only": false,
+            "owner_only": false,
+            "needs": ["project.view", "usage.view"]
+          }
+        ]
+      },
+      {
+        "id": "audit",
+        "name": "Audit",
+        "rights": [
+          {
+            "id": "project.audit_log.view",
+            "scope": "project",
+            "name": "View project audit log",
+            "description": "Read the audit log of changes in this project.",
+            "sensitive": false,
+            "recent_sign_in": false,
+            "cloud_only": false,
+            "owner_only": false,
+            "needs": ["project.view"]
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,452 @@
+import type { ReactNode } from "react";
+import { Badge, Icon, CopyButton, Tag, ProviderBadge, StatusCode, Text, Tooltip, col, icons, useProviderTile } from "@logicplanes/kaeso-ui";
+import { dateFormatter, formatDuration, formatNumber, formatPercent, formatTimeZone } from "@logicplanes/kaeso-ui/format";
+import type { ExternalSourceView, LogView, Party } from "~/api/generated/types";
+import { dialectLabel, errorKindLabel, sourceLabel } from "~/format/labels";
+import { shownCost } from "~/format/currency";
+import { locale, t, type Locale } from "~/i18n";
+import { common } from "~/i18n/common";
+import { inputTokens, totalTokens } from "~/kaeso/tokens";
+import { mediaCount, mediaLabel, mediaShort } from "./media";
+import { ReportedBy } from "../sources/reported-by";
+import { isDecisionDialect } from "./render";
+import { namedScore } from "./feedback";
+import { readStoredJson, writeStored } from "~/storage";
+import { CodeText } from "~/kaeso/code-text";
+import { logMessage, type LogMessage, type useGatewayErrors } from "./messages";
+import type { LiveRow, Output } from "./running";
+import { RunningDuration, RunningStatus, RunningTokens, phaseLabel } from "./running-cells";
+
+export const COLUMNS = [
+  "time",
+  "status",
+  "endpoint",
+  "model",
+  "provider",
+  "stream",
+  "duration",
+  "ttfb",
+  "tokens",
+  "cost",
+  "key",
+  "source",
+  "principal",
+  "request",
+  "agent",
+  "client",
+  "alias",
+  "formats",
+  "cache",
+  "fallbacks",
+  "upstream",
+  "feedback",
+] as const;
+export type ColumnId = (typeof COLUMNS)[number];
+export const columnLabel = (id: ColumnId): string =>
+  ({
+    time: t("logs.column.started", "Started"),
+    status: common.status(),
+    endpoint: t("logs.column.endpoint", "Endpoint"),
+    model: common.model(),
+    provider: common.provider(),
+    stream: t("logs.column.stream", "Stream"),
+    duration: t("logs.column.duration", "Duration"),
+    ttfb: t("logs.column.firstByte", "First byte"),
+    tokens: common.tokens(),
+    cost: common.cost(),
+    key: t("logs.column.key", "Key"),
+    source: t("logs.filter.source", "Source"),
+    principal: t("logs.column.principal", "Principal"),
+    request: t("logs.column.requestId", "Request id"),
+    agent: t("logs.column.userAgent", "User agent"),
+    client: t("logs.column.clientIp", "Client IP"),
+    alias: t("logs.column.alias", "Alias"),
+    formats: t("logs.column.formats", "Formats"),
+    cache: t("logs.column.responseCache", "Response cache"),
+    fallbacks: t("logs.column.fallbacks", "Fallbacks"),
+    upstream: t("logs.column.upstreamRequest", "Upstream request"),
+    feedback: t("logs.feedback.title", "Feedback"),
+  })[id];
+const DAY_TIME_WIDTH: Record<Locale, number> = { en: 148, de: 156, "zh-CN": 164 };
+const SHORT_DAY_TIME_WIDTH: Record<Locale, number> = { en: 128, de: 136, "zh-CN": 144 };
+const TIME_WIDTH: Record<Locale, number> = { en: 128, de: 128, "zh-CN": 144 };
+const STACKED_WIDTH: Record<Locale, number> = { en: 88, de: 88, "zh-CN": 96 };
+const PHONE_TIME_WIDTH = 96;
+const PROVIDER_WIDTH = 144;
+const MODEL_WIDTH = 280;
+const NARROW_MODEL_WIDTH = 160;
+const NARROW_BELOW = 800;
+
+export type LogsLayout = "wide" | "medium" | "narrow" | "phone";
+
+function timeWidth(spansDays: boolean, layout: LogsLayout): number {
+  if (layout === "phone" && spansDays) return STACKED_WIDTH[locale()];
+  if (layout === "phone") return PHONE_TIME_WIDTH;
+  if (!spansDays) return TIME_WIDTH[locale()];
+  return (layout === "narrow" ? SHORT_DAY_TIME_WIDTH : DAY_TIME_WIDTH)[locale()];
+}
+
+const ROW_END_RESERVE = 48;
+const STATUS_WIDTH = 80;
+const KEPT_WIDTHS = { duration: 104, tokens: 184, cost: 120 } as const;
+
+export function logsLayout(width: number, phone: boolean, spansDays: boolean, shown: readonly ColumnId[]): LogsLayout {
+  if (phone) return "phone";
+  if (!width) return "wide";
+  if (width < NARROW_BELOW) return "narrow";
+  const kept = (Object.keys(KEPT_WIDTHS) as (keyof typeof KEPT_WIDTHS)[]).filter((c) => shown.includes(c));
+  const full =
+    ROW_END_RESERVE +
+    (shown.includes("time") ? timeWidth(spansDays, "wide") : 0) +
+    (shown.includes("status") ? STATUS_WIDTH : 0) +
+    (shown.includes("model") ? MODEL_WIDTH : 0) +
+    (shown.includes("provider") ? PROVIDER_WIDTH : 0) +
+    kept.reduce((sum, c) => sum + KEPT_WIDTHS[c], 0);
+  return width < full ? "medium" : "wide";
+}
+
+function zoneName(timeZone: string | undefined): string {
+  const parts = new Intl.DateTimeFormat(locale() === "en" ? "en-GB" : locale(), { timeZoneName: "short", ...(timeZone ? { timeZone } : {}) }).formatToParts(
+    new Date(),
+  );
+  return parts.find((p) => p.type === "timeZoneName")?.value ?? "UTC";
+}
+// Shown only once someone turns them on under the display options.
+const OPTIONAL: readonly ColumnId[] = ["source", "request", "agent", "client", "alias", "formats", "cache", "fallbacks", "upstream", "feedback"];
+const DEFAULT_COLUMNS: ColumnId[] = COLUMNS.filter((c) => !OPTIONAL.includes(c));
+
+const CACHE_VERDICTS: Record<NonNullable<LogView["response_cache"]>, () => string> = {
+  hit: () => t("logs.cache.hit", "Hit"),
+  miss: () => t("logs.cache.miss", "Miss"),
+  bypass: () => t("logs.cache.bypass", "Bypass"),
+};
+
+const COLUMNS_KEY = "kaeso:logs-columns";
+
+export function storedColumns(): ColumnId[] {
+  const v = readStoredJson(COLUMNS_KEY);
+  return Array.isArray(v) ? (v.filter((c) => (COLUMNS as readonly string[]).includes(c)) as ColumnId[]) : DEFAULT_COLUMNS;
+}
+
+export function storeColumns(next: ColumnId[]): void {
+  writeStored(COLUMNS_KEY, JSON.stringify(next));
+}
+
+/** The start time in the console's time zone; a page that keeps its columns passes the zone so a new one builds them again. */
+export function startedColumn<T extends { started_at: string }>(spansDays: boolean, layout: LogsLayout, timeZone = formatTimeZone()) {
+  const stacked = layout === "phone" && spansDays;
+  const zone = timeZone ? { timeZone } : {};
+  const format = (iso: string, parts: Intl.DateTimeFormatOptions) => dateFormatter({ ...parts, hourCycle: "h23", ...zone }, locale())(iso);
+  const time = (iso: string) =>
+    format(iso, {
+      ...(spansDays ? { day: "numeric", month: "short" } : {}),
+      hour: "2-digit",
+      minute: "2-digit",
+      ...(layout === "narrow" && spansDays ? {} : { second: "2-digit" }),
+    });
+  return col.custom(
+    {
+      id: "time",
+      header: layout === "phone" ? columnLabel("time") : t("logs.column.startedIn", "Started ({zone})", { zone: zoneName(timeZone) }),
+      size: timeWidth(spansDays, layout),
+      priority: 1,
+    },
+    (r: T) => r.started_at,
+    (v) =>
+      stacked ? (
+        <time dateTime={v} className="flex flex-col">
+          <Text tabular>{format(v, { hour: "2-digit", minute: "2-digit" })}</Text>
+          <Text variant="caption" tone="tertiary">
+            {format(v, { day: "numeric", month: "short" })}
+          </Text>
+        </time>
+      ) : (
+        <Text tabular>
+          <time dateTime={v}>{time(v)}</time>
+        </Text>
+      ),
+  );
+}
+
+export const providerInModel = (layout: LogsLayout, shown: readonly ColumnId[]) =>
+  shown.includes("provider") && shown.includes("model") && (layout === "medium" || layout === "narrow");
+
+export function logColumns({
+  spansDays,
+  layout = "wide",
+  withProvider = false,
+  keyName,
+  partyName,
+  providerName,
+  sourceOf,
+  errors,
+  timeZone,
+  output,
+}: {
+  spansDays: boolean;
+  /** Output so far of the requests that still run, which their rows count up from. */
+  output?: ReadonlyMap<string, Output> | undefined;
+  timeZone?: string | undefined;
+  layout?: LogsLayout | undefined;
+  withProvider?: boolean | undefined;
+  errors?: ReturnType<typeof useGatewayErrors>;
+  keyName: (id: string) => string;
+  partyName: (p: Party) => string;
+  providerName: (id: string) => string;
+  /** The source that reported an observed request, when the person may see the project's sources. */
+  sourceOf: (id: string | null | undefined) => ExternalSourceView | undefined;
+}) {
+  return {
+    time: startedColumn<LiveRow>(spansDays, layout, timeZone),
+    status: col.custom(
+      { id: "status", header: columnLabel("status"), size: STATUS_WIDTH, priority: 1 },
+      (r: LiveRow) => r.status,
+      (v, r) => (r.running ? <RunningStatus running={r.running} /> : <StatusCode code={v} />),
+    ),
+    endpoint: col.mono({ id: "endpoint", header: columnLabel("endpoint"), size: 152, priority: 3 }, (r: LiveRow) => r.endpoint),
+    model: col.custom(
+      {
+        id: "model",
+        header: columnLabel("model"),
+        size: layout === "narrow" || layout === "phone" ? NARROW_MODEL_WIDTH : MODEL_WIDTH,
+        minWidth: 104,
+        priority: 1,
+        grow: true,
+      },
+      (r: LiveRow) => r.model,
+      (_v, r) => (
+        <ModelCell
+          row={r}
+          message={logMessage(errors, r.error_message, r.provider, providerName)}
+          provider={withProvider && r.provider ? <ProviderMark provider={r.provider} name={providerName(r.provider)} model={r.model || undefined} /> : null}
+        />
+      ),
+    ),
+    provider: col.custom(
+      { id: "provider", header: columnLabel("provider"), size: PROVIDER_WIDTH, priority: layout === "phone" ? 2 : 1 },
+      (r: LiveRow) => r.provider,
+      (v) => (v ? <ProviderBadge provider={v} name={providerName(v)} withName size="sm" /> : null),
+    ),
+    stream: col.custom(
+      { id: "stream", header: columnLabel("stream"), size: 104, priority: 4 },
+      (r: LiveRow) => r.stream,
+      (v) =>
+        v ? (
+          <Tag size="sm" variant="outline">
+            {t("logs.streamPill", "Stream")}
+          </Tag>
+        ) : null,
+    ),
+    duration: col.custom(
+      { id: "duration", header: columnLabel("duration"), size: KEPT_WIDTHS.duration, priority: 2 },
+      (r: LiveRow) => r.duration_ms ?? null,
+      (v, r) => (r.running ? <RunningDuration running={r.running} /> : v === null ? "—" : formatDuration(v)),
+      { align: "end" },
+    ),
+    ttfb: col.custom(
+      { id: "ttfb", header: columnLabel("ttfb"), size: 104, priority: 4 },
+      (r: LiveRow) => r.ttfb_ms ?? null,
+      (v) => (v === null ? "—" : formatDuration(v)),
+      { align: "end" },
+    ),
+    tokens: col.custom(
+      { id: "tokens", header: t("logs.column.tokensInOutCached", "Tokens in / out · cached"), size: KEPT_WIDTHS.tokens, priority: 2 },
+      (r: LiveRow) => totalTokens(r.usage),
+      (_v, r) => (r.running && output ? <RunningTokens row={r} output={output} /> : <TokensCell row={r} />),
+      { align: "end" },
+    ),
+    cost: col.custom(
+      { id: "cost", header: columnLabel("cost"), size: KEPT_WIDTHS.cost, priority: 2 },
+      (r: LiveRow) => shownCost(r).amount,
+      (v, r) =>
+        r.running ? (
+          <Text tone="tertiary">—</Text>
+        ) : r.cost_known ? (
+          shownCost(r).money.request(v)
+        ) : (
+          <Text tone="secondary">{t("kaeso.usage.costUnknown", "Unknown")}</Text>
+        ),
+      { align: "end" },
+    ),
+    // An observed request came with no key of Kaeso's; the source that reported it stands in.
+    key: col.custom(
+      { id: "key", header: columnLabel("key"), size: 152, priority: 3 },
+      (r: LiveRow) => r.key_id ?? null,
+      (v, r) => (v ? keyName(v) : r.source_id ? <ReportedBy source={sourceOf(r.source_id)} /> : "—"),
+    ),
+    source: col.custom(
+      { id: "source", header: columnLabel("source"), size: 184, priority: 5 },
+      (r: LiveRow) => r.source_id ?? r.source,
+      (_v, r) => (r.source_id ? <ReportedBy source={sourceOf(r.source_id)} /> : sourceLabel(r.source)),
+    ),
+    principal: col.custom(
+      { id: "principal", header: columnLabel("principal"), size: 152, priority: 4 },
+      (r: LiveRow) => r.principal_id,
+      (_v, r) => partyName({ kind: r.principal_kind === "service_account" ? "service_account" : "user", id: r.principal_id }),
+    ),
+    request: col.custom(
+      { id: "request", header: columnLabel("request"), size: 248, priority: 5 },
+      (r: LiveRow) => r.id,
+      (v) => <CopyButton display="inline" value={v} label={t("logs.copyRequestId", "Copy request id")} />,
+    ),
+    agent: col.text({ id: "agent", header: columnLabel("agent"), size: 200, priority: 5 }, (r: LiveRow) => r.user_agent),
+    client: col.custom(
+      { id: "client", header: columnLabel("client"), size: 136, priority: 5 },
+      (r: LiveRow) => r.client_ip,
+      (v) => <Text mono>{v}</Text>,
+    ),
+    alias: col.text({ id: "alias", header: columnLabel("alias"), size: 136, priority: 5 }, (r: LiveRow) => r.alias ?? ""),
+    // The app's format, and the provider's after an arrow when Kaeso translated.
+    formats: col.text({ id: "formats", header: columnLabel("formats"), size: 240, priority: 5 }, (r: LiveRow) =>
+      r.egress_dialect && r.egress_dialect !== r.ingress_dialect
+        ? `${dialectLabel(r.ingress_dialect)} → ${dialectLabel(r.egress_dialect)}`
+        : dialectLabel(r.ingress_dialect),
+    ),
+    cache: col.text({ id: "cache", header: columnLabel("cache"), size: 120, priority: 5 }, (r: LiveRow) =>
+      r.response_cache ? CACHE_VERDICTS[r.response_cache]() : "",
+    ),
+    fallbacks: col.custom(
+      { id: "fallbacks", header: columnLabel("fallbacks"), size: 104, priority: 5 },
+      // A try the step made again isn't a fallback; the inspector lists both.
+      (r: LiveRow) => r.fallbacks.filter((f) => !f.retried).length,
+      (v) => (v > 0 ? formatNumber(v) : null),
+      { align: "end" },
+    ),
+    upstream: col.custom(
+      { id: "upstream", header: columnLabel("upstream"), size: 248, priority: 5 },
+      (r: LiveRow) => r.upstream_request_id,
+      (v) => (v ? <CopyButton display="inline" value={v} label={t("logs.copyUpstreamRequestId", "Copy the provider's request id")} /> : null),
+    ),
+    feedback: col.text({ id: "feedback", header: columnLabel("feedback"), size: 200, priority: 4 }, (r: LiveRow) =>
+      r.feedback.map(namedScore).join(t("orgHome.listSeparator", ", ")),
+    ),
+  };
+}
+
+const errorTone = (row: LogView) => (row.error_kind === "client_disconnected" ? "neutral" : row.status >= 500 ? "danger" : "warning");
+
+// The resolved model only: a requested name can be a client's alias or a route that went to another maker.
+function ProviderMark({ provider, name, model }: { provider: string; name: string; model: string | undefined }) {
+  const { label } = useProviderTile({ provider, name, model });
+  return (
+    <Tooltip content={label}>
+      <Text tabIndex={0} className="flex shrink-0">
+        <ProviderBadge provider={provider} name={name} model={model} size="sm" />
+      </Text>
+    </Tooltip>
+  );
+}
+
+function ModelCell({ row, message, provider }: { row: LiveRow; message: LogMessage | null; provider: ReactNode }) {
+  const running = row.running && !row.running.ended ? row.running : undefined;
+  const aliased = !!row.model && row.requested_model !== row.model && !row.requested_model.endsWith(`/${row.model}`);
+  return (
+    <span className="@container flex w-full min-w-0 items-center gap-8">
+      {provider}
+      {/* A request that never reached a model shows the name the app sent. */}
+      {(row.model || row.requested_model) && (
+        <Text mono variant="small" truncate tone={row.model ? undefined : "secondary"}>
+          {row.model || row.requested_model}
+        </Text>
+      )}
+      {running && (
+        <Text variant="small" tone="secondary" truncate className="hidden min-w-0 shrink @cell-sm:block">
+          {running.tries > 1 && running.phase !== "retrying" && running.phase !== "falling_back"
+            ? t("logs.running.phaseAfterTries", "{phase} · try {count}", { phase: phaseLabel(running.phase), count: running.tries })
+            : phaseLabel(running.phase)}
+        </Text>
+      )}
+      {row.error_kind && (
+        <Badge tone={errorTone(row)} className="hidden shrink-0 @cell-sm:inline-flex">
+          {errorKindLabel(row.error_kind)}
+        </Badge>
+      )}
+      {row.source === "observed" && (
+        <Tag size="sm" variant="outline" className={row.error_kind ? "hidden shrink-0 @cell-md:inline-flex" : "hidden shrink-0 @cell-sm:inline-flex"}>
+          {t("logs.source.observed", "Observed")}
+        </Tag>
+      )}
+      {(row.source === "playground" || row.source === "eval" || row.source === "route") && (
+        <Tag size="sm" variant="outline" className={row.error_kind ? "hidden shrink-0 @cell-md:inline-flex" : "hidden shrink-0 @cell-sm:inline-flex"}>
+          {sourceLabel(row.source)}
+        </Tag>
+      )}
+      {aliased && (
+        <Text mono variant="small" tone="secondary" truncate className="hidden max-w-240 @cell-lg:block">
+          {t("logs.fromModel", "from {model}", { model: row.requested_model })}
+        </Text>
+      )}
+      {message && (
+        <Text variant="small" tone="secondary" truncate className="hidden min-w-0 flex-1 basis-0 @cell-lg:block">
+          <CodeText
+            text={message.provider ? t("logs.providerSaid", "{provider}: {message}", { provider: message.provider, message: message.text }) : message.text}
+          />
+        </Text>
+      )}
+    </span>
+  );
+}
+
+const EMBEDDINGS_DIALECTS: readonly string[] = ["openai_embeddings", "gemini_embeddings"];
+
+export const isEmbedding = (row: Pick<LogView, "ingress_dialect" | "egress_dialect">) =>
+  EMBEDDINGS_DIALECTS.includes(row.ingress_dialect) || (row.egress_dialect !== null && EMBEDDINGS_DIALECTS.includes(row.egress_dialect));
+
+export const isDecision = (row: Pick<LogView, "ingress_dialect">) => isDecisionDialect(row.ingress_dialect);
+
+const RERANK_DIALECTS: readonly string[] = ["cohere_rerank", "voyage_rerank", "jina_rerank"];
+
+/** Whether the request was a rerank request, which no provider caches. */
+export const isRerank = (row: Pick<LogView, "ingress_dialect" | "egress_dialect">) =>
+  RERANK_DIALECTS.includes(row.ingress_dialect) || (row.egress_dialect !== null && RERANK_DIALECTS.includes(row.egress_dialect));
+
+export const cachedShare = (u: LogView["usage"]): number | null => {
+  const input = inputTokens(u);
+  return input > 0 ? u.cache_read_tokens / input : null;
+};
+
+export const sentWithoutBreakpoint = (row: LogView) =>
+  row.cache_breakpoints === 0 && inputTokens(row.usage) > 0 && row.usage.cache_read_tokens === 0 && row.usage.cache_write_tokens === 0;
+
+function TokensCell({ row }: { row: LogView }) {
+  const u = row.usage;
+  if (row.media && totalTokens(u) === 0) {
+    return (
+      <Tooltip content={t("logs.media.hint", "{label}: {units}", { label: mediaLabel(row.media.unit), units: mediaCount(row.media) })}>
+        <Text tabular tabIndex={0} truncate>
+          {mediaShort(row.media)}
+        </Text>
+      </Tooltip>
+    );
+  }
+  const share = isEmbedding(row) || isRerank(row) ? null : cachedShare(u);
+  const unmarked = sentWithoutBreakpoint(row);
+  const detail = [
+    unmarked && t("logs.tokens.noBreakpoint", "Sent without a cache breakpoint, and nothing was cached"),
+    u.cache_read_tokens && t("logs.tokens.cacheRead", "{count} cache read", { count: formatNumber(u.cache_read_tokens) }),
+    u.cache_write_tokens && t("logs.tokens.cacheWrite", "{count} cache write", { count: formatNumber(u.cache_write_tokens) }),
+    u.reasoning_tokens && t("logs.tokens.reasoning", "{count} reasoning", { count: formatNumber(u.reasoning_tokens) }),
+    isDecision(row) && t("logs.tokens.decision", "A decision; its output tokens cost nothing"),
+  ].filter(Boolean);
+  if (u.estimated) detail.unshift(t("logs.tokens.estimated", "Estimated: the stream ended before the provider's final count"));
+  const text = `${u.estimated ? "≈ " : ""}${formatNumber(inputTokens(u))} / ${formatNumber(u.output_tokens)}`;
+  const content = (
+    <span className="inline-flex items-baseline gap-6">
+      <Text tabular>{text}</Text>
+      {share !== null && (
+        <Text variant="small" tone={unmarked ? "warning" : "tertiary"} tabular className="inline-flex items-center gap-4">
+          {"· "}
+          {unmarked && <Icon icon={icons.warning} size="xs" label={t("logs.inspector.noBreakpoint", "No cache breakpoint")} />}
+          {formatPercent(share, 0)}
+        </Text>
+      )}
+    </span>
+  );
+  return detail.length ? (
+    <Tooltip content={detail.join(" · ")}>
+      <Text tabIndex={0}>{content}</Text>
+    </Tooltip>
+  ) : (
+    content
+  );
+}
